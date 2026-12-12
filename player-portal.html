@@ -143,10 +143,11 @@
         $('playerRoster').innerHTML=filtered.length?filtered.map(function(p){
           var label=p.identity_status==='verified'?'Verified':(p.identity_status==='claim_pending'?'Claim pending':'Available to claim');
           var cls=p.identity_status==='verified'?'':(p.identity_status==='claim_pending'?'pending':'claimed');
-          return '<div class="player-row"><div class="player-row-main"><b>'+esc(p.display_name||p.name)+'</b><small>'+esc(p.class_name||'Class pending')+' · '+esc(positionLabel(p.position))+(p.jersey_number!=null?' · #'+esc(p.jersey_number):'')+'</small></div><span class="player-badge '+cls+'">'+esc(label)+'</span><button type="button" data-claim-player="'+esc(p.id)+'">Select ↗</button></div>';
+          var action=p.identity_status==='listed'?'<button type="button" data-claim-player="'+esc(p.id)+'">Select ↗</button>':'<span class="player-badge '+(p.identity_status==='claim_pending'?'pending':'')+'">'+(p.identity_status==='claim_pending'?'Awaiting review':'Sign in to manage')+'</span>';
+          return '<div class="player-row"><div class="player-row-main"><b>'+esc(p.display_name||p.name)+'</b><small>'+esc(p.class_name||'Class pending')+' · '+esc(positionLabel(p.position))+(p.jersey_number!=null?' · #'+esc(p.jersey_number):'')+'</small></div><span class="player-badge '+cls+'">'+esc(label)+'</span>'+action+'</div>';
         }).join(''):'<div class="player-empty">No published player record matches this search.</div>';
         var select=$('claimPlayer'),selected=select.value;
-        select.innerHTML='<option value="">Choose your official roster name</option>'+players.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.class_name||'')+'</option>';}).join('');
+        select.innerHTML='<option value="">Choose your official roster name</option>'+players.filter(function(p){return p.identity_status==='listed';}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.class_name||'')+'</option>';}).join('');
         if(selected&&players.some(function(p){return p.id===selected;}))select.value=selected;
       }
       async function loadRoster(){
@@ -199,7 +200,7 @@
           var result=await invokePlayer('claim',{player_id:$('claimPlayer').value,code:$('claimCode').value.trim(),email:$('claimEmail').value.trim(),display_name:$('claimDisplayName').value.trim(),nickname:$('claimNickname').value.trim()},session);
           if(result.invitation_sent)status('claimStatus','Claim submitted. An invitation has been sent to your email. Open it to set your password. Your account will become active after staff approval.');
           else status('claimStatus','Claim submitted using your existing login. Your player account will become active after staff approval.');
-          $('claimForm').reset();await loadRoster();
+          $('claimForm').reset();await loadRoster();if(session)await loadAccount(session);
         }catch(err){status('claimStatus',err.message||'Could not submit your claim.',true);}finally{b.disabled=false;}
       });
       $('playerSignInForm').addEventListener('submit',async function(e){
