@@ -22,15 +22,19 @@
 
   <section class="auth-gate wrap" id="authGate">
     <div class="auth-card">
-      <div class="eyebrow">Sports administration / Secure access</div>
-      <h2>Sign in to the shared workspace.</h2>
-      <p>Enter an authorised EKSUMSA Sports administrator email. Supabase will send a one-time sign-in link to your inbox.</p>
+      <div class="eyebrow">EKSUMSA Sports / Secure access</div>
+      <h2>Your sports workspace.</h2>
+      <p>Sign in with your email and password. Your session stays active on this device, so you will not need to repeat this each visit.</p>
       <form id="signInForm">
-        <label for="loginEmail">Administrator email</label>
-        <input id="loginEmail" type="email" autocomplete="email" required placeholder="name@example.com">
-        <button class="btn" id="signInButton" type="submit">Send secure sign-in link</button>
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password">
+        <button class="btn" id="signInButton" type="submit">Sign in</button>
       </form>
-      <p class="auth-status" id="loginStatus" role="status">Only email addresses approved by the project owner can access this workspace.</p>
+      <button class="btn secondary" id="createAccountButton" type="button">Create first administrator account</button>
+      <p class="auth-status" id="loginStatus" role="status">The first administrator is restricted to the approved email address. Staff and player accounts will be issued by the super administrator.</p>
+      <p class="auth-footnote">Your password is securely hashed by Supabase Auth; it is never saved as readable text on this website.</p>
     </div>
   </section>
   <main class="main wrap" id="workspace" hidden>
