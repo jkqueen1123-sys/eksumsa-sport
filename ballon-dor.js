@@ -11,6 +11,7 @@
   const MIGRATION_FLAG = "eksumsa-ballon-dor-cloud-migration-v1";
   const $ = function (id) { return document.getElementById(id); };
   let data = E.createEmptyData();
+  let dataRevision = 0;
   let currentUser = null;
   let workspaceReady = false;
   let saveQueue = Promise.resolve();
@@ -42,6 +43,7 @@
 
   async function loadSharedData() {
     const results = await Promise.all([
+      db.from("ballon_dor_workspace_meta").select("revision").eq("id", 1).single(),
       db.from("ballon_dor_players").select("*").order("name"),
       db.from("ballon_dor_matches").select("*").order("match_date", { ascending: false }),
       db.from("ballon_dor_team_achievements").select("*"),
@@ -51,11 +53,12 @@
     const failed = results.find(function (result) { return result.error; });
     if (failed) throw failed.error;
 
-    const players = results[0].data || [];
-    const matches = results[1].data || [];
-    const teams = results[2].data || [];
-    const honours = results[3].data || [];
-    const votes = results[4].data || [];
+    dataRevision = Number(results[0].data.revision || 0);
+    const players = results[1].data || [];
+    const matches = results[2].data || [];
+    const teams = results[3].data || [];
+    const honours = results[4].data || [];
+    const votes = results[5].data || [];
     const voteMap = {};
 
     votes.forEach(function (row) {
@@ -136,9 +139,11 @@
         p_matches: snapshot.matches,
         p_team_achievements: snapshot.teamAchievements,
         p_honours: snapshot.honours,
-        p_votes: snapshot.votes || {}
+        p_votes: snapshot.votes || {},
+        p_expected_revision: dataRevision
       });
       if (result.error) throw result.error;
+      dataRevision = Number(result.data);
       if (status) status.textContent = "Saved to the shared database · " + new Date().toLocaleString();
       return true;
     };
@@ -148,7 +153,10 @@
       console.error("Shared Ballon d'Or save failed:", error);
       const status = $("saveStatus");
       if (status) status.textContent = "Save failed · " + (error.message || "Check your connection and try again.");
-      alert("The shared workspace could not be saved. Export a JSON backup and retry. " + (error.message || ""));
+      const guidance = error.code === "40001"
+        ? " Reload this page to receive the latest records, then re-enter your change."
+        : " Export a JSON backup and retry.";
+      alert("The shared workspace could not be saved. " + (error.message || "") + guidance);
       return false;
     });
   }
