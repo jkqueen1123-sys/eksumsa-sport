@@ -231,19 +231,19 @@
     </section>
   
     <section class="view" id="view-access">
-      <div class="section-title"><div><div class="eyebrow">08 / Account administration</div><h2>Manage access.</h2></div><p>Create Match Centre staff accounts and player profile logins. Staff accounts operate the live match centre only; they cannot access Ballon d’Or scoring. Temporary passwords are shown once so you can share them privately.</p></div>
+      <div class="section-title"><div><div class="eyebrow">08 / Account administration</div><h2>Manage access.</h2></div><p>Create authorised Match Centre staff accounts. Player accounts are now claimed from the official roster through the Player Portal, then activated after staff verification.</p></div>
       <div class="panel">
-        <div class="panel-head"><h3>Create a Match Centre staff or player account</h3><span class="tag">Super administrator only</span></div>
+        <div class="panel-head"><h3>Create a Match Centre staff account</h3><span class="tag">Super administrator only</span></div>
         <form id="createUserForm">
           <div class="form-grid">
             <div class="field wide"><label for="newUserEmail">Email address</label><input id="newUserEmail" type="email" maxlength="254" autocomplete="off" required placeholder="user@example.com"></div>
             <div class="field"><label for="newUserName">Full name</label><input id="newUserName" maxlength="100" required placeholder="Full name"></div>
-            <div class="field"><label for="newUserRole">Account type</label><select id="newUserRole" required><option value="staff">Staff</option><option value="player">Player</option></select></div>
+            <div class="field"><label for="newUserRole">Account type</label><select id="newUserRole" required><option value="staff">Staff</option></select></div>
             <div class="field wide" id="newUserPlayerWrap" hidden><label for="newUserPlayer">Link player profile</label><select id="newUserPlayer"><option value="">Select registered player</option></select></div>
           </div>
           <div class="form-actions"><button class="btn" id="createUserButton" type="submit">Create account</button></div>
         </form>
-        <p class="muted" id="userAccessStatus" role="status">Staff accounts are for the Match Centre operations desk. Player accounts are linked to a registered Ballon d’Or player profile. All new accounts receive a one-time temporary password.</p>
+        <p class="muted" id="userAccessStatus" role="status">Staff accounts are for the Match Centre operations desk. To register players, upload a competition roster in the Match Centre staff desk and direct players to the Player Portal.</p>
         <div class="panel" id="temporaryPasswordPanel" hidden>
           <div class="panel-head"><h3>Temporary password</h3><span class="tag good">Shown once</span></div>
           <p class="muted">Share this password privately with the intended user. They will be required to replace it on first sign-in.</p>
@@ -252,7 +252,7 @@
       </div>
       <div class="panel">
         <div class="panel-head"><h3>Managed accounts</h3><button class="btn secondary small" id="refreshUserAccounts" type="button">Refresh</button></div>
-        <div class="empty" id="userAccountsEmpty">No staff or player accounts have been created yet.</div>
+        <div class="empty" id="userAccountsEmpty">No managed staff or player accounts have been created yet.</div>
         <div class="table-scroll" id="userAccountsWrap" hidden>
           <table><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Actions</th></tr></thead><tbody id="userAccountsBody"></tbody></table>
         </div>
