@@ -15,7 +15,10 @@
   let data = E.createEmptyData();
   let dataRevision = 0;
   let currentUser = null;
+  let currentRole = null;
+  let roleRecord = null;
   let workspaceReady = false;
+  let lastTemporaryPassword = "";
   let saveQueue = Promise.resolve();
   let activationInProgress = false;
 
@@ -33,11 +36,26 @@
   }
 
   function showAuthGate(message) {
-    const gate = $("authGate");
-    const workspace = $("workspace");
-    if (gate) gate.hidden = false;
-    if (workspace) workspace.hidden = true;
+    if ($("authGate")) $("authGate").hidden = false;
+    ["workspace", "staffWorkspace", "playerWorkspace"].forEach(function (id) {
+      if ($(id)) $(id).hidden = true;
+    });
     if (message) setAuthMessage(message);
+  }
+
+  function showPasswordUpdate(message) {
+    showAuthGate(message || "Set a new private password to finish activating your account.");
+    $("signInForm").hidden = true;
+    $("forgotPasswordButton").hidden = true;
+    $("passwordUpdatePanel").hidden = false;
+    $("newPassword").value = "";
+    $("confirmNewPassword").value = "";
+  }
+
+  function resetAuthGateControls() {
+    $("signInForm").hidden = false;
+    $("forgotPasswordButton").hidden = false;
+    $("passwordUpdatePanel").hidden = true;
   }
 
   function hasWorkspaceRecords(candidate) {
@@ -166,33 +184,204 @@
     });
   }
 
+  async function invokeUserAdmin(payload) {
+    const response = await db.functions.invoke("manage-sports-users", { body: payload });
+    if (response.error) throw response.error;
+    if (response.data && response.data.error) throw new Error(response.data.error);
+    return response.data;
+  }
+
+  function displayTemporaryPassword(password) {
+    lastTemporaryPassword = String(password || "");
+    $("temporaryPasswordValue").textContent = lastTemporaryPassword;
+    $("temporaryPasswordPanel").hidden = !lastTemporaryPassword;
+    if (lastTemporaryPassword) $("temporaryPasswordPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function populateAccountPlayerSelect() {
+    const select = $("newUserPlayer");
+    if (!select) return;
+    const selected = select.value;
+    select.innerHTML = '<option value="">Select registered player</option>' + data.players
+      .slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
+      .map(function (player) {
+        return '<option value="' + esc(player.id) + '">' + esc(player.name + " · " + player.className) + "</option>";
+      }).join("");
+    if (data.players.some(function (player) { return player.id === selected; })) select.value = selected;
+  }
+
+  async function loadManagedUsers() {
+    $("userAccessStatus").textContent = "Loading managed accounts…";
+    try {
+      const result = await invokeUserAdmin({ action: "list" });
+      const users = result.users || [];
+      $("userAccountsEmpty").hidden = users.length > 0;
+      $("userAccountsWrap").hidden = users.length === 0;
+      $("userAccountsBody").innerHTML = users.map(function (user) {
+        const lastSignIn = user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : "Never";
+        const status = user.is_active ? "Active" : "Disabled";
+        const toggleLabel = user.is_active ? "Disable" : "Activate";
+        return "<tr>" +
+          "<td><strong>" + esc(user.email) + "</strong></td>" +
+          "<td>" + esc(user.role) + (user.player_id ? '<div class="subtle">Linked player profile</div>' : "") + "</td>" +
+          '<td><span class="tag ' + (user.is_active ? "good" : "pending") + '">' + status + "</span></td>" +
+          "<td>" + esc(lastSignIn) + "</td>" +
+          '<td><div class="toolbar">' +
+          '<button class="btn secondary small" type="button" data-reset-user="' + esc(user.user_id) + '">Reset password</button>' +
+          '<button class="btn secondary small" type="button" data-toggle-user="' + esc(user.user_id) + '" data-active="' + String(user.is_active) + '">' + toggleLabel + "</button>" +
+          "</div></td></tr>";
+      }).join("");
+      $("userAccessStatus").textContent = "Accounts are provisioned by the super administrator. Temporary passwords are shown only when created or reset.";
+    } catch (error) {
+      $("userAccessStatus").textContent = "Could not load accounts: " + (error.message || "Try again.");
+    }
+  }
+
+  async function loadStaffWorkspace(email) {
+    const [playersResult, matchesResult] = await Promise.all([
+      db.from("ballon_dor_players").select("id,name,class_name,position").order("name"),
+      db.from("ballon_dor_matches").select("id,player_id,competition,match_date,fixture,minutes,goals,assists,verified").order("match_date", { ascending: false }).limit(40)
+    ]);
+    if (playersResult.error) throw playersResult.error;
+    if (matchesResult.error) throw matchesResult.error;
+    const players = playersResult.data || [];
+    const playerMap = new Map(players.map(function (player) { return [player.id, player]; }));
+    $("staffSessionEmail").textContent = "Signed in as " + email + " · Staff";
+    $("staffMatchPlayer").innerHTML = '<option value="">Select player</option>' + players.map(function (player) {
+      return '<option value="' + esc(player.id) + '">' + esc(player.name + " · " + player.class_name) + "</option>";
+    }).join("");
+    const matches = matchesResult.data || [];
+    $("staffMatchesEmpty").hidden = matches.length > 0;
+    $("staffMatchesWrap").hidden = matches.length === 0;
+    $("staffMatchesBody").innerHTML = matches.map(function (match) {
+      const player = playerMap.get(match.player_id);
+      return "<tr><td><strong>" + esc(match.match_date) + "</strong><div class='subtle'>" + esc(match.fixture) + "</div></td>" +
+        "<td>" + esc(player ? player.name : "Registered player") + "</td><td>" + esc(match.competition) + "</td>" +
+        "<td>" + match.minutes + "</td><td>" + match.goals + "</td><td>" + match.assists + "</td>" +
+        "<td>" + (match.verified ? '<span class="tag good">Verified</span>' : '<span class="tag pending">Pending review</span>') + "</td></tr>";
+    }).join("");
+  }
+
+  async function loadPlayerWorkspace(email, playerId) {
+    if (!playerId) throw new Error("This player account has not been linked to a registered player profile. Ask the super administrator to correct the account link.");
+    const [playerResult, matchesResult, teamsResult, honoursResult] = await Promise.all([
+      db.from("ballon_dor_players").select("*").eq("id", playerId).single(),
+      db.from("ballon_dor_matches").select("*").eq("player_id", playerId).order("match_date", { ascending: false }),
+      db.from("ballon_dor_team_achievements").select("*").eq("player_id", playerId),
+      db.from("ballon_dor_honours").select("*").eq("player_id", playerId)
+    ]);
+    const failed = [playerResult, matchesResult, teamsResult, honoursResult].find(function (result) { return result.error; });
+    if (failed) throw failed.error;
+    const playerRow = playerResult.data;
+    const player = { id: playerRow.id, name: playerRow.name, className: playerRow.class_name, position: playerRow.position };
+    const matches = matchesResult.data || [];
+    const teamAchievements = (teamsResult.data || []).map(function (row) {
+      return { id: row.id, playerId: row.player_id, competition: row.competition, type: row.achievement_type,
+        finish: ["1","2","3","4","5"].includes(row.finish) ? Number(row.finish) : row.finish,
+        teamMatchesPlayed: row.team_matches_played, playerMinutes: row.player_minutes, verified: row.verified };
+    });
+    const honours = (honoursResult.data || []).map(function (row) {
+      return { id: row.id, playerId: row.player_id, competition: row.competition, award: row.award, verified: row.verified };
+    });
+    const score = E.calculatePlayer(player, {
+      matches: matches.map(function (row) {
+        return { id: row.id, playerId: row.player_id, competition: row.competition, date: row.match_date,
+          fixture: row.fixture, minutes: row.minutes, goals: row.goals, assists: row.assists,
+          manOfTheMatch: row.man_of_the_match, cleanSheet: row.clean_sheet,
+          penaltySaves: row.penalty_saves, goalkeeperSaves: row.goalkeeper_saves,
+          yellowCards: row.yellow_cards, redCards: row.red_cards, ownGoals: row.own_goals, verified: row.verified };
+      }),
+      teamAchievements: teamAchievements,
+      honours: honours
+    });
+    $("playerSessionEmail").textContent = "Signed in as " + email + " · Player";
+    $("playerProfileName").textContent = player.name;
+    $("playerProfilePosition").textContent = player.position;
+    $("playerProfileClass").textContent = player.className;
+    $("playerStatApps").textContent = score.appearances;
+    $("playerStatGoals").textContent = score.goals;
+    $("playerStatAssists").textContent = score.assists;
+    $("playerStatPoints").textContent = fmt(score.totalPoints, 1);
+    const verifiedMatches = matches.filter(function (row) { return row.verified; });
+    $("playerMatchesEmpty").hidden = matches.length > 0;
+    $("playerMatchesWrap").hidden = matches.length === 0;
+    $("playerMatchesBody").innerHTML = matches.map(function (row) {
+      return "<tr><td><strong>" + esc(row.match_date) + "</strong><div class='subtle'>" + esc(row.fixture) + "</div></td>" +
+        "<td>" + esc(row.competition) + "</td><td>" + row.minutes + "</td><td>" + row.goals + "</td><td>" + row.assists + "</td>" +
+        "<td>" + (row.verified ? '<span class="tag good">Verified</span>' : '<span class="tag pending">Pending review</span>') + "</td></tr>";
+    }).join("");
+  }
+
   async function activateSession(session) {
     if (!session || !session.user || activationInProgress) return;
     if (currentUser && currentUser.id === session.user.id && workspaceReady) return;
+    if (session.user.user_metadata && session.user.user_metadata.must_change_password) {
+      currentUser = session.user;
+      showPasswordUpdate("Your account is ready. Set a private password before entering the workspace.");
+      return;
+    }
     activationInProgress = true;
     try {
       const email = String(session.user.email || "").trim().toLowerCase();
-      const access = await db.from("admin_users").select("email,role,is_active").eq("email", email).maybeSingle();
-      if (access.error) throw access.error;
-      if (!access.data || !access.data.is_active) {
-        showAuthGate("This email is not on the EKSUMSA Sports administrator list. Ask the project owner to authorise it.");
+      const adminAccess = await db.from("admin_users").select("email,role,is_active").eq("email", email).maybeSingle();
+      if (adminAccess.error) throw adminAccess.error;
+
+      currentUser = session.user;
+      if (adminAccess.data && adminAccess.data.is_active && ["super_admin", "admin"].includes(adminAccess.data.role)) {
+        currentRole = adminAccess.data.role;
+        roleRecord = null;
+        await loadSharedData();
+        workspaceReady = true;
+        $("authGate").hidden = true;
+        $("workspace").hidden = false;
+        $("staffWorkspace").hidden = true;
+        $("playerWorkspace").hidden = true;
+        $("userAccessTab").hidden = currentRole !== "super_admin";
+        $("sessionEmail").textContent = "Signed in as " + email + " · " + currentRole.replace("_", " ");
+        $("saveStatus").textContent = "Connected to the shared EKSUMSA database.";
+        populateAccountPlayerSelect();
+        render();
+        return;
+      }
+
+      const roleResult = await db.from("sports_user_roles")
+        .select("role,is_active,player_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (roleResult.error) throw roleResult.error;
+      if (!roleResult.data || !roleResult.data.is_active) {
+        currentUser = null;
+        currentRole = null;
+        roleRecord = null;
+        showAuthGate("This account is not active. Contact the EKSUMSA Sports super administrator.");
         await db.auth.signOut();
         return;
       }
-      currentUser = session.user;
-      await loadSharedData();
-      workspaceReady = true;
-      $("workspace").hidden = false;
+
+      roleRecord = roleResult.data;
+      currentRole = roleRecord.role;
       $("authGate").hidden = true;
-      const emailLabel = $("sessionEmail");
-      if (emailLabel) emailLabel.textContent = "Signed in as " + email;
-      $("saveStatus").textContent = "Connected to the shared EKSUMSA database.";
-      render();
+      $("workspace").hidden = true;
+      if (currentRole === "staff") {
+        $("staffWorkspace").hidden = false;
+        $("playerWorkspace").hidden = true;
+        await loadStaffWorkspace(email);
+        workspaceReady = true;
+      } else if (currentRole === "player") {
+        $("staffWorkspace").hidden = true;
+        $("playerWorkspace").hidden = false;
+        await loadPlayerWorkspace(email, roleRecord.player_id);
+        workspaceReady = true;
+      } else {
+        throw new Error("This account role is not enabled for the current sports workspace.");
+      }
     } catch (error) {
-      console.error("Could not open the shared Ballon d'Or workspace:", error);
+      console.error("Could not open the EKSUMSA Sports workspace:", error);
       currentUser = null;
+      currentRole = null;
+      roleRecord = null;
       workspaceReady = false;
-      showAuthGate("Could not load the shared workspace: " + (error.message || "Unknown error"));
+      showAuthGate("Could not open your workspace: " + (error.message || "Please sign in again."));
     } finally {
       activationInProgress = false;
     }
@@ -203,14 +392,19 @@
       showAuthGate("The Supabase client could not be initialised. Check the project configuration and reload this page.");
       return;
     }
+
     db.auth.onAuthStateChange(function (event, session) {
-      if (event === "SIGNED_IN" && session) {
+      if (event === "PASSWORD_RECOVERY") {
+        showPasswordUpdate("Choose a new password to finish resetting your EKSUMSA Sports account.");
+      } else if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session) {
         Promise.resolve().then(function () { return activateSession(session); });
       } else if (event === "SIGNED_OUT") {
         currentUser = null;
+        currentRole = null;
+        roleRecord = null;
         workspaceReady = false;
-        $("workspace").hidden = true;
-        $("authGate").hidden = false;
+        showAuthGate("Sign in with the email and password issued by EKSUMSA Sports.");
+        resetAuthGateControls();
       }
     });
 
@@ -229,43 +423,197 @@
       } catch (error) {
         const message = String(error.message || "Check your email and password.");
         setAuthMessage(/email not confirmed/i.test(message)
-          ? "Your account exists but its email is not confirmed. Use Resend confirmation email below, then open the newest link in your inbox."
+          ? "This account still needs email confirmation. Contact the super administrator."
           : "Sign-in failed: " + message);
       } finally {
         button.disabled = false;
       }
     });
 
-    $("resendConfirmationButton").addEventListener("click", async function () {
+    $("forgotPasswordButton").addEventListener("click", async function () {
       const email = $("loginEmail").value.trim().toLowerCase();
-      if (email !== "ayamolowoboluwatife@gmail.com") {
-        setAuthMessage("Enter the approved super administrator email address to request its confirmation link.");
+      if (!email) {
+        setAuthMessage("Enter your email address first, then select Forgot password.");
+        $("loginEmail").focus();
         return;
       }
-      const button = $("resendConfirmationButton");
+      const button = $("forgotPasswordButton");
       button.disabled = true;
-      setAuthMessage("Requesting a new confirmation email…");
+      setAuthMessage("Requesting a password reset…");
       try {
-        const response = await db.auth.resend({
-          type: "signup",
-          email: email,
-          options: { emailRedirectTo: authRedirectUrl() }
-        });
+        const response = await db.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() });
         if (response.error) throw response.error;
-        setAuthMessage("Confirmation email requested. Check your inbox and Spam folder. Use the newest link; older links may have expired.");
+        setAuthMessage("If this account exists, a password-reset email has been sent. Check your inbox and Spam folder.");
       } catch (error) {
-        const message = String(error.message || "Please try again later.");
-        setAuthMessage(/rate limit|after \d+ seconds/i.test(message)
-          ? "Supabase is temporarily limiting confirmation emails. Wait for the cooldown to pass, then try once."
-          : "Could not resend confirmation email: " + message);
+        setAuthMessage("Could not request a password reset: " + (error.message || "Please try again later."));
       } finally {
         button.disabled = false;
       }
     });
 
-    $("signOutButton").addEventListener("click", async function () {
-      const response = await db.auth.signOut();
-      if (response.error) alert("Sign-out failed: " + response.error.message);
+    $("passwordUpdateForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const password = $("newPassword").value;
+      const confirmPassword = $("confirmNewPassword").value;
+      if (password.length < 10) {
+        setAuthMessage("Use at least 10 characters for your new password.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setAuthMessage("The passwords do not match.");
+        return;
+      }
+      const button = $("saveNewPasswordButton");
+      button.disabled = true;
+      setAuthMessage("Saving your new password…");
+      try {
+        const metadata = Object.assign({}, currentUser && currentUser.user_metadata || {}, { must_change_password: false });
+        const response = await db.auth.updateUser({ password: password, data: metadata });
+        if (response.error) throw response.error;
+        $("passwordUpdatePanel").hidden = true;
+        resetAuthGateControls();
+        setAuthMessage("Password updated. Opening your workspace…");
+        const sessionResponse = await db.auth.getSession();
+        if (sessionResponse.error) throw sessionResponse.error;
+        if (sessionResponse.data.session) await activateSession(sessionResponse.data.session);
+      } catch (error) {
+        setAuthMessage("Could not update password: " + (error.message || "Try again."));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("createUserForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (currentRole !== "super_admin") {
+        $("userAccessStatus").textContent = "Only the super administrator can create accounts.";
+        return;
+      }
+      const email = $("newUserEmail").value.trim().toLowerCase();
+      const role = $("newUserRole").value;
+      const playerId = $("newUserPlayer").value;
+      if (role === "player" && !playerId) {
+        $("userAccessStatus").textContent = "Select the registered player profile for this account.";
+        return;
+      }
+      const button = $("createUserButton");
+      button.disabled = true;
+      displayTemporaryPassword("");
+      $("userAccessStatus").textContent = "Creating the account…";
+      try {
+        const result = await invokeUserAdmin({
+          action: "create",
+          email: email,
+          full_name: $("newUserName").value.trim(),
+          role: role,
+          player_id: role === "player" ? playerId : null
+        });
+        displayTemporaryPassword(result.temporary_password);
+        $("userAccessStatus").textContent = "Account created for " + result.user.email + ". Copy the temporary password and share it privately.";
+        $("createUserForm").reset();
+        $("newUserPlayerWrap").hidden = true;
+        populateAccountPlayerSelect();
+        await loadManagedUsers();
+      } catch (error) {
+        $("userAccessStatus").textContent = "Account creation failed: " + (error.message || "Try again.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("newUserRole").addEventListener("change", function () {
+      $("newUserPlayerWrap").hidden = $("newUserRole").value !== "player";
+    });
+    $("copyTemporaryPassword").addEventListener("click", async function () {
+      if (!lastTemporaryPassword) return;
+      try {
+        await navigator.clipboard.writeText(lastTemporaryPassword);
+        $("copyTemporaryPassword").textContent = "Copied";
+      } catch (error) {
+        $("userAccessStatus").textContent = "Select and copy the temporary password manually.";
+      }
+    });
+    $("refreshUserAccounts").addEventListener("click", loadManagedUsers);
+    $("userAccessTab").addEventListener("click", loadManagedUsers);
+
+    document.addEventListener("click", async function (event) {
+      const resetButton = event.target.closest("[data-reset-user]");
+      if (resetButton) {
+        resetButton.disabled = true;
+        try {
+          const result = await invokeUserAdmin({ action: "reset-password", user_id: resetButton.dataset.resetUser });
+          displayTemporaryPassword(result.temporary_password);
+          $("userAccessStatus").textContent = "A new temporary password was created. Share it privately with the account holder.";
+          await loadManagedUsers();
+        } catch (error) {
+          $("userAccessStatus").textContent = "Password reset failed: " + (error.message || "Try again.");
+        } finally {
+          resetButton.disabled = false;
+        }
+        return;
+      }
+
+      const toggleButton = event.target.closest("[data-toggle-user]");
+      if (toggleButton) {
+        toggleButton.disabled = true;
+        try {
+          const isActive = toggleButton.dataset.active !== "true";
+          await invokeUserAdmin({ action: "set-active", user_id: toggleButton.dataset.toggleUser, is_active: isActive });
+          $("userAccessStatus").textContent = isActive ? "Account activated." : "Account disabled. Workspace access is blocked by the database role check.";
+          await loadManagedUsers();
+        } catch (error) {
+          $("userAccessStatus").textContent = "Account status could not be changed: " + (error.message || "Try again.");
+        } finally {
+          toggleButton.disabled = false;
+        }
+      }
+    });
+
+    $("staffMatchForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (currentRole !== "staff") return;
+      const playerId = $("staffMatchPlayer").value;
+      if (!playerId) {
+        $("staffMatchStatus").textContent = "Select a registered player.";
+        return;
+      }
+      const button = $("staffSubmitMatchButton");
+      button.disabled = true;
+      $("staffMatchStatus").textContent = "Submitting the record for verification…";
+      try {
+        const response = await db.rpc("staff_record_match", {
+          p_player_id: playerId,
+          p_competition: $("staffMatchCompetition").value.trim(),
+          p_match_date: $("staffMatchDate").value,
+          p_fixture: $("staffMatchFixture").value.trim(),
+          p_minutes: Number($("staffMatchMinutes").value),
+          p_goals: Number($("staffMatchGoals").value || 0),
+          p_assists: Number($("staffMatchAssists").value || 0),
+          p_man_of_the_match: $("staffMatchMotm").checked,
+          p_clean_sheet: $("staffMatchClean").checked,
+          p_penalty_saves: Number($("staffMatchPenaltySaves").value || 0),
+          p_goalkeeper_saves: Number($("staffMatchKeeperSaves").value || 0),
+          p_yellow_cards: Number($("staffMatchYellow").value || 0),
+          p_red_cards: Number($("staffMatchRed").value || 0),
+          p_own_goals: Number($("staffMatchOwnGoals").value || 0)
+        });
+        if (response.error) throw response.error;
+        $("staffMatchStatus").textContent = "Match record submitted. It is pending administrator verification and does not affect the score yet.";
+        $("staffMatchForm").reset();
+        $("staffMatchMinutes").value = "60";
+        await loadStaffWorkspace(currentUser.email);
+      } catch (error) {
+        $("staffMatchStatus").textContent = "Record could not be submitted: " + (error.message || "Check the details and try again.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    ["signOutButton", "staffSignOutButton", "playerSignOutButton"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("click", async function () {
+        const response = await db.auth.signOut();
+        if (response.error) alert("Sign-out failed: " + response.error.message);
+      });
     });
 
     db.auth.getSession().then(function (response) {
@@ -274,7 +622,7 @@
       } else if (response.data.session) {
         return activateSession(response.data.session);
       } else {
-        showAuthGate("Sign in with an authorised EKSUMSA Sports administrator email to open the shared workspace.");
+        showAuthGate("Sign in with the email and password issued by EKSUMSA Sports.");
       }
     });
   }
