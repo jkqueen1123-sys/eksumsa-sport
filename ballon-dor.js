@@ -468,5 +468,9 @@
   });
 
   render();
-  $("saveStatus").textContent = localStorage.getItem(STORAGE_KEY) ? "Loaded from this browser · " + new Date().toLocaleString() : "New local workspace · no records stored yet.";
+  try {
+    $("saveStatus").textContent = localStorage.getItem(STORAGE_KEY) ? "Loaded from this browser · " + new Date().toLocaleString() : "New local workspace · no records stored yet.";
+  } catch (error) {
+    $("saveStatus").textContent = "Browser storage unavailable. This workspace cannot retain records in this session.";
+  }
 })();
