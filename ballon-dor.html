@@ -16,10 +16,25 @@
       <div><div class="eyebrow">Sporting year · Football only · 11-a-side · 60-minute matches</div><h1>The Ballon d’Or<br>scoring room.</h1><p class="lede">Record verified performances, recognise team contribution, generate the top-15 shortlist and calculate the final award score.</p></div>
       <div class="draft-pill">First draft · v1</div>
     </div>
-    <div class="wrap"><div class="notice"><strong>Prototype storage notice:</strong> this workspace currently saves records in this browser only. It is not yet connected to a shared database and has no administrator login. Do not treat local entries as the official association record. Use Export backup regularly.</div></div>
+    <div class="wrap"><div class="notice"><strong>Shared workspace:</strong> records are stored centrally in Supabase. Only authorised EKSUMSA Sports administrators can sign in and manage the official Ballon d’Or data.</div></div>
   </header>
 
-  <main class="main wrap">
+
+  <section class="auth-gate wrap" id="authGate">
+    <div class="auth-card">
+      <div class="eyebrow">Sports administration / Secure access</div>
+      <h2>Sign in to the shared workspace.</h2>
+      <p>Enter an authorised EKSUMSA Sports administrator email. Supabase will send a one-time sign-in link to your inbox.</p>
+      <form id="signInForm">
+        <label for="loginEmail">Administrator email</label>
+        <input id="loginEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+        <button class="btn" id="signInButton" type="submit">Send secure sign-in link</button>
+      </form>
+      <p class="auth-status" id="loginStatus" role="status">Only email addresses approved by the project owner can access this workspace.</p>
+    </div>
+  </section>
+  <main class="main wrap" id="workspace" hidden>
+    <div class="session-row"><span id="sessionEmail">Signed out</span><button class="btn secondary small" id="signOutButton" type="button">Sign out</button></div>
     <div class="stats" aria-label="Scoring workspace summary">
       <div class="stat"><span>Registered players</span><strong id="statPlayers">0</strong></div>
       <div class="stat"><span>Verified match records</span><strong id="statMatches">0</strong></div>
@@ -181,13 +196,15 @@
       </div>
       <div class="panel">
         <div class="panel-head"><h3>Export or restore data</h3></div>
-        <p class="muted">Export a JSON backup before changing devices or clearing browser data. Importing a backup replaces the records currently stored in this browser.</p>
-        <div class="toolbar"><button class="btn" id="exportData">Download JSON backup</button><button class="btn secondary" id="importData">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden><button class="btn danger" id="resetData">Clear local workspace</button></div>
+        <p class="muted">Export a JSON backup before changing devices or clearing browser data. Importing a backup replaces the shared records for all administrators.</p>
+        <div class="toolbar"><button class="btn" id="exportData">Download JSON backup</button><button class="btn secondary" id="importData">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden><button class="btn danger" id="resetData">Clear shared workspace</button></div>
         <p class="muted" id="saveStatus" style="margin-top:14px">No changes saved yet.</p>
       </div>
     </section>
   </main>
   <footer class="footer"><div class="wrap"><span>EKSUMSA Sports · Ballon d’Or scoring workspace</span><span>Draft v1 · Football only</span></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="/supabase-config.js"></script>
   <script src="/ballon-dor-engine.js"></script>
   <script src="/ballon-dor.js"></script>
 </body>
