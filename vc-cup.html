@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c21">
+  <meta name="description" content="Follow EKSUMSA's VC Cup campaign: our squad, fixtures, live match reports and progress through the competition.">
+  <meta property="og:title" content="VC Cup Campaign | EKSUMSA Sports">
+  <meta property="og:description" content="One team. One campaign. Follow EKSUMSA at the VC Cup.">
+  <title>VC Cup Campaign | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <style>
+    .vc-hero{background:#153b2b;color:#fffef9;position:relative;overflow:hidden;padding:76px 0 66px;isolation:isolate}
+    .vc-hero:after{content:"VC";position:absolute;z-index:-1;right:3%;bottom:-90px;font:700 clamp(190px,33vw,420px)/.8 "Space Grotesk",sans-serif;letter-spacing:-.12em;color:rgba(255,255,255,.045);pointer-events:none}
+    .vc-kicker,.vc-label{font:10px "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#d9f36a}
+    .vc-hero h1{font:600 clamp(48px,8vw,94px)/.91 "Space Grotesk",sans-serif;letter-spacing:-.075em;max-width:850px;margin:20px 0 21px}
+    .vc-hero h1 em{font:italic 500 1em Georgia,serif;color:#d9f36a;letter-spacing:-.06em}
+    .vc-hero p{max-width:650px;font-size:15px;line-height:1.8;color:#c8d2c8;margin:0}
+    .vc-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 17px;background:#d9f36a;color:#14251c;font-size:11px;font-weight:800;border:1px solid #d9f36a}
+    .vc-btn.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+    .vc-main{padding:34px 0 84px}
+    .vc-statusline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;color:#667166;font:10px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+    .vc-statusline strong{color:#153b2b;font-weight:500}
+    .vc-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 52px}
+    .vc-stat{background:#fffef9;border:1px solid #dce0d4;padding:20px 19px;min-height:112px}
+    .vc-stat span{display:block;color:#778074;font:9px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+    .vc-stat strong{display:block;font:600 clamp(23px,3vw,34px)/1 "Space Grotesk",sans-serif;letter-spacing:-.06em;color:#153b2b;margin-top:13px}
+    .vc-stat small{display:block;font-size:10px;color:#858d80;margin-top:6px}
+    .vc-section{margin-top:52px}
+    .vc-section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:19px}
+    .vc-section-head h2{font:600 clamp(29px,4vw,43px)/.98 "Space Grotesk",sans-serif;letter-spacing:-.06em;color:#14251c;margin:9px 0 0}
+    .vc-section-head p{font-size:12px;line-height:1.7;color:#777f74;max-width:390px;margin:0}
+    .vc-feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .vc-feature{background:#fffef9;border:1px solid #dce0d4;padding:25px;min-height:185px}
+    .vc-feature-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .vc-feature-top span{font:9px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#81897c}
+    .vc-chip{background:#eef1e7;color:#53604e;padding:7px 9px;font:9px "DM Mono",monospace;text-transform:uppercase}
+    .vc-feature h3{font:600 25px "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:25px 0 8px;color:#153b2b}
+    .vc-feature p{font-size:12px;line-height:1.75;color:#788073;max-width:480px;margin:0}
+    .vc-callout{margin-top:14px;background:#e7e9df;border-left:3px solid #153b2b;padding:17px 19px;font-size:11px;line-height:1.8;color:#606b5e}
+    .vc-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:17px}
+    .vc-filters{display:flex;gap:7px;flex-wrap:wrap}
+    .vc-filter{border:1px solid #d6dbcf;background:transparent;color:#657063;padding:9px 13px;font:9px "DM Mono",monospace;text-transform:uppercase;cursor:pointer}
+    .vc-filter.active{background:#153b2b;border-color:#153b2b;color:#fff}
+    .vc-updated{font:9px "DM Mono",monospace;color:#80897d}
+    .vc-match-list{display:grid;gap:13px}
+    .vc-match{background:#fffef9;border:1px solid #dce0d4}
+    .vc-match-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid #eceee6}
+    .vc-match-comp{font:9px "DM Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#697366}
+    .vc-match-state{font:9px "DM Mono",monospace;text-transform:uppercase;padding:6px 8px;background:#edf0e8;color:#65715f}
+    .vc-match-state.live{background:#fde9e5;color:#ba4437}
+    .vc-match-state.full_time{background:#e8eee7;color:#30533c}
+    .vc-scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:25px 25px 21px}
+    .vc-team{display:flex;align-items:center;gap:11px;font:600 clamp(15px,2.5vw,22px) "Space Grotesk",sans-serif;letter-spacing:-.04em}
+    .vc-team.away{justify-content:flex-end;text-align:right}
+    .vc-crest{width:35px;height:35px;flex:none;display:grid;place-items:center;border-radius:50%;background:#e9eee4;color:#153b2b;font:700 12px "Space Grotesk",sans-serif}
+    .vc-score{text-align:center;min-width:104px}
+    .vc-score strong{font:700 clamp(31px,5vw,46px)/1 "Space Grotesk",sans-serif;letter-spacing:-.08em;color:#14251c}
+    .vc-clock{font:9px "DM Mono",monospace;color:#c46f45;margin-top:7px}
+    .vc-kickoff{font:9px "DM Mono",monospace;color:#828a7d;margin-top:7px}
+    .vc-venue{text-align:center;font-size:10px;color:#8a9185;padding:0 15px 14px}
+    .vc-match details{border-top:1px solid #eceee6}
+    .vc-match summary{cursor:pointer;list-style:none;padding:13px 18px;display:flex;justify-content:space-between;color:#153b2b;font:9px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+    .vc-match summary::-webkit-details-marker{display:none}
+    .vc-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:7px 19px 21px}
+    .vc-detail-grid h4{font:600 16px "Space Grotesk",sans-serif;letter-spacing:-.04em;margin:0 0 13px;color:#153b2b}
+    .vc-event-list{display:grid;gap:12px;border-left:1px solid #dce3d7;padding-left:15px;margin-left:4px}
+    .vc-event{font-size:11px;line-height:1.55;position:relative;color:#445044}
+    .vc-event:before{content:"";position:absolute;left:-20px;top:4px;width:8px;height:8px;border-radius:50%;background:#d9f36a;border:1px solid #153b2b}
+    .vc-event small{display:block;font:8px "DM Mono",monospace;color:#879083;text-transform:uppercase;margin-bottom:3px}
+    .vc-statrows{display:grid;gap:12px}
+    .vc-statrow{display:grid;grid-template-columns:1fr 75px 1fr;align-items:center;gap:8px;font:10px "DM Mono",monospace}
+    .vc-statrow b:first-child{text-align:right}.vc-statrow b:last-child{text-align:left}
+    .vc-statrow span{text-align:center;color:#879083;font-size:8px;text-transform:uppercase}
+    .vc-empty{background:#fffef9;border:1px dashed #cbd3c5;padding:39px 23px;text-align:center}
+    .vc-empty b{display:block;font:600 22px "Space Grotesk",sans-serif;letter-spacing:-.04em;color:#153b2b;margin-bottom:8px}
+    .vc-empty p{font-size:11px;line-height:1.75;color:#7d8579;max-width:500px;margin:0 auto}
+    .vc-roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .vc-step{border-top:2px solid #153b2b;background:#fffef9;padding:19px 19px 20px}
+    .vc-step small{font:9px "DM Mono",monospace;color:#8a9284;letter-spacing:.1em}
+    .vc-step h3{font:600 20px "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:16px 0 7px;color:#153b2b}
+    .vc-step p{font-size:11px;line-height:1.7;color:#7b8377;margin:0}
+    .vc-award{background:#153b2b;color:#fffef9;padding:30px;display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center}
+    .vc-award h2{font:600 clamp(27px,4vw,40px)/.98 "Space Grotesk",sans-serif;letter-spacing:-.06em;margin:10px 0;color:#fff}
+    .vc-award p{font-size:12px;line-height:1.8;color:#c6d0c7;margin:0;max-width:560px}
+    .vc-award a{color:#d9f36a;font:10px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.09em}
+    .vc-footer{background:#10251c;color:#aeb9ad;padding:27px 0;font:9px "DM Mono",monospace}
+    .vc-footer .wrap{display:flex;justify-content:space-between;gap:15px}
+    .vc-footer a{color:#d9f36a}
+    @media(max-width:760px){
+      .vc-hero{padding:54px 0 48px}.vc-main{padding:25px 0 58px}
+      .vc-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:39px}
+      .vc-feature-grid,.vc-detail-grid,.vc-award{grid-template-columns:1fr}
+      .vc-roadmap{grid-template-columns:1fr}
+      .vc-section-head{align-items:start;flex-direction:column}
+      .vc-toolbar{align-items:start;flex-direction:column}
+      .vc-scoreline{gap:8px;padding:20px 11px 17px}
+      .vc-team{flex-direction:column;gap:6px;text-align:center;font-size:13px}
+      .vc-team.away{flex-direction:column;text-align:center}
+      .vc-crest{width:30px;height:30px}
+      .vc-score{min-width:82px}.vc-score strong{font-size:34px}
+      .vc-match-head{padding:12px 13px}
+      .vc-footer .wrap{flex-direction:column}
+    }
+    @media(max-width:420px){.vc-summary{gap:8px}.vc-stat{padding:15px 13px}.vc-stat strong{font-size:25px}.vc-team{font-size:12px}.vc-score{min-width:74px}.vc-score strong{font-size:30px}}
+  </style>
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/#programmes">Competitions</a><a class="active" href="/vc-cup.html">VC Cup</a><a href="/match-center.html">Match centre</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="/#newsroom">News</a>
+      </nav>
+      <a class="nav-cta" href="/match-center.html">Live match centre <span class="arrow">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a class="active" href="/vc-cup.html">VC Cup campaign</a><a href="/match-center.html">Fixtures &amp; results</a><a href="/ballon-dor.html">Awards</a><a href="/#newsroom">News &amp; features</a></div></nav>
+
+  <section class="vc-hero">
+    <div class="wrap">
+      <div class="vc-kicker">EKSUMSA Sports · 2026/27 campaign</div>
+      <h1>One team.<br><em>One campaign.</em></h1>
+      <p>The official home of EKSUMSA’s participation in the VC Cup. Follow our squad announcement, fixtures, matchday coverage and progress from the group stage through the knockouts. This page follows EKSUMSA’s campaign only.</p>
+      <div class="vc-hero-actions"><a class="vc-btn" href="#fixtures">Follow the fixtures <span>↓</span></a><a class="vc-btn ghost" href="/match-center.html">Open live match centre ↗</a></div>
+    </div>
+  </section>
+
+  <main class="vc-main wrap">
+    <div class="vc-statusline"><span><strong>Campaign desk</strong> / EKSUMSA only</span><span id="vcUpdated">Connecting to official records…</span></div>
+
+    <section class="vc-summary" aria-label="Campaign overview">
+      <div class="vc-stat"><span>Published EKSUMSA fixtures</span><strong id="vcFixtureCount">—</strong><small>VC Cup campaign matches</small></div>
+      <div class="vc-stat"><span>Live now</span><strong id="vcLiveCount">—</strong><small>Official live match records</small></div>
+      <div class="vc-stat"><span>Completed</span><strong id="vcCompletedCount">—</strong><small>Published final results</small></div>
+      <div class="vc-stat"><span>Campaign format</span><strong>11 v 11</strong><small>60-minute matches</small></div>
+    </section>
+
+    <section class="vc-section" id="campaign">
+      <div class="vc-section-head"><div><div class="vc-label">01 / Current position</div><h2>Where we stand.</h2></div><p>Campaign information is updated as official squad, group and match details are confirmed.</p></div>
+      <div class="vc-feature-grid">
+        <article class="vc-feature"><div class="vc-feature-top"><span>Squad status</span><b class="vc-chip">Finalisation in progress</b></div><h3>Selection is underway.</h3><p>The squad has not yet been officially confirmed. Names will be published here after selection and registration are completed.</p></article>
+        <article class="vc-feature"><div class="vc-feature-top"><span>Group allocation</span><b class="vc-chip">Pending</b></div><h3>The draw is awaited.</h3><p>Group details and the EKSUMSA qualification route will be updated when the official allocation is released. No group position is assumed before then.</p></article>
+      </div>
+      <div class="vc-callout">Coverage boundary: opponents appear only as part of an EKSUMSA fixture or match report. This is not a full VC Cup tournament website and will not publish other teams’ standalone fixtures, results or tables.</div>
+    </section>
+
+    <section class="vc-section" id="fixtures">
+      <div class="vc-section-head"><div><div class="vc-label">02 / The match record</div><h2>EKSUMSA fixtures &amp; results.</h2></div><p>Fixtures, scores, match events and team statistics are pulled from the official Match Centre reporting system.</p></div>
+      <div class="vc-toolbar"><div class="vc-filters" role="group" aria-label="Filter EKSUMSA VC Cup matches"><button class="vc-filter active" data-filter="all" aria-pressed="true">All</button><button class="vc-filter" data-filter="live" aria-pressed="false">Live</button><button class="vc-filter" data-filter="upcoming" aria-pressed="false">Upcoming</button><button class="vc-filter" data-filter="results" aria-pressed="false">Results</button></div><div class="vc-updated" id="vcMatchUpdated">Waiting for published fixtures…</div></div>
+      <div class="vc-match-list" id="vcMatchList"><div class="vc-empty"><b>Loading the campaign record.</b><p>Connecting to the official EKSUMSA Sports database.</p></div></div>
+    </section>
+
+    <section class="vc-section" id="roadmap">
+      <div class="vc-section-head"><div><div class="vc-label">03 / The route</div><h2>One stage at a time.</h2></div><p>The competition structure is known. Specific groups and progression will be filled in only when confirmed.</p></div>
+      <div class="vc-roadmap">
+        <article class="vc-step"><small>STAGE 01 · GROUPS</small><h3>Group stage</h3><p>EKSUMSA’s group fixtures, results and qualification situation will be recorded here once the draw and schedule are released.</p></article>
+        <article class="vc-step"><small>STAGE 02 · QUALIFICATION</small><h3>The next round</h3><p>Progression will follow EKSUMSA’s confirmed result and official qualification. No bracket or opponent is pre-filled.</p></article>
+        <article class="vc-step"><small>STAGE 03 · KNOCKOUTS</small><h3>Finish the campaign.</h3><p>Any knockout fixture involving EKSUMSA will appear here with its live coverage, final score and match report.</p></article>
+      </div>
+    </section>
+
+    <section class="vc-section" id="ballon-dor">
+      <div class="vc-award">
+        <div><div class="vc-label">04 / The individual campaign</div><h2>Every performance has a story.</h2><p>VC Cup matches form part of the wider EKSUMSA football season. Player-specific Ballon d’Or points and honours remain subject to separate entry, review and verification in the official scoring workspace.</p></div>
+        <div><a href="/ballon-dor.html">Open the Ballon d’Or workspace ↗</a><p style="margin-top:13px">Matchday reporting provides the official match record. Verified individual scoring is handled through the awards process.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="vc-footer"><div class="wrap"><span>© <span id="vcYear"></span> EKSUMSA Sports · VC Cup campaign</span><span><a href="/match-center.html">Match centre</a> · <a href="/">Main sports hub</a></span></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script>
+    (function(){
+      'use strict';
+      var cfg=window.EKSUMSA_SUPABASE_CONFIG||{};
+      var db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
+      var matches=[],events=[],stats=[],filter='all',channel=null,loading=false;
+      var $=function(id){return document.getElementById(id);};
+      function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+      function niceDate(v){if(!v)return 'Kick-off TBC';var d=new Date(v);return isNaN(d.getTime())?'Kick-off TBC':d.toLocaleString('en-NG',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+      function statusText(s){return ({scheduled:'Upcoming',live:'Live',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[s]||s||'Status pending';}
+      function clockText(m){var n=Number(m.clock_minute||0),a=Number(m.clock_added_time||0);if(m.clock_running&&m.clock_updated_at){var elapsed=Math.max(0,Math.floor((Date.now()-new Date(m.clock_updated_at).getTime())/60000));if(a>0)a+=elapsed;else n+=elapsed;}return String(n)+(a?'+'+a:'')+"'";}
+      function isEKSUMSA(m){return /EKSUMSA/i.test((m.home_team||'')+' '+(m.away_team||''));}
+      function stageName(m){var c=String(m.competition||'VC Cup');if(/knock|quarter|semi|final/i.test(c))return c.replace(/VC Cup\s*[-|·:]?\s*/i,'');if(/group/i.test(c))return c.replace(/VC Cup\s*[-|·:]?\s*/i,'');return 'VC Cup';}
+      function getStats(m){var rows=stats.filter(function(s){return s.match_id===m.id;});return {home:rows.find(function(s){return s.team_side==='home';})||{},away:rows.find(function(s){return s.team_side==='away';})||{}};}
+      function statRow(label,a,b){return '<div class="vc-statrow"><b>'+esc(a==null?0:a)+(label==='Possession'?'%':'')+'</b><span>'+esc(label)+'</span><b>'+esc(b==null?0:b)+(label==='Possession'?'%':'')+'</b></div>';}
+      function renderMatch(m){
+        var ev=events.filter(function(e){return e.match_id===m.id;}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+        var ss=getStats(m),homeFirst=/EKSUMSA/i.test(m.home_team||''),home=homeFirst?m.home_team:m.away_team,away=homeFirst?m.away_team:m.home_team;
+        var hs=homeFirst?m.home_score:m.away_score,as=homeFirst?m.away_score:m.home_score;
+        var score=m.status==='scheduled'?'vs':String(hs==null?0:hs)+' : '+String(as==null?0:as);
+        var status=m.status==='live'?'<div class="vc-clock">'+esc(clockText(m))+'</div>':(m.status==='half_time'?'<div class="vc-clock">Half-time</div>':(m.status==='full_time'?'<div class="vc-clock">Full-time</div>':'<div class="vc-kickoff">'+esc(niceDate(m.kickoff_at))+'</div>'));
+        var details=ev.length||ss.home.id||ss.away.id;
+        var eventsHtml=ev.length?'<div class="vc-event-list">'+ev.map(function(e){var side=e.team_side==='neutral'?'':(e.team_side==='home'?m.home_team:m.away_team);return '<div class="vc-event"><small>'+esc(e.minute_label||'Match update')+' · '+esc(String(e.event_type||'update').replace(/_/g,' '))+(side?' · '+esc(side):'')+'</small><b>'+esc(e.player_name||'')+(e.secondary_player_name?' · '+esc(e.secondary_player_name):'')+'</b><div>'+esc(e.body||'')+'</div></div>';}).join('')+'</div>':'<p class="vc-empty"><b>No match events published.</b><p>Official goals, cards, substitutions and commentary will appear here when staff report them.</p></p>';
+        var statsHtml='<div class="vc-statrows">'+statRow('Possession',ss.home.possession_pct,ss.away.possession_pct)+statRow('Shots',ss.home.shots,ss.away.shots)+statRow('On target',ss.home.shots_on_target,ss.away.shots_on_target)+statRow('Corners',ss.home.corners,ss.away.corners)+statRow('Fouls',ss.home.fouls,ss.away.fouls)+statRow('Saves',ss.home.saves,ss.away.saves)+'</div>';
+        var meta=m.venue?'<div class="vc-venue">'+esc(m.venue)+'</div>':'';
+        var detail=details?'<details'+(m.status==='live'||m.status==='half_time'?' open':'')+'><summary>Official match report &amp; statistics <span>＋</span></summary><div class="vc-detail-grid"><section><h4>Match statistics</h4>'+statsHtml+'</section><section><h4>Match timeline</h4>'+eventsHtml+'</section></div></details>':'<details><summary>Match report <span>＋</span></summary><div class="vc-detail-grid"><p class="vc-empty"><b>Report not published yet.</b><p>Matchday detail will appear after staff submit updates.</p></p></div></details>';
+        return '<article class="vc-match"><div class="vc-match-head"><span class="vc-match-comp">'+esc(stageName(m))+' · '+esc(niceDate(m.kickoff_at))+'</span><span class="vc-match-state '+esc(m.status)+'">'+esc(statusText(m.status))+'</span></div><div class="vc-scoreline"><div class="vc-team"><span class="vc-crest">'+esc(home.slice(0,2).toUpperCase())+'</span><span>'+esc(home)+'</span></div><div class="vc-score"><strong>'+esc(score)+'</strong>'+status+'</div><div class="vc-team away"><span class="vc-crest">'+esc(away.slice(0,2).toUpperCase())+'</span><span>'+esc(away)+'</span></div></div>'+meta+detail+'</article>';
+      }
+      function filtered(){
+        var now=Date.now();
+        return matches.filter(function(m){if(filter==='live')return m.status==='live'||m.status==='half_time';if(filter==='upcoming')return m.status==='scheduled'&&(!m.kickoff_at||new Date(m.kickoff_at).getTime()>=now-86400000);if(filter==='results')return ['full_time','postponed','abandoned'].includes(m.status);return true;}).sort(function(a,b){var rank=function(m){return ['live','half_time'].includes(m.status)?0:(m.status==='scheduled'?1:2);};var d=rank(a)-rank(b);if(d)return d;return new Date(a.kickoff_at||0)-new Date(b.kickoff_at||0);});
+      }
+      function render(){
+        var live=matches.filter(function(m){return m.status==='live';}).length,done=matches.filter(function(m){return m.status==='full_time';}).length;
+        $('vcFixtureCount').textContent=String(matches.length);$('vcLiveCount').textContent=String(live);$('vcCompletedCount').textContent=String(done);
+        var rows=filtered();
+        $('vcMatchList').innerHTML=rows.length?rows.map(renderMatch).join(''):'<div class="vc-empty"><b>No EKSUMSA VC Cup fixtures published yet.</b><p>Once authorised staff publish an EKSUMSA fixture under the VC Cup competition, it will appear here. Opponents are shown only in the context of our own campaign.</p></div>';
+      }
+      async function load(){
+        if(!db){$('vcMatchList').innerHTML='<div class="vc-empty"><b>Campaign feed unavailable.</b><p>The campaign page could not connect to the official match database. Please try refreshing the page.</p></div>';return;}
+        if(loading)return;loading=true;
+        try{
+          var mr=await db.from('sports_matches').select('*').eq('is_published',true).ilike('competition','%VC Cup%').or('home_team.ilike.%EKSUMSA%,away_team.ilike.%EKSUMSA%').order('kickoff_at',{ascending:true}).limit(80);
+          if(mr.error)throw mr.error;
+          matches=(mr.data||[]).filter(isEKSUMSA);
+          if(matches.length){
+            var ids=matches.map(function(m){return m.id;});
+            var res=await Promise.all([db.from('sports_match_events').select('*').in('match_id',ids).order('created_at',{ascending:false}).limit(500),db.from('sports_match_team_stats').select('*').in('match_id',ids).limit(160)]);
+            if(res[0].error)throw res[0].error;if(res[1].error)throw res[1].error;
+            events=res[0].data||[];stats=res[1].data||[];
+          }else{events=[];stats=[];}
+          render();
+          var time=new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
+          $('vcUpdated').textContent='Official feed connected';$('vcMatchUpdated').textContent='Last refreshed '+time;
+        }catch(e){
+          $('vcMatchList').innerHTML='<div class="vc-empty"><b>Unable to load campaign records.</b><p>'+esc(e&&e.message?e.message:'An unexpected error occurred')+'</p></div>';
+          $('vcUpdated').textContent='Feed error';
+        }finally{loading=false;}
+      }
+      document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(function(x){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});render();});});
+      $('vcYear').textContent=String(new Date().getFullYear());
+      if(db){channel=db.channel('eksumsa-vc-cup-campaign').on('postgres_changes',{event:'*',schema:'public',table:'sports_matches'},load).on('postgres_changes',{event:'*',schema:'public',table:'sports_match_events'},load).on('postgres_changes',{event:'*',schema:'public',table:'sports_match_team_stats'},load).subscribe();}
+      load();
+      window.addEventListener('focus',load);
+    })();
+  </script>
+  <script src="/mobile-nav.js"></script>
+</body>
+</html>
