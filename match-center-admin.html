@@ -105,9 +105,9 @@
                 <div class="field"><label for="eventType">Event type</label><select id="eventType"><option value="commentary">Written commentary</option><option value="goal">Goal</option><option value="penalty">Penalty scored</option><option value="own_goal">Own goal</option><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option><option value="substitution">Substitution</option><option value="var">VAR update</option><option value="injury">Injury / stoppage</option><option value="chance">Goal chance</option><option value="half_time">Half-time</option><option value="full_time">Full-time</option></select></div>
                 <div class="field"><label for="eventTeam">Team</label><select id="eventTeam"><option value="neutral">General update</option><option value="home">Home team</option><option value="away">Away team</option></select></div>
                 <div class="field"><label for="eventMinute">Minute label</label><input id="eventMinute" maxlength="12" placeholder="e.g. 34 or 45+2"></div>
-                <div class="field"><label for="eventPlayer">EKSUMSA player</label><select id="eventPlayer"><option value="">Select a player after choosing the team</option></select><input id="eventPlayerManual" maxlength="100" placeholder="Enter opponent player name" hidden></div>
-                <div class="field full"><label for="eventSecondPlayer">Second player (assist / substitution)</label><select id="eventSecondPlayer"><option value="">Optional</option></select><input id="eventSecondPlayerManual" maxlength="100" placeholder="Enter opponent player name" hidden></div>
-                <div class="field full"><label for="eventBody">Update / commentary</label><textarea id="eventBody" maxlength="500" required placeholder="Describe what is happening on the pitch…"></textarea></div>
+                <div class="field" id="eventPlayerField"><label for="eventPlayer">EKSUMSA player</label><select id="eventPlayer"><option value="">Select a player after choosing the team</option></select><input id="eventPlayerManual" maxlength="100" placeholder="Enter opponent player name" hidden></div>
+                <div class="field full" id="eventSecondPlayerField"><label for="eventSecondPlayer">Second player (assist / substitution)</label><select id="eventSecondPlayer"><option value="">Optional</option></select><input id="eventSecondPlayerManual" maxlength="100" placeholder="Enter opponent player name" hidden></div>
+                <div class="field full" id="eventBodyField"><label for="eventBody">Update / commentary</label><textarea id="eventBody" maxlength="500" placeholder="Describe what is happening on the pitch…"></textarea></div>
                 <div class="field full"><button class="btn" id="postEventButton" type="submit">Publish match update</button></div>
               </form>
               <div class="status" id="eventStatus" role="status">Score events update the scoreboard. Written updates appear in the public commentary feed.</div>
@@ -176,7 +176,15 @@
       function renderMatches(){var list=$('matchList');if(!matches.length){list.innerHTML='<p class="muted">No fixtures published. Create one above.</p>';return;}list.innerHTML=matches.map(function(m){return '<button type="button" class="match-item '+(m.id===selected?'active':'')+'" data-match="'+esc(m.id)+'"><small>'+esc(m.competition)+' · '+esc(m.status.replace(/_/g,' '))+'</small><b>'+esc(m.home_team)+' vs '+esc(m.away_team)+'</b><span class="pill '+(m.status==='live'?'live':'')+'">'+esc(m.status.replace(/_/g,' '))+'</span><div class="scoreline">'+m.home_score+' : '+m.away_score+'</div></button>';}).join('');}
       async function refreshMatches(keep){var r=await db.from('sports_matches').select('*').order('kickoff_at',{ascending:false});if(r.error)throw r.error;matches=r.data||[];if(keep&&matches.some(function(m){return m.id===keep;}))selected=keep;else if(!selected||!matches.some(function(m){return m.id===selected;}))selected=matches[0]?matches[0].id:null;renderMatches();if(selected)await selectMatch(selected);else{$('noSelection').classList.remove('hidden');$('matchWorkspace').classList.add('hidden');}}
       function updatePlayerInputs(){
-        var m=currentMatch(),side=$('eventTeam').value,teamName=!m||side==='neutral'?'':(side==='home'?m.home_team:m.away_team),isEKSUMSA=/EKSUMSA/i.test(teamName);
+        var m=currentMatch(),side=$('eventTeam').value,teamName=!m||side==='neutral'?'':(side==='home'?m.home_team:m.away_team),isEKSUMSA=/EKSUMSA/i.test(teamName),type=$('eventType').value;
+        var playerEvents=['goal','penalty','own_goal','yellow_card','red_card','substitution'];
+        var showPlayers=playerEvents.includes(type)&&!!teamName;
+        $('eventPlayerField').hidden=!showPlayers;
+        $('eventSecondPlayerField').hidden=!(type==='goal'||type==='penalty'||type==='substitution')||!teamName;
+        $('eventBody').required=type==='commentary';
+        $('eventBody').placeholder=type==='commentary'?'Describe what is happening on the pitch…':'Optional note. Leave blank to generate the match event automatically.';
+        $('eventPlayerField').querySelector('label').textContent=isEKSUMSA?'EKSUMSA player':'Opponent player';
+        $('eventSecondPlayerField').querySelector('label').textContent=type==='substitution'?'Player coming on':'Assist / second player';
         [['eventPlayer','eventPlayerManual'],['eventSecondPlayer','eventSecondPlayerManual']].forEach(function(pair){
           var select=$(pair[0]),manual=$(pair[1]);
           if(isEKSUMSA){select.disabled=false;manual.hidden=true;select.innerHTML='<option value="">Select EKSUMSA player</option>'+registeredPlayers.map(function(p){var label=(p.display_name||p.nickname||p.name)+(p.jersey_number!=null?' · #'+p.jersey_number:'');return '<option value="'+esc(p.id)+'" data-name="'+esc(p.display_name||p.nickname||p.name)+'">'+esc(label)+'</option>';}).join('');if(!registeredPlayers.length){select.innerHTML='<option value="">No players registered for this competition</option>';select.disabled=true;}}
@@ -198,6 +206,7 @@
         $('selectedScore').textContent=m.home_score+' : '+m.away_score+(m.status==='live'?' · '+clockText(m):'');
         $('matchStatus').value=m.status;$('clockMinute').value=m.clock_minute;$('addedTime').value=m.clock_added_time;
         $('homeStatsTitle').textContent=m.home_team;$('awayStatsTitle').textContent=m.away_team;
+        $('eventTeam').value=/EKSUMSA/i.test(m.home_team)?'home':(/EKSUMSA/i.test(m.away_team)?'away':'neutral');
         var result=await Promise.all([
           db.from('sports_match_events').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100),
           db.from('sports_match_team_stats').select('*').eq('match_id',id)
@@ -218,8 +227,12 @@
       $('startClockButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var r=await db.from('sports_matches').update({status:'live',clock_running:true,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;message('matchStatusMessage','Live clock started.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('pauseClockButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var min=Number(m.clock_minute||0),added=Number(m.clock_added_time||0);if(m.clock_running&&m.clock_updated_at){var elapsed=Math.max(0,Math.floor((Date.now()-new Date(m.clock_updated_at).getTime())/60000));if(added>0)added+=elapsed;else min+=elapsed;}var r=await db.from('sports_matches').update({clock_minute:min,clock_added_time:added,clock_running:false,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;$('clockMinute').value=min;$('addedTime').value=added;message('matchStatusMessage','Clock paused at '+min+(added?'+'+added:'')+' minutes.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('eventTeam').addEventListener('change',function(){updatePlayerInputs();});
+      $('eventType').addEventListener('change',function(){updatePlayerInputs();});
       $('eventForm').addEventListener('submit',async function(e){e.preventDefault();var m=currentMatch();if(!m)return;var b=$('postEventButton');b.disabled=true;try{
-        var type=$('eventType').value,team=$('eventTeam').value,first=selectedPlayer('eventPlayer','eventPlayerManual'),second=selectedPlayer('eventSecondPlayer','eventSecondPlayerManual'),body=$('eventBody').value.trim();
+        var type=$('eventType').value,team=$('eventTeam').value,body=$('eventBody').value.trim();
+        var usesPlayers=['goal','penalty','own_goal','yellow_card','red_card','substitution'].includes(type);
+        var first=usesPlayers?selectedPlayer('eventPlayer','eventPlayerManual'):{id:null,name:null};
+        var second=['goal','penalty','substitution'].includes(type)?selectedPlayer('eventSecondPlayer','eventSecondPlayerManual'):{id:null,name:null};
         if(['goal','penalty','own_goal'].includes(type)&&!['home','away'].includes(team))throw new Error('Select the team credited with the goal.');
         var selectedTeam=team==='home'?m.home_team:(team==='away'?m.away_team:'');
         if(selectedTeam&&/EKSUMSA/i.test(selectedTeam)&&first.name&&!first.id)throw new Error('Select the EKSUMSA player from the registered-player dropdown.');
