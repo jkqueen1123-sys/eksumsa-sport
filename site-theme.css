@@ -107,3 +107,45 @@ summary{font:800 9px var(--sans);letter-spacing:.12em}
  .hero h1{font-size:clamp(46px,12vw,66px)}
  .navlinks{overflow-x:auto;max-width:62vw;white-space:nowrap}
 }
+
+
+/* Keep the live Match Centre hero background within its own section.
+   The decorative hero layer must not spill over the fixture list. */
+.match-hero{
+  position:relative;
+  isolation:isolate;
+  min-height:0;
+  overflow:hidden;
+}
+.match-hero:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+}
+.match-hero:after{pointer-events:none}
+.match-hero .wrap{position:relative;z-index:1}
+.match-hero .live-indicator{
+  cursor:pointer;
+  text-decoration:none;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.match-hero .live-indicator:hover{
+  background:rgba(217,243,106,.2);
+  border-color:rgba(217,243,106,.65);
+  transform:translateY(-1px);
+}
+.live-jump{
+  margin-left:8px;
+  padding-left:11px;
+  border-left:1px solid rgba(217,243,106,.35);
+  font:800 8px var(--sans);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+#matchList{scroll-margin-top:24px}
+@media(max-width:760px){
+  .match-hero{min-height:0}
+  .live-jump{display:none}
+}
