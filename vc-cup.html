@@ -242,7 +242,7 @@
           players.sort(function(a,b){var aa=a.jersey_number==null?100:Number(a.jersey_number),bb=b.jersey_number==null?100:Number(b.jersey_number);return aa-bb||String(a.name).localeCompare(String(b.name));});
           $('vcSquadCount').textContent=String(players.length);
           $('vcSquadList').innerHTML=players.length?players.map(function(p){
-            var reg=regRows.find(function(x){return x.player_id===p.id;})||{},number=p.jersey_number==null?reg.jersey_number:p.jersey_number;
+            var reg=regRows.find(function(x){return x.player_id===p.id;})||{},number=reg.jersey_number==null?p.jersey_number:reg.jersey_number;
             var label=p.identity_status==='verified'?'Verified player account':(p.identity_status==='claim_pending'?'Account claim pending':'Account not yet claimed');
             var name=p.display_name||p.nickname||p.name;
             return '<article class="vc-player-card"><span class="vc-player-number">'+(number==null?'—':'#'+esc(number))+'</span><div><b>'+esc(name)+'</b><small>'+esc(p.class_name||'Class pending')+' · '+esc(String(p.position||'').replace(/_/g,' '))+'</small><span class="vc-player-state">'+esc(label)+'</span></div></article>';
