@@ -33,8 +33,17 @@
         <input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password">
         <button class="btn" id="signInButton" type="submit">Sign in</button>
       </form>
-      <button class="btn secondary" id="resendConfirmationButton" type="button">Resend confirmation email</button>
-      <p class="auth-status" id="loginStatus" role="status">The administrator account has been registered. Confirm your email once, then sign in with your password. If the email has not arrived, request another confirmation link.</p>
+      <button class="btn secondary" id="forgotPasswordButton" type="button">Forgot password?</button>
+      <p class="auth-status" id="loginStatus" role="status">Sign in with the email and password issued by EKSUMSA Sports.</p>
+      <section id="passwordUpdatePanel" hidden>
+        <form id="passwordUpdateForm">
+          <label for="newPassword">New password</label>
+          <input id="newPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Choose a strong password">
+          <label for="confirmNewPassword">Confirm new password</label>
+          <input id="confirmNewPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Enter it again">
+          <button class="btn" id="saveNewPasswordButton" type="submit">Save new password</button>
+        </form>
+      </section>
       <p class="auth-footnote">Your password is securely hashed by Supabase Auth; it is never saved as readable text on this website.</p>
     </div>
   </section>
@@ -55,6 +64,7 @@
       <button class="tab" data-view="individual" aria-selected="false">Individual awards</button>
       <button class="tab" data-view="voting" aria-selected="false">Final voting</button>
       <button class="tab" data-view="rules" aria-selected="false">Rules &amp; backup</button>
+      <button class="tab" data-view="access" id="userAccessTab" aria-selected="false" hidden>User access</button>
     </nav>
 
     <section class="view active" id="view-overview">
@@ -206,6 +216,89 @@
         <p class="muted" id="saveStatus" style="margin-top:14px">No changes saved yet.</p>
       </div>
     </section>
+  
+    <section class="view" id="view-access">
+      <div class="section-title"><div><div class="eyebrow">08 / Account administration</div><h2>Manage access.</h2></div><p>Create staff and player accounts. Temporary passwords are shown once so you can share them directly with the intended user.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Create a staff or player account</h3><span class="tag">Super administrator only</span></div>
+        <form id="createUserForm">
+          <div class="form-grid">
+            <div class="field wide"><label for="newUserEmail">Email address</label><input id="newUserEmail" type="email" maxlength="254" autocomplete="off" required placeholder="user@example.com"></div>
+            <div class="field"><label for="newUserName">Full name</label><input id="newUserName" maxlength="100" required placeholder="Full name"></div>
+            <div class="field"><label for="newUserRole">Account type</label><select id="newUserRole" required><option value="staff">Staff</option><option value="player">Player</option></select></div>
+            <div class="field wide" id="newUserPlayerWrap" hidden><label for="newUserPlayer">Link player profile</label><select id="newUserPlayer"><option value="">Select registered player</option></select></div>
+          </div>
+          <div class="form-actions"><button class="btn" id="createUserButton" type="submit">Create account</button></div>
+        </form>
+        <p class="muted" id="userAccessStatus" role="status">New accounts are confirmed by the system and receive a temporary password. Users must choose a private password on first sign-in.</p>
+        <div class="panel" id="temporaryPasswordPanel" hidden>
+          <div class="panel-head"><h3>Temporary password</h3><span class="tag good">Shown once</span></div>
+          <p class="muted">Share this password privately with the intended user. They will be required to replace it on first sign-in.</p>
+          <div class="toolbar"><code id="temporaryPasswordValue"></code><button class="btn secondary small" id="copyTemporaryPassword" type="button">Copy password</button></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Managed accounts</h3><button class="btn secondary small" id="refreshUserAccounts" type="button">Refresh</button></div>
+        <div class="empty" id="userAccountsEmpty">No staff or player accounts have been created yet.</div>
+        <div class="table-scroll" id="userAccountsWrap" hidden>
+          <table><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Actions</th></tr></thead><tbody id="userAccountsBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <main class="main wrap" id="staffWorkspace" hidden>
+    <div class="session-row"><span id="staffSessionEmail">Staff workspace</span><button class="btn secondary small" id="staffSignOutButton" type="button">Sign out</button></div>
+    <div class="section-title"><div><div class="eyebrow">EKSUMSA Sports / Staff access</div><h2>Match reporting.</h2></div><p>Submit player performances for administrator review. Staff submissions are always saved as pending and cannot affect the official score until verified by an administrator.</p></div>
+    <div class="panel">
+      <div class="panel-head"><h3>Submit a match performance</h3><span class="tag pending">Pending verification</span></div>
+      <form id="staffMatchForm">
+        <div class="form-grid">
+          <div class="field wide"><label for="staffMatchPlayer">Player</label><select id="staffMatchPlayer" required><option value="">Select player</option></select></div>
+          <div class="field"><label for="staffMatchCompetition">Competition</label><input id="staffMatchCompetition" maxlength="80" required placeholder="EKSUMSA League"></div>
+          <div class="field"><label for="staffMatchDate">Match date</label><input id="staffMatchDate" type="date" required></div>
+          <div class="field wide"><label for="staffMatchFixture">Fixture / reference</label><input id="staffMatchFixture" maxlength="100" required placeholder="e.g. 300L vs 400L · Match 4"></div>
+          <div class="field"><label for="staffMatchMinutes">Minutes played</label><input id="staffMatchMinutes" type="number" min="0" max="60" value="60" required></div>
+          <div class="field"><label for="staffMatchGoals">Goals</label><input id="staffMatchGoals" type="number" min="0" value="0" required></div>
+          <div class="field"><label for="staffMatchAssists">Assists</label><input id="staffMatchAssists" type="number" min="0" value="0" required></div>
+          <div class="field"><label for="staffMatchPenaltySaves">Penalty saves</label><input id="staffMatchPenaltySaves" type="number" min="0" value="0"></div>
+          <div class="field"><label for="staffMatchKeeperSaves">Goalkeeper saves</label><input id="staffMatchKeeperSaves" type="number" min="0" value="0"></div>
+          <div class="field"><label for="staffMatchYellow">Yellow cards</label><input id="staffMatchYellow" type="number" min="0" value="0"></div>
+          <div class="field"><label for="staffMatchRed">Red cards</label><input id="staffMatchRed" type="number" min="0" value="0"></div>
+          <div class="field"><label for="staffMatchOwnGoals">Own goals</label><input id="staffMatchOwnGoals" type="number" min="0" value="0"></div>
+          <div class="check-field"><input id="staffMatchMotm" type="checkbox"><label for="staffMatchMotm">Man of the Match</label></div>
+          <div class="check-field"><input id="staffMatchClean" type="checkbox"><label for="staffMatchClean">Team kept a clean sheet</label></div>
+        </div>
+        <div class="form-actions"><button class="btn" id="staffSubmitMatchButton" type="submit">Submit for verification</button></div>
+      </form>
+      <p class="auth-status" id="staffMatchStatus" role="status">Staff cannot verify records, change votes, or manage accounts.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Recent match records</h3><span class="tag">Read only</span></div>
+      <div class="empty" id="staffMatchesEmpty">No match records are available.</div>
+      <div class="table-scroll" id="staffMatchesWrap" hidden><table><thead><tr><th>Date / fixture</th><th>Player</th><th>Competition</th><th>Minutes</th><th>Goals</th><th>Assists</th><th>Status</th></tr></thead><tbody id="staffMatchesBody"></tbody></table></div>
+    </div>
+  </main>
+
+  <main class="main wrap" id="playerWorkspace" hidden>
+    <div class="session-row"><span id="playerSessionEmail">Player workspace</span><button class="btn secondary small" id="playerSignOutButton" type="button">Sign out</button></div>
+    <div class="section-title"><div><div class="eyebrow">EKSUMSA Sports / Player access</div><h2>Your player profile.</h2></div><p>View your own registered profile, verified match performances and award statistics. Other players' records are not accessible from this account.</p></div>
+    <div class="panel">
+      <div class="panel-head"><h3 id="playerProfileName">Player profile</h3><span class="tag" id="playerProfilePosition">Position</span></div>
+      <p class="muted" id="playerProfileClass"></p>
+      <div class="stats" aria-label="Your performance summary">
+        <div class="stat"><span>Appearances</span><strong id="playerStatApps">0</strong></div>
+        <div class="stat"><span>Goals</span><strong id="playerStatGoals">0</strong></div>
+        <div class="stat"><span>Assists</span><strong id="playerStatAssists">0</strong></div>
+        <div class="stat"><span>Verified points</span><strong id="playerStatPoints">0</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Your match history</h3><span class="tag">Verified records count toward scoring</span></div>
+      <div class="empty" id="playerMatchesEmpty">No match records are available yet.</div>
+      <div class="table-scroll" id="playerMatchesWrap" hidden><table><thead><tr><th>Date / fixture</th><th>Competition</th><th>Minutes</th><th>Goals</th><th>Assists</th><th>Verification</th></tr></thead><tbody id="playerMatchesBody"></tbody></table></div>
+    </div>
   </main>
   <footer class="footer"><div class="wrap"><span>EKSUMSA Sports · Ballon d’Or scoring workspace</span><span>Draft v1 · Football only</span></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
