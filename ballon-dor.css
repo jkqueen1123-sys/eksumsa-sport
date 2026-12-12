@@ -31,3 +31,6 @@
 .session-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;color:var(--muted);font:10px var(--mono)}
 .session-row .btn{cursor:pointer}
 @media(max-width:600px){.auth-card{padding:24px 20px}.auth-gate{padding:36px 0 55px}.session-row{align-items:flex-start;flex-direction:column}}
+
+.auth-card #createAccountButton{margin-top:12px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.auth-card .auth-footnote{font-size:11px;margin-top:12px;color:var(--muted)}
