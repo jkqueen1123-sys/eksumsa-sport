@@ -194,7 +194,7 @@
       }
       async function loadMatchPlayers(m){
         registeredPlayers=[];
-        if(m){var regs=await db.from('football_competition_registrations').select('player_id,jersey_number').eq('competition',m.competition).eq('team_name','EKSUMSA').eq('status','registered');if(regs.error)throw regs.error;var ids=(regs.data||[]).map(function(x){return x.player_id;});if(ids.length){var directory=await db.from('ballon_dor_players').select('id,name,display_name,nickname,jersey_number').in('id',ids);if(directory.error)throw directory.error;registeredPlayers=(directory.data||[]).map(function(p){var reg=(regs.data||[]).find(function(x){return x.player_id===p.id;});if(p.jersey_number==null&&reg)p.jersey_number=reg.jersey_number;return p;});}}
+        if(m){var regs=await db.from('football_competition_registrations').select('player_id,jersey_number').eq('competition',m.competition).eq('team_name','EKSUMSA').eq('status','registered');if(regs.error)throw regs.error;var ids=(regs.data||[]).map(function(x){return x.player_id;});if(ids.length){var directory=await db.from('ballon_dor_players').select('id,name,display_name,nickname,jersey_number').in('id',ids);if(directory.error)throw directory.error;registeredPlayers=(directory.data||[]).map(function(p){var reg=(regs.data||[]).find(function(x){return x.player_id===p.id;});if(reg&&reg.jersey_number!=null)p.jersey_number=reg.jersey_number;return p;});}}
         updatePlayerInputs();
       }
       function selectedPlayer(field,manualField){var select=$(field),opt=select.options[select.selectedIndex],id=select.value||null;var manual=$(manualField).value.trim();if(id&&opt)return {id:id,name:opt.dataset.name||opt.textContent};return {id:null,name:manual||null};}
