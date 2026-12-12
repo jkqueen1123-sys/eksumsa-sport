@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#153b2b">
+  <meta name="description" content="EKSUMSA football Ballon d’Or — scoring rules, player statistics, shortlist and award voting workspace.">
+  <title>EKSUMSA Ballon d’Or — Scoring Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/ballon-dor.css">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>EKSUMSA SPORTS · FOOTBALL AWARDS</span><a href="/">← Back to sports hub</a></div></div>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <div><div class="eyebrow">Sporting year · Football only · 11-a-side · 60-minute matches</div><h1>The Ballon d’Or<br>scoring room.</h1><p class="lede">Record verified performances, recognise team contribution, generate the top-15 shortlist and calculate the final award score.</p></div>
+      <div class="draft-pill">First draft · v1</div>
+    </div>
+    <div class="wrap"><div class="notice"><strong>Prototype storage notice:</strong> this workspace currently saves records in this browser only. It is not yet connected to a shared database and has no administrator login. Do not treat local entries as the official association record. Use Export backup regularly.</div></div>
+  </header>
+
+  <main class="main wrap">
+    <div class="stats" aria-label="Scoring workspace summary">
+      <div class="stat"><span>Registered players</span><strong id="statPlayers">0</strong></div>
+      <div class="stat"><span>Verified match records</span><strong id="statMatches">0</strong></div>
+      <div class="stat"><span>Statistical shortlist</span><strong id="statFinalists">0 / 15</strong></div>
+      <div class="stat"><span>Voting status</span><strong id="statVoting">Pending</strong></div>
+    </div>
+
+    <nav class="tabbar" aria-label="Ballon d’Or workspace">
+      <button class="tab active" data-view="overview" aria-selected="true">Leaderboard</button>
+      <button class="tab" data-view="players" aria-selected="false">Players</button>
+      <button class="tab" data-view="matches" aria-selected="false">Match records</button>
+      <button class="tab" data-view="teams" aria-selected="false">Team honours</button>
+      <button class="tab" data-view="individual" aria-selected="false">Individual awards</button>
+      <button class="tab" data-view="voting" aria-selected="false">Final voting</button>
+      <button class="tab" data-view="rules" aria-selected="false">Rules &amp; backup</button>
+    </nav>
+
+    <section class="view active" id="view-overview">
+      <div class="section-title"><div><div class="eyebrow">01 / Statistical ranking</div><h2>Performance leaderboard</h2></div><p>Verified match entries and approved honours feed the score automatically. Unverified entries remain visible in the records but do not affect points.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Sporting-year standings</h3><span class="tag">Top 15 qualify</span></div>
+        <div id="leaderboardEmpty" class="empty">No qualifying player records yet. Add players and verified match performances to generate the leaderboard.</div>
+        <div class="table-scroll" id="leaderboardWrap" hidden>
+          <table><thead><tr><th>#</th><th>Player</th><th>Class</th><th>Position</th><th class="num">Apps</th><th class="num">Goals</th><th class="num">Assists</th><th class="num">MOTM</th><th class="num">Individual</th><th class="num">Team bonus</th><th class="num">Total</th></tr></thead><tbody id="leaderboardBody"></tbody></table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Final award calculation</h3><span class="tag">50 / 35 / 15</span></div>
+        <div id="finalAwardStatus" class="vote-status incomplete">The final award score is not available until all three stakeholder groups and the public vote have valid votes recorded.</div>
+        <div id="finalAwardEmpty" class="empty">The final top-15 shortlist will appear here when verified statistical records are available.</div>
+        <div class="table-scroll" id="finalAwardWrap" hidden>
+          <table><thead><tr><th>#</th><th>Finalist</th><th class="num">Stats / 50</th><th class="num">Stakeholders / 35</th><th class="num">Public / 15</th><th class="num">Final / 100</th></tr></thead><tbody id="finalAwardBody"></tbody></table>
+        </div>
+      </div>
+      <div class="toolbar"><button class="btn secondary" id="exportTop">Export data backup</button><button class="btn secondary" id="goVoting">Enter voting →</button></div>
+    </section>
+
+    <section class="view" id="view-players">
+      <div class="section-title"><div><div class="eyebrow">02 / Player registry</div><h2>Register footballers</h2></div><p>Register each player once. Position determines which defensive and goalkeeper statistics can score points.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>New player</h3><span class="tag">Required before records</span></div>
+        <form id="playerForm">
+          <div class="form-grid">
+            <div class="field wide"><label for="playerName">Player full name</label><input id="playerName" name="name" maxlength="80" required placeholder="e.g. Alex O."></div>
+            <div class="field"><label for="playerClass">Class / team</label><input id="playerClass" name="className" maxlength="40" required placeholder="e.g. 300L"></div>
+            <div class="field"><label for="playerPosition">Playing position</label><select id="playerPosition" name="position" required><option value="">Select position</option><option value="goalkeeper">Goalkeeper</option><option value="defender">Defender</option><option value="midfielder">Midfielder</option><option value="forward">Forward</option></select></div>
+          </div>
+          <div class="form-actions"><button class="btn" type="submit">Add player</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Registered players</h3><span class="muted" id="playerCount">0 players</span></div>
+        <div id="playersEmpty" class="empty">No players registered yet.</div>
+        <div class="table-scroll" id="playersWrap" hidden><table><thead><tr><th>Player</th><th>Class / team</th><th>Position</th><th class="num">Statistical points</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-matches">
+      <div class="section-title"><div><div class="eyebrow">03 / Match-by-match data</div><h2>Record a performance</h2></div><p>Enter one player's statistics per match. Match date, competition and fixture reference should be sufficient to identify the performance.</p></div>
+      <div class="panel">
+        <form id="matchForm">
+          <div class="form-grid">
+            <div class="field wide"><label for="matchPlayer">Player</label><select id="matchPlayer" required><option value="">Select player</option></select></div>
+            <div class="field"><label for="matchCompetition">Approved competition</label><input id="matchCompetition" maxlength="80" required placeholder="EKSUMSA League"></div>
+            <div class="field"><label for="matchDate">Match date</label><input id="matchDate" type="date" required></div>
+            <div class="field wide"><label for="matchFixture">Fixture / match reference</label><input id="matchFixture" maxlength="100" required placeholder="e.g. 300L vs 400L · Match 4"></div>
+            <div class="field"><label for="matchMinutes">Minutes played</label><input id="matchMinutes" type="number" min="0" max="60" step="1" value="60" required></div>
+            <div class="field"><label for="matchGoals">Goals</label><input id="matchGoals" type="number" min="0" max="20" step="1" value="0" required></div>
+            <div class="field"><label for="matchAssists">Assists</label><input id="matchAssists" type="number" min="0" max="20" step="1" value="0" required></div>
+            <div class="field"><label for="matchPenaltySaves">Penalty saves</label><input id="matchPenaltySaves" type="number" min="0" max="10" step="1" value="0"></div>
+            <div class="field"><label for="matchKeeperSaves">Goalkeeper saves</label><input id="matchKeeperSaves" type="number" min="0" max="30" step="1" value="0"></div>
+            <div class="field"><label for="matchYellow">Yellow cards</label><input id="matchYellow" type="number" min="0" max="2" step="1" value="0"></div>
+            <div class="field"><label for="matchRed">Red cards</label><input id="matchRed" type="number" min="0" max="1" step="1" value="0"></div>
+            <div class="field"><label for="matchOwnGoals">Own goals</label><input id="matchOwnGoals" type="number" min="0" max="5" step="1" value="0"></div>
+            <div class="check-field"><input id="matchMotm" type="checkbox"><label for="matchMotm">Man of the Match</label></div>
+            <div class="check-field"><input id="matchClean" type="checkbox"><label for="matchClean">Team kept clean sheet</label></div>
+            <div class="check-field"><input id="matchVerified" type="checkbox" checked><label for="matchVerified">Verified by sports admin</label></div>
+          </div>
+          <div class="form-actions"><button class="btn" type="submit">Save match record</button></div>
+        </form>
+      </div>
+      <div class="help"><strong>Scoring reminders:</strong> appearance requires 30+ minutes; clean-sheet points require 45+ minutes and apply only to goalkeepers (+3) and defenders (+2); a goalkeeper receives +1 once for making at least three saves in a match. A hat-trick bonus is awarded once for 3+ goals in the match.</div>
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-head"><h3>Match record log</h3><span class="muted">Verified records only score</span></div>
+        <div id="matchesEmpty" class="empty">No match records entered.</div>
+        <div class="table-scroll" id="matchesWrap" hidden><table><thead><tr><th>Date / fixture</th><th>Player</th><th>Competition</th><th class="num">Minutes</th><th class="num">G</th><th class="num">A</th><th class="num">Points</th><th>Verification</th><th></th></tr></thead><tbody id="matchesBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-teams">
+      <div class="section-title"><div><div class="eyebrow">04 / Team success</div><h2>Record team honours</h2></div><p>League placing and cup finishes contribute controlled bonus points. The engine applies participation multipliers and the 20% team-bonus cap automatically.</p></div>
+      <div class="panel">
+        <form id="teamForm">
+          <div class="form-grid">
+            <div class="field wide"><label for="teamPlayer">Player</label><select id="teamPlayer" required><option value="">Select player</option></select></div>
+            <div class="field wide"><label for="teamCompetition">Competition</label><input id="teamCompetition" maxlength="80" required placeholder="EKSUMSA League"></div>
+            <div class="field"><label for="teamType">Competition format</label><select id="teamType" required><option value="league">League</option><option value="cup">Knockout cup</option></select></div>
+            <div class="field"><label for="teamFinish">Final finish</label><select id="teamFinish" required><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option><option value="winner">Winner</option><option value="runnerup">Runner-up</option></select></div>
+            <div class="field"><label for="teamMatches">Team matches played</label><input id="teamMatches" type="number" min="1" max="60" step="1" required placeholder="e.g. 8"></div>
+            <div class="field"><label for="teamMinutes">Player minutes in competition</label><input id="teamMinutes" type="number" min="0" max="3600" step="1" required placeholder="e.g. 420"></div>
+            <div class="check-field"><input id="teamVerified" type="checkbox" checked><label for="teamVerified">Verified final position and minutes</label></div>
+          </div>
+          <div class="form-actions"><button class="btn" type="submit">Save team achievement</button></div>
+        </form>
+      </div>
+      <div class="help"><strong>Participation calculation:</strong> player minutes ÷ (team matches played × 60). The multiplier is 100% at 70%+ participation, 75% at 50–69.99%, 50% at 30–49.99%, 25% at 15–29.99%, and 0% below 15%. The player's combined team bonus is then capped at 20% of their positive individual points.</div>
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-head"><h3>Team achievement log</h3><span class="muted">Contributes to player trophy records</span></div>
+        <div id="teamsEmpty" class="empty">No team achievements entered.</div>
+        <div class="table-scroll" id="teamsWrap" hidden><table><thead><tr><th>Player</th><th>Competition</th><th>Finish</th><th class="num">Minutes %</th><th class="num">Adjusted points</th><th>Verification</th><th></th></tr></thead><tbody id="teamsBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-individual">
+      <div class="section-title"><div><div class="eyebrow">05 / Individual honours</div><h2>Record award winners</h2></div><p>Golden Boot, Golden Glove and Competition MVP each add five points when officially confirmed.</p></div>
+      <div class="panel">
+        <form id="honourForm">
+          <div class="form-grid">
+            <div class="field"><label for="honourPlayer">Player</label><select id="honourPlayer" required><option value="">Select player</option></select></div>
+            <div class="field wide"><label for="honourCompetition">Competition</label><input id="honourCompetition" maxlength="80" required placeholder="EKSUMSA League"></div>
+            <div class="field"><label for="honourType">Individual award</label><select id="honourType" required><option value="golden_boot">Golden Boot</option><option value="golden_glove">Golden Glove</option><option value="competition_mvp">Competition MVP</option></select></div>
+            <div class="check-field"><input id="honourVerified" type="checkbox" checked><label for="honourVerified">Officially confirmed</label></div>
+          </div>
+          <div class="form-actions"><button class="btn" type="submit">Save individual award</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Individual award log</h3><span class="muted">+5 points per verified honour</span></div>
+        <div id="honoursEmpty" class="empty">No individual awards entered.</div>
+        <div class="table-scroll" id="honoursWrap" hidden><table><thead><tr><th>Player</th><th>Competition</th><th>Award</th><th>Points</th><th>Verification</th><th></th></tr></thead><tbody id="honoursBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-voting">
+      <div class="section-title"><div><div class="eyebrow">06 / Final award</div><h2>Enter the votes.</h2></div><p>Only the top 15 statistical performers are eligible. Each stakeholder group carries equal weight within the 35% stakeholder allocation.</p></div>
+      <div class="rule-grid">
+        <div class="rule-card"><b>50%</b><span>Statistical index</span></div>
+        <div class="rule-card"><b>35%</b><span>Stakeholder voting</span></div>
+        <div class="rule-card"><b>15%</b><span>Public vote</span></div>
+      </div>
+      <div class="vote-status incomplete" id="votingStatus">The shortlist will be generated automatically from verified statistical records. Voting remains incomplete until all four voting pools contain at least one vote.</div>
+      <div class="panel">
+        <div class="panel-head"><h3>Finalist vote counts</h3><span class="tag">Top 15 only</span></div>
+        <p class="muted">Enter the number of valid votes received by each finalist from each group. Each group's vote share is calculated separately; the three stakeholder group shares are then averaged equally.</p>
+        <div id="votingEmpty" class="empty">No finalists available. Enter verified match records first.</div>
+        <div class="table-scroll" id="votingWrap" hidden><table><thead><tr><th>Finalist</th><th class="num">Captains</th><th class="num">Coaches</th><th class="num">Sports directors</th><th class="num">Public votes</th></tr></thead><tbody id="votingBody"></tbody></table></div>
+      </div>
+      <div class="help"><strong>Calculation:</strong> statistical index = finalist points ÷ highest finalist points × 100. Stakeholder index = average of the captains', coaches' and sports directors' vote shares. Final score = (statistical index × 0.50) + (stakeholder index × 0.35) + (public vote share × 0.15).</div>
+    </section>
+
+    <section class="view" id="view-rules">
+      <div class="section-title"><div><div class="eyebrow">07 / Governance &amp; data</div><h2>Rules and backups.</h2></div><p>The rulebook is Draft v1. Any final adoption, amendments and competition eligibility decisions must be approved by the sports administration before scoring begins.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Scoring reference</h3><a class="btn secondary small" href="/docs/ballon-dor-rulebook-v1.md" target="_blank" rel="noopener">Open full rulebook ↗</a></div>
+        <div class="rule-grid">
+          <div class="rule-card"><b>+4</b><span>Goal</span></div><div class="rule-card"><b>+3</b><span>Assist / MOTM</span></div><div class="rule-card"><b>+1</b><span>30+ minute appearance</span></div>
+          <div class="rule-card"><b>+8</b><span>League champion base</span></div><div class="rule-card"><b>+6</b><span>Cup winner base</span></div><div class="rule-card"><b>20%</b><span>Maximum team bonus</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Export or restore data</h3></div>
+        <p class="muted">Export a JSON backup before changing devices or clearing browser data. Importing a backup replaces the records currently stored in this browser.</p>
+        <div class="toolbar"><button class="btn" id="exportData">Download JSON backup</button><button class="btn secondary" id="importData">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden><button class="btn danger" id="resetData">Clear local workspace</button></div>
+        <p class="muted" id="saveStatus" style="margin-top:14px">No changes saved yet.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><span>EKSUMSA Sports · Ballon d’Or scoring workspace</span><span>Draft v1 · Football only</span></div></footer>
+  <script src="/ballon-dor-engine.js"></script>
+  <script src="/ballon-dor.js"></script>
+</body>
+</html>
