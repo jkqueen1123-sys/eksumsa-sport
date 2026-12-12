@@ -1,36 +1,238 @@
 (function () {
   "use strict";
   const E = window.BallonDorEngine;
+  const CONFIG = window.EKSUMSA_SUPABASE_CONFIG || {};
+  const SUPABASE_URL = CONFIG.url || "";
+  const SUPABASE_PUBLISHABLE_KEY = CONFIG.publishableKey || "";
+  const db = window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
   const STORAGE_KEY = "eksumsa-ballon-dor-v1";
+  const MIGRATION_FLAG = "eksumsa-ballon-dor-cloud-migration-v1";
   const $ = function (id) { return document.getElementById(id); };
-  let data = loadData();
+  let data = E.createEmptyData();
+  let currentUser = null;
+  let workspaceReady = false;
+  let saveQueue = Promise.resolve();
+  let activationInProgress = false;
 
   function uid() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
     return "rec-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
   }
 
-  function loadData() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return E.createEmptyData();
-      return E.validateData(JSON.parse(raw));
-    } catch (error) {
-      console.warn("Ballon d'Or local data could not be loaded:", error);
-      return E.createEmptyData();
+  function setAuthMessage(message) {
+    const status = $("loginStatus");
+    if (status) status.textContent = message;
+  }
+
+  function showAuthGate(message) {
+    const gate = $("authGate");
+    const workspace = $("workspace");
+    if (gate) gate.hidden = false;
+    if (workspace) workspace.hidden = true;
+    if (message) setAuthMessage(message);
+  }
+
+  function hasWorkspaceRecords(candidate) {
+    return candidate.players.length || candidate.matches.length ||
+      candidate.teamAchievements.length || candidate.honours.length ||
+      Object.keys(candidate.votes || {}).length;
+  }
+
+  async function loadSharedData() {
+    const results = await Promise.all([
+      db.from("ballon_dor_players").select("*").order("name"),
+      db.from("ballon_dor_matches").select("*").order("match_date", { ascending: false }),
+      db.from("ballon_dor_team_achievements").select("*"),
+      db.from("ballon_dor_honours").select("*"),
+      db.from("ballon_dor_votes").select("*")
+    ]);
+    const failed = results.find(function (result) { return result.error; });
+    if (failed) throw failed.error;
+
+    const players = results[0].data || [];
+    const matches = results[1].data || [];
+    const teams = results[2].data || [];
+    const honours = results[3].data || [];
+    const votes = results[4].data || [];
+    const voteMap = {};
+
+    votes.forEach(function (row) {
+      voteMap[row.player_id] = {
+        captains: row.captains,
+        coaches: row.coaches,
+        sportsDirectors: row.sports_directors,
+        public: row.public
+      };
+    });
+
+    data = {
+      version: 1,
+      players: players.map(function (row) {
+        return { id: row.id, name: row.name, className: row.class_name, position: row.position };
+      }),
+      matches: matches.map(function (row) {
+        return {
+          id: row.id, playerId: row.player_id, competition: row.competition,
+          date: row.match_date, fixture: row.fixture, minutes: row.minutes,
+          goals: row.goals, assists: row.assists, manOfTheMatch: row.man_of_the_match,
+          cleanSheet: row.clean_sheet, penaltySaves: row.penalty_saves,
+          goalkeeperSaves: row.goalkeeper_saves, yellowCards: row.yellow_cards,
+          redCards: row.red_cards, ownGoals: row.own_goals, verified: row.verified
+        };
+      }),
+      teamAchievements: teams.map(function (row) {
+        const finish = ["1","2","3","4","5"].includes(row.finish) ? Number(row.finish) : row.finish;
+        return {
+          id: row.id, playerId: row.player_id, competition: row.competition,
+          type: row.achievement_type, finish: finish,
+          teamMatchesPlayed: row.team_matches_played, playerMinutes: row.player_minutes,
+          verified: row.verified
+        };
+      }),
+      honours: honours.map(function (row) {
+        return {
+          id: row.id, playerId: row.player_id, competition: row.competition,
+          award: row.award, verified: row.verified
+        };
+      }),
+      votes: voteMap
+    };
+    E.validateData(data);
+
+    // Preserve earlier browser-only records, but never overwrite existing cloud data.
+    if (!localStorage.getItem(MIGRATION_FLAG)) {
+      let legacy = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) legacy = E.validateData(JSON.parse(raw));
+      } catch (error) {
+        console.warn("Legacy local Ballon d'Or data could not be read:", error);
+      }
+      if (!hasWorkspaceRecords(data) && legacy && hasWorkspaceRecords(legacy)) {
+        if (confirm("Records from the old browser-only workspace were found. Import them into the shared EKSUMSA database now?")) {
+          data = legacy;
+          await saveData();
+        }
+      }
+      try { localStorage.setItem(MIGRATION_FLAG, "checked"); } catch (error) {}
     }
   }
 
   function saveData() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      const status = $("saveStatus");
-      if (status) status.textContent = "Saved in this browser · " + new Date().toLocaleString();
-      return true;
-    } catch (error) {
-      alert("The browser could not save this data. Export a backup and check available browser storage.");
-      return false;
+    if (!db || !currentUser || !workspaceReady) {
+      return Promise.reject(new Error("Sign in with an authorised sports administrator account before saving."));
     }
+    const snapshot = JSON.parse(JSON.stringify(data));
+    const runSave = async function () {
+      const status = $("saveStatus");
+      if (status) status.textContent = "Saving to the shared EKSUMSA database…";
+      const result = await db.rpc("save_ballon_dor_workspace", {
+        p_players: snapshot.players,
+        p_matches: snapshot.matches,
+        p_team_achievements: snapshot.teamAchievements,
+        p_honours: snapshot.honours,
+        p_votes: snapshot.votes || {}
+      });
+      if (result.error) throw result.error;
+      if (status) status.textContent = "Saved to the shared database · " + new Date().toLocaleString();
+      return true;
+    };
+
+    saveQueue = saveQueue.then(runSave, runSave);
+    return saveQueue.catch(function (error) {
+      console.error("Shared Ballon d'Or save failed:", error);
+      const status = $("saveStatus");
+      if (status) status.textContent = "Save failed · " + (error.message || "Check your connection and try again.");
+      alert("The shared workspace could not be saved. Export a JSON backup and retry. " + (error.message || ""));
+      return false;
+    });
+  }
+
+  async function activateSession(session) {
+    if (!session || !session.user || activationInProgress) return;
+    if (currentUser && currentUser.id === session.user.id && workspaceReady) return;
+    activationInProgress = true;
+    try {
+      const email = String(session.user.email || "").trim().toLowerCase();
+      const access = await db.from("admin_users").select("email,role,is_active").eq("email", email).maybeSingle();
+      if (access.error) throw access.error;
+      if (!access.data || !access.data.is_active) {
+        showAuthGate("This email is not on the EKSUMSA Sports administrator list. Ask the project owner to authorise it.");
+        await db.auth.signOut();
+        return;
+      }
+      currentUser = session.user;
+      await loadSharedData();
+      workspaceReady = true;
+      $("workspace").hidden = false;
+      $("authGate").hidden = true;
+      const emailLabel = $("sessionEmail");
+      if (emailLabel) emailLabel.textContent = "Signed in as " + email;
+      $("saveStatus").textContent = "Connected to the shared EKSUMSA database.";
+      render();
+    } catch (error) {
+      console.error("Could not open the shared Ballon d'Or workspace:", error);
+      currentUser = null;
+      workspaceReady = false;
+      showAuthGate("Could not load the shared workspace: " + (error.message || "Unknown error"));
+    } finally {
+      activationInProgress = false;
+    }
+  }
+
+  function initializeAuth() {
+    if (!db) {
+      showAuthGate("The Supabase client could not be initialised. Check the project configuration and reload this page.");
+      return;
+    }
+    db.auth.onAuthStateChange(function (event, session) {
+      if (event === "SIGNED_IN" && session) {
+        Promise.resolve().then(function () { return activateSession(session); });
+      } else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        workspaceReady = false;
+        $("workspace").hidden = true;
+        $("authGate").hidden = false;
+      }
+    });
+
+    $("signInForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const email = $("loginEmail").value.trim().toLowerCase();
+      if (!email) return;
+      const button = $("signInButton");
+      button.disabled = true;
+      setAuthMessage("Sending your secure sign-in link…");
+      try {
+        const response = await db.auth.signInWithOtp({
+          email: email,
+          options: { emailRedirectTo: window.location.href.split("#")[0] }
+        });
+        if (response.error) throw response.error;
+        setAuthMessage("Sign-in link sent. Open the email on this device, then return to this page.");
+      } catch (error) {
+        setAuthMessage("Could not send the sign-in link: " + (error.message || "Unknown error"));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("signOutButton").addEventListener("click", async function () {
+      const response = await db.auth.signOut();
+      if (response.error) alert("Sign-out failed: " + response.error.message);
+    });
+
+    db.auth.getSession().then(function (response) {
+      if (response.error) {
+        showAuthGate("Authentication could not be checked: " + response.error.message);
+      } else if (response.data.session) {
+        return activateSession(response.data.session);
+      } else {
+        showAuthGate("Sign in with an authorised EKSUMSA Sports administrator email to open the shared workspace.");
+      }
+    });
   }
 
   function esc(value) {
@@ -401,7 +603,7 @@
     if (event.target.id === "exportData") exportBackup();
     if (event.target.id === "importData") $("importFile").click();
     if (event.target.id === "resetData") {
-      if (!confirm("Clear all local Ballon d'Or data in this browser? Export a backup first if you need to keep it.")) return;
+      if (!confirm("Clear the shared EKSUMSA Ballon d'Or workspace for all administrators? Export a backup first if you need to keep it.")) return;
       data = E.createEmptyData();
       saveData(); render();
     }
@@ -467,10 +669,5 @@
     reader.readAsText(file);
   });
 
-  render();
-  try {
-    $("saveStatus").textContent = localStorage.getItem(STORAGE_KEY) ? "Loaded from this browser · " + new Date().toLocaleString() : "New local workspace · no records stored yet.";
-  } catch (error) {
-    $("saveStatus").textContent = "Browser storage unavailable. This workspace cannot retain records in this session.";
-  }
+  initializeAuth();
 })();
