@@ -759,6 +759,7 @@
         '<td class="num"><button class="btn danger small" data-delete-player="' + esc(player.id) + '">Remove</button></td></tr>';
     }).join("");
     ["matchPlayer", "teamPlayer", "honourPlayer"].forEach(function (id) { playerOptions(id); });
+    populateAccountPlayerSelect();
   }
 
   function renderMatches() {
