@@ -32,6 +32,7 @@
     @media(max-width:680px){.wrap{width:min(100% - 34px,520px)}.topline .wrap span:last-child{display:none}.header{height:68px}.menu-toggle{display:block}.nav-cta{display:none}.navlinks{display:none;position:absolute;left:0;right:0;top:68px;background:var(--paper);border-bottom:1px solid var(--line);padding:18px 22px 22px;flex-direction:column;align-items:flex-start;gap:18px}.navlinks.open{display:flex}.hero{min-height:auto}.hero-grid{grid-template-columns:1fr;padding:65px 0 45px;gap:12px}.hero h1{font-size:clamp(58px,15vw,82px);margin:23px 0 18px}.hero-copy{font-size:13px}.hero-note{margin-top:31px}.field-art{min-height:270px;margin:5px 18px 0}.field-frame{max-width:320px}.ball{width:78px}.field-stamp{right:-13px;bottom:22px;padding:12px 14px}.field-stamp strong{font-size:20px}.field-tag{top:18px}.ticker-track{justify-content:flex-start}.intro{padding:62px 0 25px}.intro-grid{grid-template-columns:1fr;gap:20px}.intro h2{font-size:43px}.intro-copy{font-size:13px}.programmes{padding:55px 0 65px}.section-head{align-items:start;flex-direction:column;gap:14px;margin-bottom:25px}.section-head p{font-size:12px}.programme-grid{grid-template-columns:1fr;gap:10px}.programme{min-height:190px;padding:20px}.programme h3{font-size:21px;margin:18px 0 7px}.match-section{padding:62px 0}.match-layout{grid-template-columns:1fr;gap:25px}.match-title h2{font-size:43px}.match-panel{padding:23px;min-height:190px}.award{padding:65px 0}.award-grid{grid-template-columns:1fr;gap:40px}.award h2{font-size:56px}.principles{padding:62px 0}.principle-grid{grid-template-columns:1fr}.principle{padding:20px 0}.principle+.principle{border-left:0;border-top:1px solid var(--line);padding:20px 0}.principle h3{margin:15px 0 7px}.news{padding:62px 0}.news-card{grid-template-columns:1fr}.news-art{min-height:155px}.news-copy{padding:24px}.footer{padding:43px 0 20px}.footer-main{flex-direction:column;padding-bottom:30px}.footer-links{gap:40px}.footer-bottom{font-size:8px;flex-direction:column;gap:8px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
   </style>
+  <link rel="stylesheet" href="/sports-design.css">
 </head>
 <body>
   <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
@@ -39,27 +40,35 @@
     <div class="wrap navrow">
       <a class="brand" href="#home" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="#programmes">Programmes</a><a href="#match-centre">Match centre</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="#newsroom">Newsroom</a>
+        <a href="#home">Home</a><a href="#programmes">Competitions</a><a href="#match-centre">Match centre</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="#newsroom">News</a>
       </nav>
       <a class="nav-cta" href="#programmes">Explore the season <span class="arrow">↗</span></a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7"/></svg></button>
     </div>
   </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a class="active" href="#home">Overview</a><a href="#programmes">Competitions</a><a href="#match-centre">Fixtures &amp; results</a><a href="#ballon-dor">Awards</a><a href="#newsroom">News &amp; features</a></div></nav>
   <main id="home">
     <section class="hero">
       <div class="wrap hero-grid">
-        <div>
-          <div class="hero-kicker"><span class="pulse"></span> One association. Every game.</div>
-          <h1>The game<br>belongs to<br><em>all of us.</em></h1>
-          <p class="hero-copy">A home for the competitions, teams and people that make EKSUMSA sport matter. Find your game, back your team and be part of the culture.</p>
-          <div class="hero-actions"><a class="button light" href="#programmes">Discover the programmes <span class="arrow">↗</span></a><a class="button outline" href="#match-centre">Match centre <span class="arrow">→</span></a></div>
-          <div class="hero-note">EKSUMSA SPORTS · 2026 / 27</div>
+        <div class="hero-lead">
+          <div class="hero-kicker"><span class="pulse"></span> The official EKSUMSA sports hub</div>
+          <h1>All the action.<br><em>One home.</em></h1>
+          <p class="hero-copy">Your front row seat to EKSUMSA sport. Follow the competitions, discover the teams, track the season and celebrate the people making every moment count.</p>
+          <div class="hero-actions"><a class="button light" href="#match-centre">Explore match centre <span class="arrow">↗</span></a><a class="button outline" href="#programmes">View competitions <span class="arrow">→</span></a></div>
+          <div class="hero-note">EKSUMSA SPORTS · 2026 / 27 SEASON</div>
         </div>
-        <div class="field-art" aria-label="Illustration of a football on a pitch">
-          <div class="field-tag">PLAY YOUR PART.</div>
-          <div class="field-frame"><div class="field-line"></div><div class="field-mid"></div><div class="field-circle"></div><div class="field-box top"></div><div class="field-box bottom"></div><div class="ball"></div></div>
-          <div class="field-stamp"><strong>ONE TEAM.</strong><small>Many ways to play.</small></div>
-        </div>
+        <aside class="hero-sidebar" aria-label="Match centre preview">
+          <div class="feature-match-card">
+            <div class="feature-match-head"><b>THE MATCH CENTRE</b><span>2026 / 27 SEASON</span></div>
+            <div class="feature-match-body">
+              <div class="feature-match-kicker">Fixtures · Results · Official updates</div>
+              <div class="feature-match-title">Every match.<br>One place.</div>
+              <p class="feature-match-copy">The home of confirmed fixtures, final scorelines and match-day information across EKSUMSA competitions.</p>
+              <div class="feature-match-empty"><span class="feature-match-empty-icon" aria-hidden="true">◎</span><div><b>No fixtures published yet</b><small>Official dates, venues and kick-off times will appear here once confirmed.</small></div></div>
+            </div>
+            <div class="feature-match-actions"><a href="#match-centre">Fixtures &amp; results ↗</a><a href="#programmes">Competitions ↗</a></div>
+          </div>
+        </aside>
       </div>
     </section>
     <div class="ticker" aria-label="EKSUMSA sports values"><div class="wrap ticker-track"><span>Compete with purpose</span><i>✳</i><span>Build the culture</span><i>✳</i><span>Make room for everyone</span><i>✳</i><span>Earn the moment</span><i>✳</i><span>Compete with purpose</span></div></div>
