@@ -28,13 +28,13 @@
     <div class="wrap navrow">
       <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="/">Home</a><a href="/#programmes">Competitions</a><a class="active" href="/match-center.html">Match centre</a><a class="" href="/ballon-dor.html">Ballon d’Or</a><a href="/#newsroom">News</a>
+        <a href="/">Home</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup</a><a class="active" href="/match-center.html">Match centre</a><a class="" href="/ballon-dor.html">Ballon d’Or</a><a href="/#newsroom">News</a>
       </nav>
       <a class="nav-cta" href="/match-center.html">Public match centre <span class="arrow">↗</span></a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     </div>
   </header>
-  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a class="active" href="/match-center.html">Fixtures &amp; results</a><a class="" href="/ballon-dor.html">Awards</a><a href="/#newsroom">News &amp; features</a></div></nav>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup campaign</a><a class="active" href="/match-center.html">Fixtures &amp; results</a><a class="" href="/ballon-dor.html">Awards</a><a href="/#newsroom">News &amp; features</a></div></nav>
   <section class="hero"><div class="wrap"><div class="eyebrow">Authorised staff workspace</div><h1>Run the match centre.</h1><p>Publish fixtures, update live scores, record match statistics and post written commentary. Every update appears on the public live match centre as it is saved.</p></div></section>
   <main class="main wrap">
     <section id="authGate" class="card auth">
@@ -49,14 +49,14 @@
         <aside>
           <div class="card"><h2>Publish a fixture</h2><p class="muted">Create an official fixture. Published fixtures appear to everyone on the public match centre.</p>
             <form id="fixtureForm" class="grid">
-              <div class="field full"><label for="competition">Competition</label><input id="competition" maxlength="100" required placeholder="EKSUMSA League"></div>
+              <div class="field full"><label for="competition">Competition</label><input id="competition" maxlength="100" required placeholder="VC Cup — Group Stage"></div>
               <div class="field"><label for="homeTeam">Home team</label><input id="homeTeam" maxlength="100" required></div>
               <div class="field"><label for="awayTeam">Away team</label><input id="awayTeam" maxlength="100" required></div>
               <div class="field full"><label for="kickoff">Kick-off date and time</label><input id="kickoff" type="datetime-local" required></div>
               <div class="field full"><label for="venue">Venue</label><input id="venue" maxlength="120" placeholder="Optional"></div>
               <div class="field full"><button class="btn" type="submit" id="createFixtureButton">Publish fixture</button></div>
             </form>
-            <div class="status" id="fixtureStatus" role="status">New fixtures are published immediately.</div>
+            <div class="status" id="fixtureStatus" role="status">For the VC Cup campaign, use a competition label containing “VC Cup” and include EKSUMSA as one of the teams. Example: VC Cup — Group Stage.</div>
           </div>
           <div class="card"><div class="section-title">Published fixtures</div><div class="match-list" id="matchList"><p class="muted">Loading fixtures…</p></div></div>
         </aside>
