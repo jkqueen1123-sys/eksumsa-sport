@@ -1,0 +1,198 @@
+/* EKSUMSA Sports — mobile-first finishing layer (loaded after all page styles) */
+*{box-sizing:border-box}
+html{max-width:100%;overflow-x:clip}
+body{max-width:100%;overflow-x:clip}
+img,svg,video,canvas{max-width:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+button,.btn,.nav-cta,.button,.filter{min-height:42px}
+input,select,textarea{max-width:100%}
+.wrap{min-width:0}
+.grid,.layout,.hero-grid,.match-layout,.award-grid,.programme-grid,.principle-grid,.news-card,.form-grid,.stats,.split,.rule-grid{min-width:0}
+@media(max-width:760px){
+  html{scroll-padding-top:76px}
+  .wrap{width:calc(100% - 32px);max-width:620px}
+  .topline{min-height:28px;height:auto;padding:7px 0}
+  .topline .wrap{min-height:0;gap:8px;font-size:8px;letter-spacing:.08em}
+  .topline .wrap span:last-child{display:none}
+
+  /* One consistent, usable mobile navigation on every page. */
+  .header{height:auto;min-height:68px;position:relative;z-index:50}
+  .header .navrow{position:relative;min-height:68px;gap:10px}
+  .header .brand{min-width:0;gap:8px}
+  .header .brand-mark{width:37px;height:37px;flex:0 0 37px;font-size:20px}
+  .header .brand-copy{min-width:0}
+  .header .brand-copy b{font-size:11px;white-space:nowrap}
+  .header .brand-copy small{font-size:7px;letter-spacing:.12em;white-space:nowrap}
+  .header .nav-cta{display:none!important}
+  .header .menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;padding:8px;margin-left:auto;border:1px solid #dce4da;border-radius:4px;background:#fff;color:var(--green);cursor:pointer}
+  .header .navlinks{
+    display:none!important;
+    position:absolute;top:100%;left:-16px;right:-16px;z-index:60;
+    width:auto;max-width:none;max-height:calc(100dvh - 90px);overflow-y:auto;overflow-x:hidden;
+    padding:8px 20px 14px;flex-direction:column;align-items:stretch;gap:0;
+    white-space:normal;background:#fff;border-top:1px solid #edf0e9;
+    border-bottom:1px solid #dce4da;box-shadow:0 16px 28px rgba(10,34,20,.16)
+  }
+  .header .navlinks.open{display:flex!important}
+  .header .navlinks a{
+    display:flex;align-items:center;min-height:48px;height:auto;width:100%;
+    padding:12px 2px;border-bottom:1px solid #edf0e9;
+    color:#34463a;font-size:11px;font-weight:800;letter-spacing:.06em
+  }
+  .header .navlinks a:last-child{border-bottom:0}
+  .header .navlinks a:after{display:none!important}
+  .header .navlinks a.active{color:var(--green)}
+  .section-nav{max-width:100%;overflow:hidden}
+  .section-nav .wrap{width:100%;max-width:none;padding:0 16px;gap:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+  .section-nav a{flex:0 0 auto;padding:12px 13px 10px;font-size:8px;white-space:nowrap}
+  .section-nav a:first-child{padding-left:2px}
+
+  /* Homepage */
+  .hero{min-height:0;display:block}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:24px;padding:48px 0 36px}
+  .hero h1{font-size:clamp(52px,13vw,76px);line-height:.9;overflow-wrap:anywhere}
+  .hero-copy{font-size:13px;line-height:1.75}
+  .hero-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:22px}
+  .hero-actions .button{width:100%;justify-content:space-between;padding:13px 14px}
+  .hero-note{margin-top:24px;font-size:8px;letter-spacing:.08em}
+  .field-art{min-height:250px;margin:8px 12px 0}
+  .field-frame{width:min(100%,310px)}
+  .field-stamp{right:-8px;bottom:18px;padding:11px 13px}
+  .field-tag{left:0;top:12px}
+  .ticker{overflow:hidden}
+  .ticker-track{width:max-content;justify-content:flex-start;gap:22px;font-size:8px}
+  .intro,.programmes,.match-section,.award,.principles,.news{padding-top:52px;padding-bottom:52px}
+  .intro-grid,.match-layout,.award-grid,.news-card{grid-template-columns:minmax(0,1fr);gap:22px}
+  .intro h2,.match-title h2{font-size:clamp(36px,10vw,48px)}
+  .intro-copy{font-size:13px;line-height:1.8}
+  .section-head{display:flex;align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:22px}
+  .section-head h2{font-size:clamp(37px,10vw,52px)}
+  .section-head p{max-width:none;font-size:12px;line-height:1.75}
+  .programme-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .programme{min-height:0;padding:18px}
+  .programme h3{margin:15px 0 8px;font-size:22px}
+  .programme p{max-width:none}
+  .match-layout{gap:18px}
+  .match-panel{min-height:0;padding:20px}
+  .award-grid{gap:26px}
+  .award h2{font-size:clamp(43px,12vw,60px)}
+  .principle-grid{grid-template-columns:minmax(0,1fr)}
+  .principle{padding:19px 0}
+  .principle+.principle{border-left:0;border-top:1px solid var(--line);padding:19px 0}
+  .news-card{min-width:0}
+  .news-art{min-height:155px}
+  .news-art strong{font-size:42px}
+  .news-copy{padding:20px}
+  .footer{padding:36px 0 18px}
+  .footer-main{display:flex;flex-direction:column;gap:24px;padding-bottom:25px}
+  .footer-links{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .footer-bottom{display:flex;flex-direction:column;gap:9px;font-size:8px;line-height:1.6}
+
+  /* Public Match Centre */
+  .match-hero{min-height:0;padding:38px 0 32px}
+  .match-hero .hero-row{display:flex;align-items:flex-start;flex-direction:column;gap:18px}
+  .match-hero h1{font-size:clamp(43px,11vw,62px);max-width:100%;line-height:.9}
+  .match-hero p{font-size:12px;line-height:1.7}
+  .match-hero .live-indicator{max-width:100%;min-height:42px;white-space:normal;flex-wrap:wrap}
+  .main{width:calc(100% - 32px);max-width:620px;padding:22px 0 52px}
+  .toolbar{display:flex;align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:18px}
+  .filters{display:flex;flex-wrap:nowrap;width:100%;max-width:100%;overflow-x:auto;gap:7px;padding:2px 1px 8px;overscroll-behavior-x:contain}
+  .filters .filter{flex:0 0 auto;padding:10px 12px;min-height:40px}
+  .updated{font-size:8px;line-height:1.5}
+  .match-list{gap:12px}
+  .match-card{min-width:0}
+  .match-head{align-items:flex-start;flex-wrap:wrap;padding:12px;gap:8px}
+  .competition{font-size:8px;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
+  .state{flex:0 0 auto}
+  .match-core{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:5px;padding:19px 10px}
+  .team{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:clamp(12px,3.5vw,15px);line-height:1.15;overflow-wrap:anywhere}
+  .team.away{justify-content:flex-start;text-align:center}
+  .team span:last-child{max-width:100%;overflow-wrap:anywhere}
+  .crest{width:30px;height:30px}
+  .score{min-width:0}
+  .score strong{font-size:clamp(28px,8vw,38px);white-space:nowrap}
+  .clock,.kickoff{font-size:8px}
+  .match-meta{padding:0 12px 12px}
+  summary{padding:14px 13px;font-size:8px;gap:8px}
+  .detail-grid{grid-template-columns:minmax(0,1fr);gap:20px;padding:7px 13px 18px}
+  .detail-title{font-size:20px}
+  .stat-row{grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr);gap:6px;font-size:9px}
+  .timeline{margin-left:4px;padding-left:14px}
+  .event{overflow-wrap:anywhere}
+  .empty{padding:25px 15px}
+  .footer .wrap{width:calc(100% - 32px);display:flex;flex-direction:column;gap:10px}
+
+  /* Staff desk: stack the match selector and operations panels. */
+  .workspace-head{display:flex;align-items:flex-start;flex-direction:column;gap:10px}
+  .workspace-head .actions,.actions{display:flex;flex-wrap:wrap;width:100%}
+  .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .match-list{grid-template-columns:minmax(0,1fr)}
+  .card,.panel{min-width:0;padding:16px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .field.full{grid-column:1}
+  .field input,.field select,.field textarea,.auth input{width:100%;min-width:0;font-size:16px;min-height:44px}
+  .field textarea{min-height:96px}
+  .actions .btn,.form-actions .btn{flex:1 1 140px;min-height:44px}
+  .mini-stats{grid-template-columns:minmax(0,1fr)}
+  .event-row{align-items:flex-start;flex-direction:column;gap:8px}
+  .event-row button{min-height:40px;padding:8px 0}
+  .match-item{padding:13px}
+  .scoreline{font-size:20px}
+  .auth{width:100%}
+  .status{overflow-wrap:anywhere}
+
+  /* Ballon d'Or workspace */
+  .site-head{padding:27px 0 22px}
+  .site-head h1{font-size:clamp(42px,11vw,62px);line-height:.9;overflow-wrap:anywhere}
+  .site-head .lede{font-size:12px;line-height:1.7}
+  .head-row{align-items:flex-start;flex-direction:column;gap:12px}
+  .draft-pill{max-width:100%;font-size:8px;line-height:1.5}
+  .notice{font-size:11px;padding:11px 12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{min-width:0;padding:13px}
+  .stat span{font-size:7px;line-height:1.5}
+  .stat strong{font-size:25px}
+  .tabbar{display:flex;width:100%;overflow-x:auto;overflow-y:hidden;gap:2px;overscroll-behavior-x:contain}
+  .tab{flex:0 0 auto;min-height:44px;padding:12px 10px;font-size:8px;white-space:nowrap}
+  .section-title{align-items:flex-start;flex-direction:column;gap:8px}
+  .section-title h2{font-size:clamp(25px,7vw,34px)}
+  .section-title p{max-width:none}
+  .panel{padding:14px}
+  .panel-head{align-items:flex-start;flex-direction:column;gap:9px}
+  .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:620px}
+  .form-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .field.wide{grid-column:1}
+  .check-field{padding-top:4px}
+  .form-actions{display:flex;flex-wrap:wrap;justify-content:stretch}
+  .form-actions .btn{flex:1 1 140px}
+  .split{grid-template-columns:minmax(0,1fr);gap:12px}
+  .rule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rule-card{min-width:0;padding:12px}
+  .rule-card b{font-size:20px}
+  .action-row{flex-wrap:wrap}
+  .action-row .btn{flex:1 1 auto;min-height:40px}
+  .vote-input{max-width:100%;min-height:42px}
+  .session-row{align-items:flex-start;flex-direction:column}
+  .auth-card{padding:22px 18px}
+}
+@media(max-width:390px){
+  .wrap,.main{width:calc(100% - 26px)}
+  .header .brand-copy b{font-size:10px}
+  .header .brand-copy small{font-size:6px}
+  .match-core{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:3px}
+  .score strong{font-size:27px}
+  .team{font-size:11px}
+  .stats{gap:6px}
+  .stat{padding:11px}
+  .stat strong{font-size:22px}
+  .rule-grid{grid-template-columns:minmax(0,1fr)}
+  .footer-links{gap:14px}
+}
+@media(min-width:761px){
+  .header .menu-toggle{display:none!important}
+  .header .navlinks{display:flex!important;position:static;max-height:none;overflow:visible;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
