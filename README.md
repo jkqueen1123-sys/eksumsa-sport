@@ -16,7 +16,7 @@ The official digital sports hub for the Ekiti State University Medical Students'
 
 Open `/ballon-dor.html` to register players, enter match statistics, record team achievements and individual honours, generate the top-15 statistical shortlist, enter final voting and calculate the 50% / 35% / 15% award score.
 
-**Prototype limitation:** scoring records are currently stored in the browser's local storage. They are not shared between administrators or devices and there is no administrator authentication yet. Export JSON backups regularly. A shared database and secure admin roles are the next integration phase.
+**Shared database:** the Ballon d’Or workspace uses Supabase Auth (email sign-in links), a central PostgreSQL database and row-level security. Only approved addresses in `public.admin_users` can open the workspace. The first administrator email must be added by the project owner before sign-in is available. The page uses the publishable key only; privileged database credentials are never included in the website.
 
 The scoring engine is in `ballon-dor-engine.js`; the workspace UI is in `ballon-dor.html`, `ballon-dor.css` and `ballon-dor.js`.
 
@@ -32,4 +32,4 @@ Fixtures, results and news remain empty until official information is supplied a
 
 ## Next development phase
 
-Connect the scoring workspace to a shared database, administrator authentication, role permissions and an audit log. Then connect fixtures, teams, player profiles, news, registration and voting eligibility to the same data model.
+Next phase: connect the main match centre, team and player directory, fixtures, newsroom, registration and voting eligibility to the same governed data model. Add a dedicated audit log and competition administration screens.
