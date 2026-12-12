@@ -467,7 +467,12 @@
       button.disabled = true;
       setAuthMessage("Saving your new password…");
       try {
-        const metadata = Object.assign({}, currentUser && currentUser.user_metadata || {}, { must_change_password: false });
+        const sessionBeforeUpdate = await db.auth.getSession();
+        if (sessionBeforeUpdate.error) throw sessionBeforeUpdate.error;
+        const signedInUser = sessionBeforeUpdate.data.session && sessionBeforeUpdate.data.session.user
+          ? sessionBeforeUpdate.data.session.user
+          : currentUser;
+        const metadata = Object.assign({}, signedInUser && signedInUser.user_metadata || {}, { must_change_password: false });
         const response = await db.auth.updateUser({ password: password, data: metadata });
         if (response.error) throw response.error;
         $("passwordUpdatePanel").hidden = true;
