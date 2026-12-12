@@ -24,6 +24,9 @@
     return "rec-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
   }
 
+  // Return confirmation links to this exact deployed page, not Supabase's localhost default.
+  function authRedirectUrl() { return window.location.origin + window.location.pathname; }
+
   function setAuthMessage(message) {
     const status = $("loginStatus");
     if (status) status.textContent = message;
@@ -224,36 +227,37 @@
         if (response.error) throw response.error;
         setAuthMessage("Signed in. Loading your workspace…");
       } catch (error) {
-        setAuthMessage("Sign-in failed: " + (error.message || "Check your email and password."));
+        const message = String(error.message || "Check your email and password.");
+        setAuthMessage(/email not confirmed/i.test(message)
+          ? "Your account exists but its email is not confirmed. Use Resend confirmation email below, then open the newest link in your inbox."
+          : "Sign-in failed: " + message);
       } finally {
         button.disabled = false;
       }
     });
 
-    $("createAccountButton").addEventListener("click", async function () {
+    $("resendConfirmationButton").addEventListener("click", async function () {
       const email = $("loginEmail").value.trim().toLowerCase();
-      const password = $("loginPassword").value;
       if (email !== "ayamolowoboluwatife@gmail.com") {
-        setAuthMessage("Only the designated super administrator can create the first account here. Staff and player accounts will be created by the super administrator.");
+        setAuthMessage("Enter the approved super administrator email address to request its confirmation link.");
         return;
       }
-      if (password.length < 8) {
-        setAuthMessage("Choose a password with at least 8 characters.");
-        return;
-      }
-      const button = $("createAccountButton");
+      const button = $("resendConfirmationButton");
       button.disabled = true;
-      setAuthMessage("Creating your administrator account…");
+      setAuthMessage("Requesting a new confirmation email…");
       try {
-        const response = await db.auth.signUp({ email: email, password: password });
+        const response = await db.auth.resend({
+          type: "signup",
+          email: email,
+          options: { emailRedirectTo: authRedirectUrl() }
+        });
         if (response.error) throw response.error;
-        if (response.data.session) {
-          setAuthMessage("Account created. Opening your workspace…");
-        } else {
-          setAuthMessage("Account created. Supabase requires a one-time email confirmation before the first sign-in. After that, use your email and password.");
-        }
+        setAuthMessage("Confirmation email requested. Check your inbox and Spam folder. Use the newest link; older links may have expired.");
       } catch (error) {
-        setAuthMessage("Account creation failed: " + (error.message || "Try signing in if you already created this account."));
+        const message = String(error.message || "Please try again later.");
+        setAuthMessage(/rate limit|after \d+ seconds/i.test(message)
+          ? "Supabase is temporarily limiting confirmation emails. Wait for the cooldown to pass, then try once."
+          : "Could not resend confirmation email: " + message);
       } finally {
         button.disabled = false;
       }
