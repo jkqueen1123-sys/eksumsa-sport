@@ -103,6 +103,11 @@
 
         <section class="player-panel player-account" id="pendingPanel" hidden>
           <div class="eyebrow">Account status</div><h2>Claim received.</h2><p>Your account is linked to a roster entry but is not active yet. EKSUMSA Sports staff must verify your identity before the profile can be used in official player features.</p>
+          <form id="invitedPasswordForm">
+            <label class="player-label" for="invitedPassword">Create your private password</label><input class="player-input" id="invitedPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="At least 10 characters">
+            <label class="player-label" for="invitedPasswordConfirm">Confirm password</label><input class="player-input" id="invitedPasswordConfirm" type="password" minlength="10" autocomplete="new-password" required>
+            <button class="player-btn" id="saveInvitedPassword" type="submit">Save my password</button>
+          </form>
           <div class="player-status" id="pendingStatus"></div><button class="player-btn secondary" id="pendingSignOut" type="button">Sign out</button>
         </section>
 
@@ -202,6 +207,13 @@
           else status('claimStatus','Claim submitted using your existing login. Your player account will become active after staff approval.');
           $('claimForm').reset();await loadRoster();if(session)await loadAccount(session);
         }catch(err){status('claimStatus',err.message||'Could not submit your claim.',true);}finally{b.disabled=false;}
+      });
+      $('invitedPasswordForm').addEventListener('submit',async function(e){
+        e.preventDefault();var password=$('invitedPassword').value;
+        if(password.length<10||password!==$('invitedPasswordConfirm').value){status('pendingStatus','Use at least 10 characters and make sure both passwords match.',true);return;}
+        var b=$('saveInvitedPassword');b.disabled=true;status('pendingStatus','Saving your password…');
+        try{var updated=await db.auth.updateUser({password:password});if(updated.error)throw updated.error;$('invitedPasswordForm').reset();status('pendingStatus','Your password has been saved. Your account remains pending until EKSUMSA Sports verifies your player identity.');}
+        catch(err){status('pendingStatus',err.message||'Could not save your password.',true);}finally{b.disabled=false;}
       });
       $('playerSignInForm').addEventListener('submit',async function(e){
         e.preventDefault();if(!db){status('signInStatus','Authentication service is unavailable.',true);return;}
