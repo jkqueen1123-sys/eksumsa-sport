@@ -1,0 +1,47 @@
+/* EKSUMSA Sports — shared site-wide design language */
+:root{
+ --ink:#14251d;--green:#123b2a;--green-2:#1b573d;--lime:#d9f36a;
+ --paper:#f3f5ef;--white:#fff;--line:#dce2d8;--muted:#6f7b70;
+ --sans:'Inter',Arial,sans-serif;--display:'Barlow Condensed','Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.site-topline,.topline,.top{background:#0c2118;color:#dce8dc;font:700 9px var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.site-topline,.topline{min-height:31px;padding:0}
+.site-topline .wrap,.topline .wrap,.top .wrap{min-height:31px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.site-topline a,.topline a,.top a{color:var(--lime)}
+.site-header,.header,.nav{min-height:76px;background:#fff;color:var(--ink);border-bottom:1px solid #e5e9e2;box-shadow:0 3px 14px rgba(14,36,25,.045);padding:0;position:relative;z-index:20}
+.site-header .wrap,.header .wrap,.nav .wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.site-brand,.brand{display:flex;align-items:center;gap:12px;font:800 14px var(--sans);letter-spacing:-.04em}
+.site-brand-mark,.brand-mark{width:43px;height:43px;display:grid;place-items:center;background:linear-gradient(145deg,#1b6847,#102c21);color:var(--lime);font:800 24px var(--display);border-radius:11px 11px 11px 3px}
+.site-brand small,.brand small,.brand-copy small{display:block;font:700 8px var(--sans);letter-spacing:.16em;color:#7b877b;margin-top:3px}
+.site-nav,.navlinks{display:flex;align-items:center;gap:0;height:100%}
+.site-nav a,.navlinks a{min-height:76px;display:flex;align-items:center;padding:0 14px;position:relative;color:#38473c;font-size:10px;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
+.site-nav a:after,.navlinks a:after{content:"";position:absolute;height:4px;left:14px;right:14px;bottom:0;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.site-nav a:hover:after,.site-nav a.active:after,.navlinks a:hover:after{transform:scaleX(1)}
+.site-cta,.nav-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 17px;background:var(--green);color:#fff;border:1px solid var(--green);border-radius:3px;font:800 9px var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.section-nav{background:#fff;border-bottom:1px solid var(--line)}
+.section-nav .wrap{display:flex;align-items:center;gap:0;overflow:auto;scrollbar-width:none}
+.section-nav a{flex:0 0 auto;padding:13px 17px 11px;border-bottom:3px solid transparent;color:#647064;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.section-nav a:first-child{padding-left:0}
+.section-nav a:hover,.section-nav a.active{color:var(--green);border-bottom-color:var(--lime)}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:-.015em}
+button,.btn,.button{font-family:var(--sans);font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(217,243,106,.9);outline-offset:2px}
+.card,.panel,.match-card,.auth-card{border-radius:8px;box-shadow:0 6px 20px rgba(17,43,28,.045)}
+footer,.footer{background:#0b2117}
+@media(max-width:760px){
+ .site-header .wrap,.header .wrap,.nav .wrap{min-height:67px}
+ .site-nav,.navlinks{gap:0}
+ .site-nav a,.navlinks a{min-height:67px;padding:0 8px;font-size:8px}
+ .site-nav a:after,.navlinks a:after{display:none}
+ .site-cta,.nav-cta{display:none}
+ .section-nav a{padding:12px 13px 10px;font-size:8px}
+}
+@media(max-width:480px){
+ .site-topline .wrap,.topline .wrap,.top .wrap{font-size:8px}
+ .site-brand,.brand{gap:8px;font-size:11px}
+ .site-brand-mark,.brand-mark{width:36px;height:36px;font-size:20px}
+ .site-nav a,.navlinks a{padding:0 6px;font-size:7px}
+}
