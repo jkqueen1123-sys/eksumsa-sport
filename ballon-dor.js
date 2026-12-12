@@ -360,6 +360,10 @@
 
       roleRecord = roleResult.data;
       currentRole = roleRecord.role;
+      if (currentRole === "staff") {
+        window.location.replace("/match-center-admin.html");
+        return;
+      }
       $("authGate").hidden = true;
       $("workspace").hidden = true;
       if (currentRole === "staff") {

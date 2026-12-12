@@ -17,7 +17,7 @@
       <div><div class="eyebrow">Sporting year · Football only · 11-a-side · 60-minute matches</div><h1>The Ballon d’Or<br>scoring room.</h1><p class="lede">Record verified performances, recognise team contribution, generate the top-15 shortlist and calculate the final award score.</p></div>
       <div class="draft-pill">First draft · v1</div>
     </div>
-    <div class="wrap"><div class="notice"><strong>Shared workspace:</strong> records are stored centrally in Supabase. Role-based access: super administrators manage official scoring, staff submit match records for verification, and players view their own performance profiles.</div></div>
+    <div class="wrap"><div class="notice"><strong>Shared workspace:</strong> records are stored centrally in Supabase. Role-based access: super administrators manage official scoring and voting, while players view their own performance profiles. Match reporting is handled separately in the public live Match Centre and its restricted staff desk.</div></div>
   </header>
 
 
@@ -218,9 +218,9 @@
     </section>
   
     <section class="view" id="view-access">
-      <div class="section-title"><div><div class="eyebrow">08 / Account administration</div><h2>Manage access.</h2></div><p>Create staff and player accounts. Temporary passwords are shown once so you can share them directly with the intended user.</p></div>
+      <div class="section-title"><div><div class="eyebrow">08 / Account administration</div><h2>Manage access.</h2></div><p>Create Match Centre staff accounts and player profile logins. Staff accounts operate the live match centre only; they cannot access Ballon d’Or scoring. Temporary passwords are shown once so you can share them privately.</p></div>
       <div class="panel">
-        <div class="panel-head"><h3>Create a staff or player account</h3><span class="tag">Super administrator only</span></div>
+        <div class="panel-head"><h3>Create a Match Centre staff or player account</h3><span class="tag">Super administrator only</span></div>
         <form id="createUserForm">
           <div class="form-grid">
             <div class="field wide"><label for="newUserEmail">Email address</label><input id="newUserEmail" type="email" maxlength="254" autocomplete="off" required placeholder="user@example.com"></div>
@@ -230,7 +230,7 @@
           </div>
           <div class="form-actions"><button class="btn" id="createUserButton" type="submit">Create account</button></div>
         </form>
-        <p class="muted" id="userAccessStatus" role="status">New accounts are confirmed by the system and receive a temporary password. Users must choose a private password on first sign-in.</p>
+        <p class="muted" id="userAccessStatus" role="status">Staff accounts are for the Match Centre operations desk. Player accounts are linked to a registered Ballon d’Or player profile. All new accounts receive a one-time temporary password.</p>
         <div class="panel" id="temporaryPasswordPanel" hidden>
           <div class="panel-head"><h3>Temporary password</h3><span class="tag good">Shown once</span></div>
           <p class="muted">Share this password privately with the intended user. They will be required to replace it on first sign-in.</p>
