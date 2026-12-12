@@ -102,7 +102,10 @@
     E.validateData(data);
 
     // Preserve earlier browser-only records, but never overwrite existing cloud data.
-    if (!localStorage.getItem(MIGRATION_FLAG)) {
+    let migrationChecked = false;
+    try { migrationChecked = localStorage.getItem(MIGRATION_FLAG) === "checked"; }
+    catch (error) { migrationChecked = true; }
+    if (!migrationChecked) {
       let legacy = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
