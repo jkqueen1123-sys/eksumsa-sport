@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c21">
+  <meta name="description" content="Claim and manage your official EKSUMSA Sports player profile.">
+  <meta property="og:title" content="Player Portal | EKSUMSA Sports">
+  <meta property="og:description" content="Claim your official EKSUMSA football player profile and manage how your name appears in match coverage.">
+  <title>Player Portal | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <style>
+    .player-hero{background:#153b2b;color:#fffef9;padding:62px 0 57px;position:relative;overflow:hidden;isolation:isolate}
+    .player-hero:after{content:"PLAYER";position:absolute;right:-10px;bottom:-55px;z-index:-1;font:700 clamp(100px,18vw,230px)/.9 "Space Grotesk",sans-serif;letter-spacing:-.1em;color:rgba(255,255,255,.04)}
+    .player-hero .eyebrow{color:#d9f36a}.player-hero h1{font:600 clamp(43px,7vw,76px)/.94 "Space Grotesk",sans-serif;letter-spacing:-.075em;margin:16px 0 16px}.player-hero p{color:#c8d2c8;max-width:640px;font-size:14px;line-height:1.8;margin:0}
+    .player-main{padding:34px 0 80px}.player-layout{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;align-items:start}
+    .player-panel{background:#fffef9;border:1px solid #dce0d4;padding:24px}
+    .player-panel h2{font:600 25px "Space Grotesk",sans-serif;letter-spacing:-.05em;color:#153b2b;margin:8px 0}
+    .player-panel>p{font-size:12px;line-height:1.75;color:#788073;margin:0 0 18px}
+    .player-label{display:block;font:9px "DM Mono",monospace;color:#657063;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 7px}
+    .player-input,.player-select{display:block;width:100%;padding:12px 13px;border:1px solid #d8ddd1;background:#fff;color:#17251d;font:13px "DM Sans",sans-serif;border-radius:0;outline:none}
+    .player-input:focus,.player-select:focus{border-color:#315b40;box-shadow:0 0 0 3px rgba(49,91,64,.1)}
+    .player-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 17px;margin-top:16px;border:1px solid #153b2b;background:#153b2b;color:#fff;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+    .player-btn.secondary{background:transparent;color:#153b2b}.player-btn:disabled{opacity:.55;cursor:not-allowed}
+    .player-status{font-size:11px;line-height:1.7;color:#697467;margin-top:13px;min-height:18px}.player-status.error{color:#b44337}
+    .player-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    .player-roster-tools{display:flex;gap:10px;margin:15px 0;flex-wrap:wrap}
+    .player-roster-tools input{flex:1;min-width:190px}
+    .player-roster{display:grid;gap:8px;max-height:520px;overflow:auto}
+    .player-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:#f4f4ed;border:1px solid #e4e7dd}
+    .player-row-main{min-width:0}.player-row b{display:block;font:600 14px "Space Grotesk",sans-serif;color:#173b2b}.player-row small{display:block;color:#858d80;font:9px "DM Mono",monospace;margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+    .player-row button{flex:none;border:0;background:transparent;color:#315b40;font:700 10px "DM Mono",monospace;text-transform:uppercase;cursor:pointer;padding:9px}
+    .player-badge{font:8px "DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:6px 7px;background:#e8eee7;color:#376044}
+    .player-badge.pending{background:#f5eee1;color:#987039}.player-badge.claimed{background:#e9eee4;color:#68745d}
+    .player-empty{background:#f4f4ed;border:1px dashed #cbd3c5;padding:27px 18px;text-align:center;color:#7b8377;font-size:11px;line-height:1.7}
+    .player-account{margin-top:18px}.player-account[hidden],.player-panel[hidden]{display:none!important}
+    .player-profile-top{display:flex;align-items:center;gap:14px;margin:12px 0 20px}
+    .player-avatar{width:54px;height:54px;border-radius:50%;background:#e7eadf;color:#153b2b;display:grid;place-items:center;font:700 18px "Space Grotesk",sans-serif;overflow:hidden}
+    .player-avatar img{width:100%;height:100%;object-fit:cover}
+    .player-profile-top strong{display:block;font:600 16px "Space Grotesk",sans-serif;color:#153b2b}
+    .player-profile-top small{display:block;font:9px "DM Mono",monospace;color:#7d8678;margin-top:4px;text-transform:uppercase}
+    .player-divider{height:1px;background:#e7e9e0;margin:20px 0}
+    .player-foot{background:#10251c;color:#aeb9ad;padding:24px 0;font:9px "DM Mono",monospace}.player-foot .wrap{display:flex;justify-content:space-between;gap:15px}.player-foot a{color:#d9f36a}
+    @media(max-width:760px){.player-main{padding:24px 0 55px}.player-layout{grid-template-columns:1fr}.player-panel{padding:19px}.player-form-grid{grid-template-columns:1fr}.player-foot .wrap{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup</a><a href="/match-center.html">Match centre</a><a href="/ballon-dor.html">Ballon d’Or</a><a class="active" href="/player-portal.html">Players</a><a href="/#newsroom">News</a>
+      </nav>
+      <a class="nav-cta" href="/match-center.html">Match centre <span class="arrow">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup campaign</a><a href="/match-center.html">Fixtures &amp; results</a><a href="/ballon-dor.html">Awards</a><a class="active" href="/player-portal.html">Player portal</a></div></nav>
+
+  <section class="player-hero"><div class="wrap"><div class="eyebrow">EKSUMSA Sports · Player directory</div><h1>Your profile.<br><em style="font-family:Georgia,serif;color:#d9f36a">Your identity.</em></h1><p>Find your name on the official EKSUMSA football roster, claim your player profile with the private code issued to you, and choose how your name appears in match coverage.</p></div></section>
+
+  <main class="player-main wrap">
+    <div class="player-layout">
+      <section class="player-panel" id="directoryPanel">
+        <div class="eyebrow">01 / Official roster</div><h2>Find your player record.</h2><p>Only players added by EKSUMSA Sports administrators appear here. A roster listing does not by itself create an account or confirm identity.</p>
+        <div class="player-roster-tools"><input class="player-input" id="rosterSearch" type="search" placeholder="Search player name or class"><select class="player-select" id="positionFilter" style="max-width:160px"><option value="">All positions</option><option value="goalkeeper">Goalkeeper</option><option value="defender">Defender</option><option value="midfielder">Midfielder</option><option value="forward">Forward</option><option value="unknown">Unassigned</option></select></div>
+        <div class="player-roster" id="playerRoster"><div class="player-empty">Loading the official player directory…</div></div>
+        <p class="player-status" id="directoryStatus" role="status"></p>
+      </section>
+
+      <div>
+        <section class="player-panel" id="claimPanel">
+          <div class="eyebrow">02 / Claim your profile</div><h2>Claim an existing record.</h2><p>Select your official name, then enter the private one-time code shared with you by the team manager. The claim is reviewed before the account is activated.</p>
+          <form id="claimForm">
+            <label class="player-label" for="claimPlayer">Your registered name</label><select class="player-select" id="claimPlayer" required><option value="">Choose your name</option></select>
+            <label class="player-label" for="claimCode">Private claim code</label><input class="player-input" id="claimCode" type="text" maxlength="40" autocomplete="one-time-code" required placeholder="Enter the code shared with you">
+            <label class="player-label" for="claimEmail">Email address</label><input class="player-input" id="claimEmail" type="email" maxlength="254" autocomplete="email" required placeholder="Your personal email">
+            <div class="player-form-grid">
+              <div><label class="player-label" for="claimDisplayName">Preferred display name</label><input class="player-input" id="claimDisplayName" maxlength="60" placeholder="e.g. Breezy"></div>
+              <div><label class="player-label" for="claimNickname">Nickname</label><input class="player-input" id="claimNickname" maxlength="40" placeholder="Optional"></div>
+            </div>
+            <button class="player-btn" id="claimButton" type="submit">Submit player claim ↗</button>
+          </form>
+          <div class="player-status" id="claimStatus" role="status">A verification invitation will be sent to your email. Staff approval is required before your profile becomes verified.</div>
+        </section>
+
+        <section class="player-panel" id="signInPanel" style="margin-top:14px">
+          <div class="eyebrow">03 / Existing account</div><h2>Already have a login?</h2><p>Sign in here to access your player dashboard or to claim a roster entry using an existing EKSUMSA Sports account.</p>
+          <form id="playerSignInForm">
+            <label class="player-label" for="playerEmail">Email address</label><input class="player-input" id="playerEmail" type="email" autocomplete="username" required placeholder="you@example.com">
+            <label class="player-label" for="playerPassword">Password</label><input class="player-input" id="playerPassword" type="password" autocomplete="current-password" required>
+            <button class="player-btn secondary" id="playerSignInButton" type="submit">Sign in</button>
+          </form>
+          <div class="player-status" id="signInStatus" role="status"></div>
+        </section>
+
+        <section class="player-panel player-account" id="pendingPanel" hidden>
+          <div class="eyebrow">Account status</div><h2>Claim received.</h2><p>Your account is linked to a roster entry but is not active yet. EKSUMSA Sports staff must verify your identity before the profile can be used in official player features.</p>
+          <div class="player-status" id="pendingStatus"></div><button class="player-btn secondary" id="pendingSignOut" type="button">Sign out</button>
+        </section>
+
+        <section class="player-panel player-account" id="profilePanel" hidden>
+          <div class="eyebrow">04 / Player dashboard</div><h2>Your player profile.</h2>
+          <div class="player-profile-top"><div class="player-avatar" id="playerAvatar">E</div><div><strong id="profileOfficialName">Player</strong><small id="profileMeta">Verified player</small></div></div>
+          <div class="player-divider"></div>
+          <form id="profileForm">
+            <label class="player-label" for="profileDisplayName">LiveScore display name</label><input class="player-input" id="profileDisplayName" maxlength="60" required>
+            <label class="player-label" for="profileNickname">Nickname</label><input class="player-input" id="profileNickname" maxlength="40">
+            <label class="player-label" for="profilePhoto">Profile photo URL (optional)</label><input class="player-input" id="profilePhoto" type="url" maxlength="500" placeholder="https://…">
+            <button class="player-btn" id="profileSaveButton" type="submit">Save profile</button>
+          </form>
+          <div class="player-status" id="profileStatus" role="status"></div>
+          <button class="player-btn secondary" id="profileSignOut" type="button">Sign out</button>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="player-foot"><div class="wrap"><span>© <span id="playerYear"></span> EKSUMSA Sports · Player services</span><span><a href="/">Home</a> · <a href="/match-center.html">Live match centre</a></span></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script>
+    (function(){
+      'use strict';
+      var cfg=window.EKSUMSA_SUPABASE_CONFIG||{},db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+      var players=[],user=null,currentPlayer=null,filtered=[];
+      var $=function(id){return document.getElementById(id);};
+      function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+      function status(id,text,error){$(id).textContent=text;$(id).classList.toggle('error',!!error);}
+      function positionLabel(v){return ({goalkeeper:'Goalkeeper',defender:'Defender',midfielder:'Midfielder',forward:'Forward',unknown:'Position pending'})[v]||'Position pending';}
+      function playerName(p){return p.display_name||p.nickname||p.name;}
+      function showAccount(which){['pendingPanel','profilePanel'].forEach(function(id){$(id).hidden=id!==which;});}
+      function renderRoster(){
+        var term=$('rosterSearch').value.trim().toLowerCase(),pos=$('positionFilter').value;
+        filtered=players.filter(function(p){return (!pos||p.position===pos)&&(!term||[p.name,p.display_name,p.class_name,p.nickname].join(' ').toLowerCase().includes(term));});
+        $('playerRoster').innerHTML=filtered.length?filtered.map(function(p){
+          var label=p.identity_status==='verified'?'Verified':(p.identity_status==='claim_pending'?'Claim pending':'Available to claim');
+          var cls=p.identity_status==='verified'?'':(p.identity_status==='claim_pending'?'pending':'claimed');
+          return '<div class="player-row"><div class="player-row-main"><b>'+esc(p.display_name||p.name)+'</b><small>'+esc(p.class_name||'Class pending')+' · '+esc(positionLabel(p.position))+(p.jersey_number!=null?' · #'+esc(p.jersey_number):'')+'</small></div><span class="player-badge '+cls+'">'+esc(label)+'</span><button type="button" data-claim-player="'+esc(p.id)+'">Select ↗</button></div>';
+        }).join(''):'<div class="player-empty">No published player record matches this search.</div>';
+        var select=$('claimPlayer'),selected=select.value;
+        select.innerHTML='<option value="">Choose your official roster name</option>'+players.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.class_name||'')+'</option>';}).join('');
+        if(selected&&players.some(function(p){return p.id===selected;}))select.value=selected;
+      }
+      async function loadRoster(){
+        if(!db){$('playerRoster').innerHTML='<div class="player-empty">Player directory is unavailable.</div>';return;}
+        var r=await db.from('ballon_dor_players').select('id,name,class_name,position,display_name,nickname,jersey_number,identity_status').eq('roster_visible',true).neq('identity_status','suspended').order('name',{ascending:true});
+        if(r.error){$('playerRoster').innerHTML='<div class="player-empty">Unable to load the player directory. '+esc(r.error.message)+'</div>';status('directoryStatus','',true);return;}
+        players=r.data||[];renderRoster();
+        $('directoryStatus').textContent=players.length+' official roster record'+(players.length===1?'':'s')+' published.';
+      }
+      async function invokePlayer(action,payload,session){
+        var headers={'Content-Type':'application/json','apikey':cfg.publishableKey};
+        if(session&&session.access_token)headers.Authorization='Bearer '+session.access_token;
+        var response=await fetch(cfg.url+'/functions/v1/player-claims',{method:'POST',headers:headers,body:JSON.stringify(Object.assign({action:action},payload||{}))});
+        var result=await response.json().catch(function(){return {};});
+        if(!response.ok)throw new Error(result.error||'Player account request failed.');
+        return result;
+      }
+      async function loadAccount(session){
+        if(!session||!session.user){user=null;currentPlayer=null;showAccount('');$('claimPanel').hidden=false;$('signInPanel').hidden=false;return;}
+        user=session.user;
+        var r=await db.from('sports_user_roles').select('role,is_active,player_id,email').eq('user_id',user.id).maybeSingle();
+        if(r.error){status('signInStatus',r.error.message,true);return;}
+        if(!r.data||r.data.role!=='player'||!r.data.player_id){
+          showAccount('');status('signInStatus','This login is not linked to a player profile. You can still claim your roster entry below using this signed-in email.');$('claimEmail').value=user.email||'';return;
+        }
+        $('claimPanel').hidden=true;$('signInPanel').hidden=true;
+        if(!r.data.is_active){
+          showAccount('pendingPanel');$('pendingStatus').textContent='Signed in as '+(user.email||'')+'. Your claim is awaiting staff verification.';
+          return;
+        }
+        var profile=await db.from('ballon_dor_players').select('id,name,class_name,position,display_name,nickname,jersey_number,profile_photo_url,identity_status').eq('id',r.data.player_id).maybeSingle();
+        if(profile.error)throw profile.error;
+        if(!profile.data){status('signInStatus','Your player profile could not be loaded.',true);return;}
+        currentPlayer=profile.data;showAccount('profilePanel');
+        $('profileOfficialName').textContent=currentPlayer.name;
+        $('profileMeta').textContent=(currentPlayer.class_name||'')+' · '+positionLabel(currentPlayer.position)+' · Verified';
+        $('profileDisplayName').value=currentPlayer.display_name||currentPlayer.name;
+        $('profileNickname').value=currentPlayer.nickname||'';
+        $('profilePhoto').value=currentPlayer.profile_photo_url||'';
+        $('playerAvatar').innerHTML=currentPlayer.profile_photo_url?'<img src="'+esc(currentPlayer.profile_photo_url)+'" alt="">':esc((currentPlayer.display_name||currentPlayer.name||'E').slice(0,1).toUpperCase());
+      }
+      $('rosterSearch').addEventListener('input',renderRoster);
+      $('positionFilter').addEventListener('change',renderRoster);
+      document.addEventListener('click',function(e){var b=e.target.closest('[data-claim-player]');if(b){$('claimPlayer').value=b.dataset.claimPlayer;$('claimPlayer').scrollIntoView({behavior:'smooth',block:'center'});$('claimCode').focus();}});
+      $('claimForm').addEventListener('submit',async function(e){
+        e.preventDefault();if(!db){status('claimStatus','Account service is unavailable.',true);return;}
+        var b=$('claimButton');b.disabled=true;status('claimStatus','Submitting your claim…');
+        try{
+          var sessionResult=await db.auth.getSession(),session=sessionResult.data&&sessionResult.data.session;
+          var result=await invokePlayer('claim',{player_id:$('claimPlayer').value,code:$('claimCode').value.trim(),email:$('claimEmail').value.trim(),display_name:$('claimDisplayName').value.trim(),nickname:$('claimNickname').value.trim()},session);
+          if(result.invitation_sent)status('claimStatus','Claim submitted. An invitation has been sent to your email. Open it to set your password. Your account will become active after staff approval.');
+          else status('claimStatus','Claim submitted using your existing login. Your player account will become active after staff approval.');
+          $('claimForm').reset();await loadRoster();
+        }catch(err){status('claimStatus',err.message||'Could not submit your claim.',true);}finally{b.disabled=false;}
+      });
+      $('playerSignInForm').addEventListener('submit',async function(e){
+        e.preventDefault();if(!db){status('signInStatus','Authentication service is unavailable.',true);return;}
+        var b=$('playerSignInButton');b.disabled=true;status('signInStatus','Signing in…');
+        try{var r=await db.auth.signInWithPassword({email:$('playerEmail').value.trim(),password:$('playerPassword').value});if(r.error)throw r.error;await loadAccount(r.data.session);status('signInStatus','');}
+        catch(err){status('signInStatus',err.message||'Sign-in failed.',true);}finally{b.disabled=false;}
+      });
+      $('profileForm').addEventListener('submit',async function(e){
+        e.preventDefault();var b=$('profileSaveButton');b.disabled=true;status('profileStatus','Saving profile…');
+        try{var sessionResult=await db.auth.getSession(),session=sessionResult.data&&sessionResult.data.session;var result=await invokePlayer('profile-update',{display_name:$('profileDisplayName').value.trim(),nickname:$('profileNickname').value.trim(),profile_photo_url:$('profilePhoto').value.trim()},session);currentPlayer=result.profile;status('profileStatus','Your player profile has been updated.');await loadAccount(session);}
+        catch(err){status('profileStatus',err.message||'Could not save profile.',true);}finally{b.disabled=false;}
+      });
+      async function signOut(){await db.auth.signOut();await loadAccount(null);status('signInStatus','You have signed out.');}
+      $('profileSignOut').addEventListener('click',signOut);$('pendingSignOut').addEventListener('click',signOut);
+      $('playerYear').textContent=String(new Date().getFullYear());
+      if(db){db.auth.getSession().then(function(r){loadAccount(r.data&&r.data.session).catch(function(e){status('signInStatus',e.message,true);});});db.auth.onAuthStateChange(function(event,session){if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED')loadAccount(session).catch(function(e){status('signInStatus',e.message,true);});});}
+      loadRoster();
+    })();
+  </script>
+  <script src="/mobile-nav.js"></script>
+</body>
+</html>
