@@ -23,10 +23,21 @@
     @media(max-width:700px){.wrap{width:calc(100% - 30px)}.hero{padding:39px 0}.hero-row{align-items:start;flex-direction:column}.main{padding:24px 0 55px}.toolbar{align-items:start;flex-direction:column}.match-core{gap:9px;padding:20px 12px}.team{flex-direction:column;gap:6px;text-align:center;font-size:14px}.team.away{flex-direction:column;text-align:center}.crest{width:32px;height:32px}.score{min-width:86px}.score strong{font-size:38px}.detail-grid{grid-template-columns:1fr;gap:25px;padding:8px 15px 20px}.match-head{padding:13px 15px}.match-meta{padding:0 12px 15px}.navlinks{gap:12px;font-size:10px}.brand{font-size:12px}}
     @media(max-width:430px){.navlinks a:first-child{display:none}.match-core{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr)}}
   </style>
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
 </head>
 <body>
-  <div class="top"><div class="wrap"><span>EKSUMSA SPORTS · LIVE MATCH CENTRE</span><a href="/">Back to sports hub ↗</a></div></div>
-  <header class="nav"><div class="wrap"><a class="brand" href="/">EKSUMSA SPORTS<small>THE OFFICIAL SPORTS HUB</small></a><nav class="navlinks"><a href="/">Home</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="/match-center-admin.html">Staff sign-in ↗</a></nav></div></header>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/#programmes">Competitions</a><a class="active" href="/match-center.html">Match centre</a><a class="" href="/ballon-dor.html">Ballon d’Or</a><a href="/#newsroom">News</a>
+      </nav>
+      <a class="nav-cta" href="/match-center-admin.html">Staff desk <span class="arrow">↗</span></a>
+    </div>
+  </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a class="active" href="/match-center.html">Fixtures &amp; results</a><a class="" href="/ballon-dor.html">Awards</a><a href="/#newsroom">News &amp; features</a></div></nav>
   <section class="hero"><div class="wrap hero-row"><div><div class="eyebrow">The game, as it happens</div><h1>Live. Local. Every moment.</h1><p>Follow official EKSUMSA fixtures with live score updates, match statistics and written commentary from the touchline. Updates are published by authorised match-centre staff.</p></div><div class="live-indicator"><span class="dot"></span><span id="liveCount">Connecting to live feed</span></div></div></section>
   <main class="main wrap">
     <div class="toolbar"><div class="filters" role="tablist" aria-label="Match filters"><button class="filter active" data-filter="live">Live now</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="results">Results</button><button class="filter" data-filter="all">All matches</button></div><div class="updated" id="updatedAt">Loading official match data…</div></div>
