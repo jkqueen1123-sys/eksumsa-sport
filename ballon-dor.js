@@ -360,6 +360,14 @@
 
       roleRecord = roleResult.data;
       currentRole = roleRecord.role;
+      if (currentRole === "staff") {
+        currentUser = null;
+        currentRole = null;
+        roleRecord = null;
+        showAuthGate("Staff accounts now use the Match Centre Staff Desk. Open /match-center-admin.html to manage live fixtures, scores, statistics and commentary. Staff accounts do not have access to the Ballon d’Or workspace.");
+        await db.auth.signOut();
+        return;
+      }
       $("authGate").hidden = true;
       $("workspace").hidden = true;
       if (currentRole === "staff") {
