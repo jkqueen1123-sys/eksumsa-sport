@@ -5,7 +5,9 @@
   const SUPABASE_URL = CONFIG.url || "";
   const SUPABASE_PUBLISHABLE_KEY = CONFIG.publishableKey || "";
   const db = window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      })
     : null;
   const STORAGE_KEY = "eksumsa-ballon-dor-v1";
   const MIGRATION_FLAG = "eksumsa-ballon-dor-cloud-migration-v1";
@@ -212,19 +214,46 @@
     $("signInForm").addEventListener("submit", async function (event) {
       event.preventDefault();
       const email = $("loginEmail").value.trim().toLowerCase();
-      if (!email) return;
+      const password = $("loginPassword").value;
+      if (!email || !password) return;
       const button = $("signInButton");
       button.disabled = true;
-      setAuthMessage("Sending your secure sign-in link…");
+      setAuthMessage("Signing in…");
       try {
-        const response = await db.auth.signInWithOtp({
-          email: email,
-          options: { emailRedirectTo: window.location.href.split("#")[0] }
-        });
+        const response = await db.auth.signInWithPassword({ email: email, password: password });
         if (response.error) throw response.error;
-        setAuthMessage("Sign-in link sent. Open the email on this device, then return to this page.");
+        setAuthMessage("Signed in. Loading your workspace…");
       } catch (error) {
-        setAuthMessage("Could not send the sign-in link: " + (error.message || "Unknown error"));
+        setAuthMessage("Sign-in failed: " + (error.message || "Check your email and password."));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("createAccountButton").addEventListener("click", async function () {
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const password = $("loginPassword").value;
+      if (email !== "ayamolowoboluwatife@gmail.com") {
+        setAuthMessage("Only the designated super administrator can create the first account here. Staff and player accounts will be created by the super administrator.");
+        return;
+      }
+      if (password.length < 8) {
+        setAuthMessage("Choose a password with at least 8 characters.");
+        return;
+      }
+      const button = $("createAccountButton");
+      button.disabled = true;
+      setAuthMessage("Creating your administrator account…");
+      try {
+        const response = await db.auth.signUp({ email: email, password: password });
+        if (response.error) throw response.error;
+        if (response.data.session) {
+          setAuthMessage("Account created. Opening your workspace…");
+        } else {
+          setAuthMessage("Account created. Supabase requires a one-time email confirmation before the first sign-in. After that, use your email and password.");
+        }
+      } catch (error) {
+        setAuthMessage("Account creation failed: " + (error.message || "Try signing in if you already created this account."));
       } finally {
         button.disabled = false;
       }
