@@ -581,21 +581,23 @@
       button.disabled = true;
       $("staffMatchStatus").textContent = "Submitting the record for verification…";
       try {
-        const response = await db.rpc("staff_record_match", {
-          p_player_id: playerId,
-          p_competition: $("staffMatchCompetition").value.trim(),
-          p_match_date: $("staffMatchDate").value,
-          p_fixture: $("staffMatchFixture").value.trim(),
-          p_minutes: Number($("staffMatchMinutes").value),
-          p_goals: Number($("staffMatchGoals").value || 0),
-          p_assists: Number($("staffMatchAssists").value || 0),
-          p_man_of_the_match: $("staffMatchMotm").checked,
-          p_clean_sheet: $("staffMatchClean").checked,
-          p_penalty_saves: Number($("staffMatchPenaltySaves").value || 0),
-          p_goalkeeper_saves: Number($("staffMatchKeeperSaves").value || 0),
-          p_yellow_cards: Number($("staffMatchYellow").value || 0),
-          p_red_cards: Number($("staffMatchRed").value || 0),
-          p_own_goals: Number($("staffMatchOwnGoals").value || 0)
+        const response = await db.from("ballon_dor_matches").insert({
+          id: uid(),
+          player_id: playerId,
+          competition: $("staffMatchCompetition").value.trim(),
+          match_date: $("staffMatchDate").value,
+          fixture: $("staffMatchFixture").value.trim(),
+          minutes: Number($("staffMatchMinutes").value),
+          goals: Number($("staffMatchGoals").value || 0),
+          assists: Number($("staffMatchAssists").value || 0),
+          man_of_the_match: $("staffMatchMotm").checked,
+          clean_sheet: $("staffMatchClean").checked,
+          penalty_saves: Number($("staffMatchPenaltySaves").value || 0),
+          goalkeeper_saves: Number($("staffMatchKeeperSaves").value || 0),
+          yellow_cards: Number($("staffMatchYellow").value || 0),
+          red_cards: Number($("staffMatchRed").value || 0),
+          own_goals: Number($("staffMatchOwnGoals").value || 0),
+          verified: false
         });
         if (response.error) throw response.error;
         $("staffMatchStatus").textContent = "Match record submitted. It is pending administrator verification and does not affect the score yet.";
