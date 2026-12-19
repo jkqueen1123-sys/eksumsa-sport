@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#351020">
-  <meta name="description" content="EKSUMSA football Ballon d’Or — scoring rules, player statistics, shortlist and award voting workspace.">
-  <title>EKSUMSA Ballon d’Or — Scoring Workspace</title>
+  <meta name="description" content="Celebrate the players and performances shaping EKSUMSA football.">
+  <title>EKSUMSA Ballon d’Or</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,18 +31,16 @@
   <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup campaign</a><a class="" href="/match-center.html">Fixtures &amp; results</a><a class="active" href="/ballon-dor.html">Awards</a><a href="/player-portal.html">Player portal</a><a href="/#newsroom">News &amp; features</a></div></nav>
   <header class="site-head">
     <div class="wrap head-row">
-      <div><div class="eyebrow">Sporting year · Football only · 11-a-side · 60-minute matches</div><h1>The Ballon d’Or<br>scoring room.</h1><p class="lede">Record verified performances, recognise team contribution, generate the top-15 shortlist and calculate the final award score.</p></div>
-      <div class="draft-pill">First draft · v1</div>
+      <div><div class="eyebrow">Sporting year · Football only · 11-a-side · 60-minute matches</div><h1>The EKSUMSA<br>Ballon d’Or.</h1><p class="lede">Honouring the players whose performances define the EKSUMSA football season.</p></div>
     </div>
-    <div class="wrap"><div class="notice"><strong>Shared workspace:</strong> records are stored centrally in Supabase. Role-based access: super administrators manage official scoring and voting, while players view their own performance profiles. Match reporting is handled separately in the public live Match Centre and its restricted staff desk.</div></div>
   </header>
 
 
   <section class="auth-gate wrap" id="authGate">
     <div class="auth-card">
       <div class="eyebrow">EKSUMSA Sports / Secure access</div>
-      <h2>Your sports workspace.</h2>
-      <p>Sign in with your email and password. Your session stays active on this device, so you will not need to repeat this each visit.</p>
+      <h2>Your Ballon d’Or account.</h2>
+      <p>Sign in to continue to your player profile and season awards.</p>
       <form id="signInForm">
         <label for="loginEmail">Email address</label>
         <input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com">
@@ -61,7 +59,6 @@
           <button class="btn" id="saveNewPasswordButton" type="submit">Save new password</button>
         </form>
       </section>
-      <p class="auth-footnote">Your password is securely hashed by Supabase Auth; it is never saved as readable text on this website.</p>
     </div>
   </section>
   <main class="main wrap" id="workspace" hidden>
@@ -317,7 +314,7 @@
       <div class="table-scroll" id="playerMatchesWrap" hidden><table><thead><tr><th>Date / fixture</th><th>Competition</th><th>Minutes</th><th>Goals</th><th>Assists</th><th>Verification</th></tr></thead><tbody id="playerMatchesBody"></tbody></table></div>
     </div>
   </main>
-  <footer class="footer"><div class="wrap"><span>EKSUMSA Sports · Ballon d’Or scoring workspace</span><span>Draft v1 · Football only</span></div></footer>
+  <footer class="footer"><div class="wrap"><span>EKSUMSA Sports · Ballon d’Or</span><span>2026/27 Football Awards</span></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="/supabase-config.js"></script>
   <script src="/ballon-dor-engine.js"></script>
