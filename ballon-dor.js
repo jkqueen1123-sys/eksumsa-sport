@@ -175,11 +175,11 @@
     return saveQueue.catch(function (error) {
       console.error("Shared Ballon d'Or save failed:", error);
       const status = $("saveStatus");
-      if (status) status.textContent = "Could not save changes. Please try again.;
+      if (status) status.textContent = "Could not save changes. Please try again.";
       const guidance = error.code === "40001"
         ? " Reload this page to receive the latest records, then re-enter your change."
         : " Export a JSON backup and retry.";
-      alert("Could not save your changes. Please try again. If the problem continues, contact EKSUMSA Sports administration.);
+      alert("Could not save your changes. Please try again. If the problem continues, contact EKSUMSA Sports administration.");
       return false;
     });
   }
@@ -233,7 +233,7 @@
       }).join("");
       $("userAccessStatus").textContent = "Accounts are provisioned by the super administrator. Temporary passwords are shown only when created or reset.";
     } catch (error) {
-      $("userAccessStatus").textContent = "Could not load accounts. Please try again.;
+      $("userAccessStatus").textContent = "Could not load accounts. Please try again.";
     }
   }
 
@@ -385,7 +385,7 @@
       currentRole = null;
       roleRecord = null;
       workspaceReady = false;
-      showAuthGate("Could not open your account. Please sign in again or contact EKSUMSA Sports administration.);
+      showAuthGate("Could not open your account. Please sign in again or contact EKSUMSA Sports administration.");
     } finally {
       activationInProgress = false;
     }
@@ -449,7 +449,7 @@
         if (response.error) throw response.error;
         setAuthMessage("If this account exists, a password-reset email has been sent. Check your inbox and Spam folder.");
       } catch (error) {
-        setAuthMessage("Could not request a password reset. Please try again later.);
+        setAuthMessage("Could not request a password reset. Please try again later.");
       } finally {
         button.disabled = false;
       }
@@ -486,7 +486,7 @@
         if (sessionResponse.error) throw sessionResponse.error;
         if (sessionResponse.data.session) await activateSession(sessionResponse.data.session);
       } catch (error) {
-        setAuthMessage("Could not update your password. Please check the requirements and try again.);
+        setAuthMessage("Could not update your password. Please check the requirements and try again.");
       } finally {
         button.disabled = false;
       }
@@ -524,7 +524,7 @@
         populateAccountPlayerSelect();
         await loadManagedUsers();
       } catch (error) {
-        $("userAccessStatus").textContent = "Could not create the account. Please check the details and try again.;
+        $("userAccessStatus").textContent = "Could not create the account. Please check the details and try again.";
       } finally {
         button.disabled = false;
       }
@@ -555,7 +555,7 @@
           $("userAccessStatus").textContent = "A new temporary password was created. Share it privately with the account holder.";
           await loadManagedUsers();
         } catch (error) {
-          $("userAccessStatus").textContent = "Could not reset the password. Please try again.;
+          $("userAccessStatus").textContent = "Could not reset the password. Please try again.";
         } finally {
           resetButton.disabled = false;
         }
