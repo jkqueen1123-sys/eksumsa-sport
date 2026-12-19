@@ -17,11 +17,12 @@ The approved gradient direction is deep wine → wine → berry, with plum/rose 
 
 ## Typography
 
-- Headings and display titles: **Sora**.
-- Body copy, navigation, buttons and form controls: **Manrope**.
+- Headings and display titles: **Barlow Condensed** for a decisive sports-editorial silhouette.
+- Body copy, navigation, buttons and form controls: **Instrument Sans** for clarity and a less mechanical feel.
+- Editorial italic accents: **Instrument Serif**, used sparingly in selected headline phrases.
 - Technical labels, match statistics and metadata: **IBM Plex Mono**.
 
-Use clear typographic hierarchy, strong line-height on body copy, concise uppercase labels and tabular numerals for scores/statistics. Do not reintroduce Barlow Condensed, Inter, DM Sans or Space Grotesk as the site's primary design fonts.
+Use a strong condensed display hierarchy, comfortable body line-height, restrained uppercase labels and tabular numerals for scores/statistics. Keep serif italics limited to a few headline accents; do not use them for long copy.
 
 ## Mandatory stylesheet order for every new page
 
@@ -47,10 +48,10 @@ Use the brand tokens (`--wine-950`, `--wine-900`, `--wine-800`, `--wine-700`, `-
 - Do not use the old green/lime combination for new branding.
 - Follow the same accessible focus states, semantic headings, reduced-motion support and contrast standards.
 
-## Homepage Directorate notice
+## Homepage Directorate attribution
 
-The homepage begins with the Directorate banner:
+Keep the full wording in a subtle, low-contrast attribution line in the homepage footer, below the standard footer metadata:
 
 > COPYRIGHT 2027 SPORTS DIRECTORATE UNDER THE LEADERSHIP OF AYAMOLOWO BOLUWATIFE AND ATURAMU PROGRESS FOR THE EXCELLENCE FRONTIER
 
-Keep the notice at the very top of the homepage above the site topline. Preserve the wording unless the Sports Directorate explicitly changes it.
+Do not use a full-width announcement bar or let the attribution compete with the homepage hero. Preserve the wording unless the Sports Directorate explicitly changes it.
