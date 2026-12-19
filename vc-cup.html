@@ -144,7 +144,7 @@
   </section>
 
   <main class="vc-main wrap">
-    <div class="vc-statusline"><span><strong>Campaign desk</strong> / EKSUMSA only</span><span id="vcUpdated">Connecting to official records…</span></div>
+    <div class="vc-statusline"><span><strong>VC Cup</strong> / EKSUMSA campaign</span><span id="vcUpdated">Campaign updates</span></div>
 
     <section class="vc-summary" aria-label="Campaign overview">
       <div class="vc-stat"><span>Published EKSUMSA fixtures</span><strong id="vcFixtureCount">—</strong><small>VC Cup campaign matches</small></div>
@@ -160,15 +160,14 @@
         <article class="vc-feature"><div class="vc-feature-top"><span>Squad status</span><b class="vc-chip">Finalisation in progress</b></div><h3>Selection is underway.</h3><p>The squad has not yet been officially confirmed. Names will be published here after selection and registration are completed.</p></article>
         <article class="vc-feature"><div class="vc-feature-top"><span>Group allocation</span><b class="vc-chip">Pending</b></div><h3>The draw is awaited.</h3><p>Group details and the EKSUMSA qualification route will be updated when the official allocation is released. No group position is assumed before then.</p></article>
       </div>
-      <div class="vc-section-head" style="margin-top:38px"><div><div class="vc-label">02 / Team roster</div><h2>Our squad.</h2></div><p>The official EKSUMSA VC Cup roster appears here after it is uploaded by the Sports administrator. Player account verification is shown separately.</p></div>
+      <div class="vc-section-head" style="margin-top:38px"><div><div class="vc-label">02 / Team roster</div><h2>Our squad.</h2></div><p>The official EKSUMSA VC Cup squad will be published here once selection is complete.</p></div>
       <div class="vc-squad-grid" id="vcSquadList"><div class="vc-squad-empty">Squad list not published yet. It will appear here after the official VC Cup roster is uploaded.</div></div>
-      <div class="vc-callout">Coverage boundary: opponents appear only as part of an EKSUMSA fixture or match report. This is not a full VC Cup tournament website and will not publish other teams’ standalone fixtures, results or tables.</div>
     </section>
 
     <section class="vc-section" id="fixtures">
-      <div class="vc-section-head"><div><div class="vc-label">02 / The match record</div><h2>EKSUMSA fixtures &amp; results.</h2></div><p>Fixtures, scores, match events and team statistics are pulled from the official Match Centre reporting system.</p></div>
+      <div class="vc-section-head"><div><div class="vc-label">02 / The match record</div><h2>EKSUMSA fixtures &amp; results.</h2></div><p>Follow every EKSUMSA fixture, result and matchday update.</p></div>
       <div class="vc-toolbar"><div class="vc-filters" role="group" aria-label="Filter EKSUMSA VC Cup matches"><button class="vc-filter active" data-filter="all" aria-pressed="true">All</button><button class="vc-filter" data-filter="live" aria-pressed="false">Live</button><button class="vc-filter" data-filter="upcoming" aria-pressed="false">Upcoming</button><button class="vc-filter" data-filter="results" aria-pressed="false">Results</button></div><div class="vc-updated" id="vcMatchUpdated">Waiting for published fixtures…</div></div>
-      <div class="vc-match-list" id="vcMatchList"><div class="vc-empty"><b>Loading the campaign record.</b><p>Connecting to the official EKSUMSA Sports database.</p></div></div>
+      <div class="vc-match-list" id="vcMatchList"><div class="vc-empty"><b>Fixtures and results will appear here.</b><p>Check back for the latest EKSUMSA VC Cup updates.</p></div></div>
     </section>
 
     <section class="vc-section" id="roadmap">
@@ -182,8 +181,8 @@
 
     <section class="vc-section" id="ballon-dor">
       <div class="vc-award">
-        <div><div class="vc-label">04 / The individual campaign</div><h2>Every performance has a story.</h2><p>VC Cup matches form part of the wider EKSUMSA football season. Player-specific Ballon d’Or points and honours remain subject to separate entry, review and verification in the official scoring workspace.</p></div>
-        <div><a href="/ballon-dor.html">Open the Ballon d’Or workspace ↗</a><p style="margin-top:13px">Matchday reporting provides the official match record. Verified individual scoring is handled through the awards process.</p></div>
+        <div><div class="vc-label">04 / The individual campaign</div><h2>Every performance has a story.</h2><p>VC Cup performances contribute to the wider EKSUMSA football season. Follow the players and season honours in the Ballon d’Or.</p></div>
+        <div><a href="/ballon-dor.html">Explore the Ballon d’Or ↗</a></div>
       </div>
     </section>
   </main>
@@ -248,10 +247,10 @@
             var name=p.display_name||p.nickname||p.name;
             return '<article class="vc-player-card"><span class="vc-player-number">'+(number==null?'—':'#'+esc(number))+'</span><div><b>'+esc(name)+'</b><small>'+esc(p.class_name||'Class pending')+' · '+esc(String(p.position||'').replace(/_/g,' '))+'</small><span class="vc-player-state">'+esc(label)+'</span></div></article>';
           }).join(''):'<div class="vc-squad-empty">No public player profiles are available for this registration list yet.</div>';
-        }catch(e){$('vcSquadCount').textContent='—';$('vcSquadList').innerHTML='<div class="vc-squad-empty">Unable to load the official squad list. '+esc(e.message||'Please refresh.')+'</div>';}
+        }catch(e){$('vcSquadCount').textContent='—';$('vcSquadList').innerHTML='<div class="vc-squad-empty">Squad updates are temporarily unavailable. Please refresh the page.</div>';}
       }
       async function load(){
-        if(!db){$('vcMatchList').innerHTML='<div class="vc-empty"><b>Campaign feed unavailable.</b><p>The campaign page could not connect to the official match database. Please try refreshing the page.</p></div>';return;}
+        if(!db){$('vcMatchList').innerHTML='<div class="vc-empty"><b>Campaign updates are temporarily unavailable.</b><p>Please refresh the page to try again.</p></div>';return;}
         if(loading)return;loading=true;
         try{
           var mr=await db.from('sports_matches').select('*').eq('is_published',true).ilike('competition','%VC Cup%').or('home_team.ilike.%EKSUMSA%,away_team.ilike.%EKSUMSA%').order('kickoff_at',{ascending:true}).limit(80);
@@ -265,11 +264,11 @@
           }else{events=[];stats=[];}
           render();
           var time=new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
-          $('vcUpdated').textContent='Official feed connected';$('vcMatchUpdated').textContent='Last refreshed '+time;
+          $('vcUpdated').textContent='Campaign updates available';$('vcMatchUpdated').textContent='Last refreshed '+time;
           await loadSquad();
         }catch(e){
-          $('vcMatchList').innerHTML='<div class="vc-empty"><b>Unable to load campaign records.</b><p>'+esc(e&&e.message?e.message:'An unexpected error occurred')+'</p></div>';
-          $('vcUpdated').textContent='Feed error';
+          $('vcMatchList').innerHTML='<div class="vc-empty"><b>Campaign updates are temporarily unavailable.</b><p>Please refresh the page to try again.</p></div>';
+          $('vcUpdated').textContent='Updates unavailable';
         }finally{loading=false;}
       }
       document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(function(x){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});render();});});
