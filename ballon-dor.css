@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
-:root{--ink:#27161D;--green:#53152E;--green2:#8A2D4C;--lime:#E6C98F;--paper:#F7F3F1;--white:#FFFCFA;--muted:#786B71;--line:#E8DDE0;--red:#A63F55;--blue:#655078;--sans:'Manrope',Arial,sans-serif;--display:'Sora',var(--sans);--mono:'IBM Plex Mono',monospace}
+:root{--ink:#27161D;--green:#53152E;--green2:#8A2D4C;--lime:#E6C98F;--paper:#F7F3F1;--white:#FFFCFA;--muted:#786B71;--line:#E8DDE0;--red:#A63F55;--blue:#655078;--sans:'Instrument Sans',Arial,sans-serif;--display:'Barlow Condensed',var(--sans);--mono:'IBM Plex Mono',monospace}
 
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}button,input,select{font:inherit}a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
 .topline{background:var(--green);color:#e8eee5;padding:10px 0;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.topline .wrap{display:flex;justify-content:space-between;gap:14px}.topline a{color:var(--lime)}
