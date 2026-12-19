@@ -568,7 +568,7 @@
         try {
           const isActive = toggleButton.dataset.active !== "true";
           await invokeUserAdmin({ action: "set-active", user_id: toggleButton.dataset.toggleUser, is_active: isActive });
-          $("userAccessStatus").textContent = isActive ? "Account activated." : "Account disabled. Workspace access is blocked by the database role check.";
+          $("userAccessStatus").textContent = isActive ? "Account activated." : "Account deactivated. Access has been removed.";
           await loadManagedUsers();
         } catch (error) {
           $("userAccessStatus").textContent = "Account status could not be changed: " + (error.message || "Try again.");
