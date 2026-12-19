@@ -70,7 +70,7 @@
   <main class="player-main wrap">
     <div class="player-layout">
       <section class="player-panel" id="directoryPanel">
-        <div class="eyebrow">01 / Official roster</div><h2>Find your player record.</h2><p>Only players added by EKSUMSA Sports administrators appear here. A roster listing does not by itself create an account or confirm identity.</p>
+        <div class="eyebrow">01 / Official roster</div><h2>Find your player record.</h2><p>Your name must appear on the official squad list before you can claim a player profile.</p>
         <div class="player-roster-tools"><input class="player-input" id="rosterSearch" type="search" placeholder="Search player name or class"><select class="player-select" id="positionFilter" style="max-width:160px"><option value="">All positions</option><option value="goalkeeper">Goalkeeper</option><option value="defender">Defender</option><option value="midfielder">Midfielder</option><option value="forward">Forward</option><option value="unknown">Unassigned</option></select></div>
         <div class="player-roster" id="playerRoster"><div class="player-empty">Loading the official player directory…</div></div>
         <p class="player-status" id="directoryStatus" role="status"></p>
@@ -159,7 +159,7 @@
       async function loadRoster(){
         if(!db){$('playerRoster').innerHTML='<div class="player-empty">Player directory is unavailable.</div>';return;}
         var r=await db.from('ballon_dor_players').select('id,name,class_name,position,display_name,nickname,jersey_number,identity_status').eq('roster_visible',true).neq('identity_status','suspended').order('name',{ascending:true});
-        if(r.error){$('playerRoster').innerHTML='<div class="player-empty">Unable to load the player directory. '+esc(r.error.message)+'</div>';status('directoryStatus','',true);return;}
+        if(r.error){$('playerRoster').innerHTML='<div class="player-empty">The player directory is temporarily unavailable. Please refresh the page.</div>';status('directoryStatus','',true);return;}
         players=r.data||[];renderRoster();
         $('directoryStatus').textContent=players.length+' official roster record'+(players.length===1?'':'s')+' published.';
       }
@@ -175,7 +175,7 @@
         if(!session||!session.user){user=null;currentPlayer=null;showAccount('');$('claimPanel').hidden=false;$('signInPanel').hidden=false;return;}
         user=session.user;
         var r=await db.from('sports_user_roles').select('role,is_active,player_id,email').eq('user_id',user.id).maybeSingle();
-        if(r.error){status('signInStatus',r.error.message,true);return;}
+        if(r.error){status('signInStatus','We could not verify your account. Please try again.',true);return;}
         if(!r.data||r.data.role!=='player'||!r.data.player_id){
           showAccount('');status('signInStatus','This login is not linked to a player profile. You can still claim your roster entry below using this signed-in email.');$('claimEmail').value=user.email||'';return;
         }
@@ -220,7 +220,7 @@
         e.preventDefault();if(!db){status('signInStatus','Authentication service is unavailable.',true);return;}
         var b=$('playerSignInButton');b.disabled=true;status('signInStatus','Signing in…');
         try{var r=await db.auth.signInWithPassword({email:$('playerEmail').value.trim(),password:$('playerPassword').value});if(r.error)throw r.error;await loadAccount(r.data.session);status('signInStatus','');}
-        catch(err){status('signInStatus',err.message||'Sign-in failed.',true);}finally{b.disabled=false;}
+        catch(err){status('signInStatus','Sign-in failed. Check your email and password, then try again.',true);}finally{b.disabled=false;}
       });
       $('profileForm').addEventListener('submit',async function(e){
         e.preventDefault();var b=$('profileSaveButton');b.disabled=true;status('profileStatus','Saving profile…');
@@ -230,7 +230,7 @@
       async function signOut(){await db.auth.signOut();await loadAccount(null);status('signInStatus','You have signed out.');}
       $('profileSignOut').addEventListener('click',signOut);$('pendingSignOut').addEventListener('click',signOut);
       $('playerYear').textContent=String(new Date().getFullYear());
-      if(db){db.auth.getSession().then(function(r){loadAccount(r.data&&r.data.session).catch(function(e){status('signInStatus',e.message,true);});});db.auth.onAuthStateChange(function(event,session){if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED')loadAccount(session).catch(function(e){status('signInStatus',e.message,true);});});}
+      if(db){db.auth.getSession().then(function(r){loadAccount(r.data&&r.data.session).catch(function(e){status('signInStatus','We could not load your account. Please try again.',true);});});db.auth.onAuthStateChange(function(event,session){if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED')loadAccount(session).catch(function(e){status('signInStatus','We could not load your account. Please try again.',true);});});}
       loadRoster();
     })();
   </script>
