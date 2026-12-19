@@ -1,9 +1,12 @@
 /* EKSUMSA Sports — shared site-wide design language */
 :root{
- --ink:#14251d;--green:#123b2a;--green-2:#1b573d;--lime:#d9f36a;
- --paper:#f3f5ef;--white:#fff;--line:#dce2d8;--muted:#6f7b70;
- --sans:'Inter',Arial,sans-serif;--display:'Barlow Condensed','Inter',sans-serif;
+ --ink:#27161D;--green:#53152E;--green-2:#8A2D4C;--lime:#E6C98F;
+ --paper:#F7F3F1;--white:#FFFCFA;--line:#E8DDE0;--muted:#786B71;
+ --wine-950:#260B18;--wine-900:#351020;--wine-800:#53152E;--wine-700:#6E1E3B;--wine-600:#8A2D4C;
+ --plum:#3B2439;--rose:#C5788B;--champagne:#E6C98F;
+ --sans:'Manrope',Arial,sans-serif;--display:'Sora',var(--sans);--mono:'IBM Plex Mono',monospace;
 }
+
 html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
