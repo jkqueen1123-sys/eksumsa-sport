@@ -2,7 +2,7 @@
    Shared visual identity for every public and staff page.
    Load this stylesheet AFTER page CSS and mobile-responsive.css.
 */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap');
 
 :root{
   --wine-950:#260B18;
@@ -23,9 +23,10 @@
   --white:#FFFCFA;
   --line:#E8DDE0;
   --muted:#786B71;
-  --sans:'Manrope',Arial,sans-serif;
-  --display:'Sora',var(--sans);
+  --sans:'Instrument Sans',Arial,sans-serif;
+  --display:'Barlow Condensed',var(--sans);
   --mono:'IBM Plex Mono',monospace;
+  --serif:'Instrument Serif',Georgia,serif;
 
   /* Legacy aliases kept so existing pages inherit the brand without rewrites. */
   --green:var(--wine-800);
@@ -54,9 +55,18 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 h1,h2,h3,h4,.detail-title,.section-head h2,.feature-match-title,.team,.score strong,.stat strong,.vc-hero h1,.player-hero h1{
   font-family:var(--display)!important;
   font-optical-sizing:auto;
+  font-weight:700;
+  letter-spacing:-.025em;
   text-rendering:optimizeLegibility;
 }
-button,.btn,.button,.nav-cta,.site-cta,.filter,.tab{font-weight:800;letter-spacing:.045em}
+h1 em,h2 em,h3 em,.hero h1 em,.intro h2 span,.award h2 em,.vc-hero h1 em{
+  font-family:var(--serif)!important;
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:-.035em;
+  text-transform:none;
+}
+button,.btn,.button,.nav-cta,.site-cta,.filter,.tab{font-weight:700;letter-spacing:.055em}
 p{ text-wrap:pretty }
 ::selection{background:var(--champagne);color:var(--wine-950)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
@@ -244,33 +254,23 @@ td{border-color:#EEE5E7!important}
 .player-btn{background:linear-gradient(120deg,var(--wine-800),var(--wine-600))!important;border-color:var(--wine-800)!important}
 .player-btn.secondary{background:transparent!important;color:var(--wine-800)!important;border-color:#D9BBC4!important}
 
-/* Directorate copyright banner — rendered on the homepage only. */
-.directorate-banner{
-  position:relative;z-index:25;
-  overflow:hidden;
-  background:linear-gradient(105deg,var(--wine-950) 0%,var(--wine-800) 55%,var(--plum) 100%);
-  color:var(--champagne-light);
-  border-bottom:1px solid rgba(230,201,143,.55);
-  box-shadow:0 5px 16px rgba(38,11,24,.14);
+/* Directorate attribution — a quiet institutional signature in the homepage footer. */
+.directorate-credit{
+  max-width:860px;margin:22px auto 0;padding:14px 12px 0;
+  border-top:1px solid rgba(255,255,255,.12);text-align:center;
 }
-.directorate-banner .wrap{
-  min-height:42px;display:flex;align-items:center;justify-content:center;
-  gap:10px;padding:9px 0;text-align:center;
+.directorate-credit span{
+  display:block;margin-bottom:7px;color:var(--champagne);
+  font:600 8px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;
 }
-.directorate-banner-copy{
-  font:700 9px/1.55 var(--mono);
-  letter-spacing:.075em;text-transform:uppercase;
+.directorate-credit p{
+  margin:0;color:rgba(229,213,218,.66);
+  font:500 8px/1.7 var(--mono);letter-spacing:.055em;text-transform:uppercase;
   text-wrap:balance;
 }
-.directorate-banner-mark{
-  color:var(--champagne);font:600 9px var(--mono);letter-spacing:.13em;
-  white-space:nowrap;
-}
 @media(max-width:760px){
-  html{scroll-padding-top:76px}
-  .directorate-banner .wrap{min-height:0;display:block;padding:9px 16px}
-  .directorate-banner-copy{font-size:8px;line-height:1.65;letter-spacing:.045em}
-  .directorate-banner-mark{display:block;margin-bottom:4px;font-size:8px}
+  .directorate-credit{margin-top:17px;padding:12px 4px 0}
+  .directorate-credit p{font-size:7px;line-height:1.8;letter-spacing:.035em}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important;scroll-behavior:auto!important}
