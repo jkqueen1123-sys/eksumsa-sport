@@ -144,7 +144,7 @@
           sport_key:$('competitionSport').value,name:$('competitionTitle').value.trim(),
           starts_at:dateToIso($('competitionStarts').value),registration_deadline:dateToIso($('competitionDeadline').value),
           venue:$('competitionVenue').value.trim(),registration_url:$('competitionLink').value.trim(),
-          description:$('competitionDescription').value.trim(),status:'upcoming'
+          description:$('competitionDescription').value.trim(),status:$('competitionStatus').value
         });
         $('competitionPublishForm').reset();fillSportOptions();
         $('athleteProgrammingStatus').textContent='Competition published to approved athletes in that sport.';
