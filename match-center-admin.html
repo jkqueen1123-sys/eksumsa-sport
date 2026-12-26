@@ -181,6 +181,7 @@
     (function(){
       'use strict';
       var cfg=window.EKSUMSA_SUPABASE_CONFIG||{},db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+      window.EKSUMSA_ADMIN_DB=db;
       var $=function(id){return document.getElementById(id);},user=null,role=null,selected=null,matches=[],events=[],stats=[],registeredPlayers=[],claimCodes=[],channel=null,activating=false;
       function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
       function message(id,text,error){$(id).textContent=text;$(id).classList.toggle('error',!!error);}
