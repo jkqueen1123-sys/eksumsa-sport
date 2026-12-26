@@ -1,9 +1,9 @@
 (function(){
   'use strict';
   var cfg=window.EKSUMSA_SUPABASE_CONFIG||{};
-  var db=window.supabase&&cfg.url&&cfg.publishableKey
+  var db=window.EKSUMSA_ADMIN_DB||(window.supabase&&cfg.url&&cfg.publishableKey
     ?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
-    :null;
+    :null);
   var $=function(id){return document.getElementById(id);};
   var panel=$('athleteRegistryPanel');
   if(!panel)return;
