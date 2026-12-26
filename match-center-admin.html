@@ -21,6 +21,20 @@
     .advanced-stats{margin-top:14px}.advanced-stats>summary{cursor:pointer;list-style:none;padding:14px 16px;background:#e8ebe2;border:1px solid #d7ddd1;color:#31543b;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase}.advanced-stats>summary::-webkit-details-marker{display:none}
     #rosterManager{margin-top:14px}#rosterManager[hidden]{display:none!important}#rosterManager input[type=file]{max-width:100%}#claimCodeResult .table-scroll{margin-top:10px}#claimCodeResult table{width:100%;border-collapse:collapse;font-size:11px}#claimCodeResult th,#claimCodeResult td{text-align:left;padding:9px;border-bottom:1px solid #e7e9e0}#claimCodeResult code{font:11px var(--mono);letter-spacing:.08em;user-select:all}.claim-review-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e7e9e0}.claim-review-row b{display:block;font-size:12px}.claim-review-row small{display:block;color:#788073;font:9px var(--mono);margin-top:4px}.claim-review-actions{display:flex;gap:6px;flex-wrap:wrap}.claim-review-actions button{border:1px solid #cbd4c8;background:#fffef9;padding:8px 10px;font:9px var(--mono);cursor:pointer}.claim-review-actions button[data-approve-claim]{background:#153b2b;color:#fff;border-color:#153b2b}
     #eventPlayer,#eventSecondPlayer{width:100%}#eventPlayerManual,#eventSecondPlayerManual{margin-top:7px}
+    #athleteRegistryPanel{margin:16px 0}#athleteRegistryPanel[hidden]{display:none!important}
+    .athlete-admin-card{border:1px solid var(--line);background:var(--white);padding:15px;margin-top:10px}
+    .athlete-admin-head{display:flex;align-items:start;justify-content:space-between;gap:14px}
+    .athlete-admin-head h3{margin:0;color:var(--wine-950);font:700 18px var(--display);text-transform:uppercase}
+    .athlete-admin-meta{color:var(--muted);font-size:10px;line-height:1.7;margin-top:5px}
+    .athlete-admin-sports{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+    .athlete-admin-sports span{padding:5px 7px;border-radius:3px;background:var(--blush-soft);color:var(--wine-800);font:600 8px var(--mono);text-transform:uppercase}
+    .athlete-admin-sports span.pending{background:#FBF3E3;color:#86602A}
+    .athlete-admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+    .athlete-admin-actions button{padding:8px 11px;border:1px solid var(--line);background:#fff;color:var(--wine-800);font:600 9px var(--mono);cursor:pointer}
+    .athlete-admin-actions button.approve{background:var(--wine-800);border-color:var(--wine-800);color:#fff}
+    .athlete-admin-contact{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font:10px var(--mono)}
+    .athlete-admin-contact a{color:var(--wine-700);text-decoration:underline;text-underline-offset:3px}
+
     @media(max-width:650px){.claim-review-row{grid-template-columns:1fr}.claim-review-actions button{flex:1}}
 </style>
   <link rel="stylesheet" href="/sports-design.css">
@@ -51,18 +65,26 @@
     </section>
     <section id="workspace" class="hidden">
       <div class="workspace-head"><div><div class="eyebrow">Match operations</div><h2 id="welcome" style="font:600 26px var(--display);letter-spacing:-.06em;margin:6px 0">Staff desk</h2><p class="muted">Select a fixture to manage its live coverage.</p></div><div class="actions" style="margin:0"><a class="btn secondary" href="/match-center.html">Public live page ↗</a><button class="btn secondary" id="signOutButton" type="button">Sign out</button></div></div>
+      <section class="card" id="athleteRegistryPanel" hidden>
+        <div class="section-title">Multi-sport athlete registry</div>
+        <div class="workspace-head"><div><h2>Registration review</h2><p class="muted">Review athlete applications, verify their details and approve the sports they have selected.</p></div><div class="mini-stats"><div><small>Pending review</small><strong id="athletePendingCount">0</strong></div><div><small>Approved athletes</small><strong id="athleteApprovedCount">0</strong></div></div></div>
+        <div class="field" style="max-width:420px;margin:14px 0"><label for="athleteRegistrySearch">Find an athlete</label><input id="athleteRegistrySearch" type="search" placeholder="Search by name, class or student number"></div>
+        <div id="athleteRegistryStatus" class="status" role="status">Athlete registrations will appear here.</div>
+        <div id="athleteRegistryList"><p class="muted">Loading athlete registrations…</p></div>
+      </section>
       <div class="layout">
         <aside>
           <div class="card"><h2>Publish a fixture</h2><p class="muted">Create an official fixture. Published fixtures appear to everyone on the public match centre.</p>
             <form id="fixtureForm" class="grid">
               <div class="field full"><label for="competition">Competition</label><input id="competition" maxlength="100" required placeholder="VC Cup — Group Stage"></div>
+              <div class="field full"><label for="fixtureSport">Sport</label><select id="fixtureSport" required><option value="football">Football</option><option value="basketball">Basketball</option><option value="volleyball">Volleyball</option><option value="badminton">Badminton</option><option value="lawn_tennis">Lawn Tennis</option><option value="table_tennis">Table Tennis</option><option value="swimming">Swimming</option><option value="chess">Chess</option><option value="scrabble">Scrabble</option><option value="ludo">Ludo</option><option value="console_games">Console Games</option><option value="handball">Handball</option><option value="athletics">Athletics</option><option value="other">Other</option></select></div>
               <div class="field"><label for="homeTeam">Home team</label><input id="homeTeam" maxlength="100" required></div>
               <div class="field"><label for="awayTeam">Away team</label><input id="awayTeam" maxlength="100" required></div>
               <div class="field full"><label for="kickoff">Kick-off date and time</label><input id="kickoff" type="datetime-local" required></div>
               <div class="field full"><label for="venue">Venue</label><input id="venue" maxlength="120" placeholder="Optional"></div>
               <div class="field full"><button class="btn" type="submit" id="createFixtureButton">Publish fixture</button></div>
             </form>
-            <div class="status" id="fixtureStatus" role="status">Use the same match workflow for every EKSUMSA football competition. For VC Cup, use a competition label containing “VC Cup”.</div>
+            <div class="status" id="fixtureStatus" role="status">Choose the sport for the fixture. Approved athletes in that sport will be available when you record match events.</div>
           </div>
           <div class="card" id="rosterManager" hidden>
             <div class="section-title">Player registry</div><h2>Upload a competition squad</h2>
@@ -103,15 +125,16 @@
             <div class="card">
               <div class="section-title">Live event & written commentary</div><h2>Post a match update</h2><p class="muted">Select EKSUMSA players from the competition roster. Opponent players can be entered manually. Goal events automatically update the score.</p>
               <form id="eventForm" class="grid">
-                <div class="field"><label for="eventType">Event type</label><select id="eventType"><option value="commentary">Written commentary</option><option value="goal">Goal</option><option value="penalty">Penalty scored</option><option value="own_goal">Own goal</option><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option><option value="substitution">Substitution</option><option value="var">VAR update</option><option value="injury">Injury / stoppage</option><option value="chance">Goal chance</option><option value="half_time">Half-time</option><option value="full_time">Full-time</option></select></div>
+                <div class="field"><label for="eventType">Event type</label><select id="eventType"><option value="commentary">Written commentary</option><option value="goal" data-football-only="true">Goal</option><option value="penalty" data-football-only="true">Penalty scored</option><option value="own_goal" data-football-only="true">Own goal</option><option value="yellow_card" data-football-only="true">Yellow card</option><option value="red_card" data-football-only="true">Red card</option><option value="substitution" data-football-only="true">Substitution</option><option value="var" data-football-only="true">VAR update</option><option value="injury">Injury / stoppage</option><option value="chance">Opportunity / chance</option><option value="half_time">Half-time</option><option value="full_time">Full-time</option><option value="point" data-nonfootball-only="true">Point / score</option><option value="result" data-nonfootball-only="true">Athlete result / performance</option></select></div>
                 <div class="field"><label for="eventTeam">Team</label><select id="eventTeam"><option value="neutral">General update</option><option value="home">Home team</option><option value="away">Away team</option></select></div>
                 <div class="field"><label for="eventMinute">Minute label</label><input id="eventMinute" maxlength="12" placeholder="e.g. 34 or 45+2"></div>
                 <div class="field" id="eventPlayerField"><label for="eventPlayer">EKSUMSA player</label><select id="eventPlayer"><option value="">Select a player after choosing the team</option></select><input id="eventPlayerManual" maxlength="100" placeholder="Enter opponent player name" hidden></div>
                 <div class="field full" id="eventSecondPlayerField"><label for="eventSecondPlayer">Second player (assist / substitution)</label><select id="eventSecondPlayer"><option value="">Optional</option></select><input id="eventSecondPlayerManual" maxlength="100" placeholder="Enter opponent player name" hidden></div>
-                <div class="field full" id="eventBodyField"><label for="eventBody">Update / commentary</label><textarea id="eventBody" maxlength="500" placeholder="Describe what is happening on the pitch…"></textarea></div>
+                <div class="field" id="eventScoreValueField" hidden><label for="eventScoreValue">Points scored</label><input id="eventScoreValue" type="number" min="1" max="1000" value="1"></div>
+                <div class="field full" id="eventBodyField"><label for="eventBody">Update / commentary</label><textarea id="eventBody" maxlength="500" placeholder="Describe what is happening in the match or event…"></textarea></div>
                 <div class="field full"><button class="btn" id="postEventButton" type="submit">Publish match update</button></div>
               </form>
-              <div class="status" id="eventStatus" role="status">Score events update the scoreboard. Written updates appear in the public commentary feed.</div>
+              <div class="status" id="eventStatus" role="status">For non-football events, select an approved athlete and publish points or performance updates. Point events update the scoreboard.</div>
               <div class="section-title" style="margin-top:22px">Recent match updates</div><div class="event-list" id="eventList"><p class="muted">No events yet.</p></div>
             </div>
             <details class="advanced-stats"><summary>Optional: advanced team statistics</summary><div class="card">
@@ -251,6 +274,7 @@
       setInterval(function(){var m=currentMatch();if(m&&m.clock_running)$('selectedScore').textContent=m.home_score+' : '+m.away_score+' · '+clockText(m);},15000);
     })();
   </script>
+  <script src="/athlete-registry-admin.js"></script>
   <script src="/mobile-nav.js"></script>
 </body>
 </html>
