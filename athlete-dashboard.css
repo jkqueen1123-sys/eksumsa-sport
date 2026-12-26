@@ -1,0 +1,74 @@
+.athlete-dash-hero{background:var(--gradient-hero);color:#fff;padding:54px 0 44px;position:relative;overflow:hidden}
+.athlete-dash-hero:after{content:"ATHLETE";position:absolute;right:-.02em;bottom:-.23em;color:rgba(255,255,255,.035);font:800 clamp(110px,22vw,260px)/.8 var(--display);pointer-events:none}
+.athlete-dash-hero .wrap{position:relative;z-index:1}
+.athlete-dash-eyebrow{color:var(--champagne);font:600 9px var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.athlete-dash-hero h1{margin:13px 0 10px;font:800 clamp(48px,8vw,86px)/.9 var(--display);letter-spacing:-.025em;text-transform:uppercase}
+.athlete-dash-hero p{max-width:620px;margin:0;color:#EEDFE4;font-size:13px;line-height:1.8}
+.athlete-dash-main{padding:35px 0 80px}
+.athlete-dash-loading,.athlete-auth-card,.athlete-dash-card{background:var(--white);border:1px solid var(--line);border-radius:7px;box-shadow:var(--shadow-soft)}
+.athlete-auth-wrap{width:min(560px,100%);margin:0 auto}
+.athlete-auth-card{padding:30px}
+.athlete-auth-card h2{margin:7px 0 9px;color:var(--wine-950);font:700 34px/.98 var(--display);text-transform:uppercase}
+.athlete-auth-card p{color:var(--muted);font-size:11px;line-height:1.75}
+.athlete-auth-form{display:grid;gap:13px;margin-top:20px}
+.athlete-auth-field{display:grid;gap:7px}
+.athlete-auth-field label{color:#604A53;font:700 9px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.athlete-auth-field input,.athlete-auth-field select,.athlete-auth-field textarea{width:100%;min-height:46px;padding:12px;border:1px solid #DDCED3;border-radius:4px;background:#fff;color:var(--ink);font:500 13px var(--sans);outline:none}
+.athlete-auth-field textarea{min-height:120px;resize:vertical}
+.athlete-auth-field input:focus,.athlete-auth-field select:focus,.athlete-auth-field textarea:focus{border-color:var(--wine-600);box-shadow:0 0 0 3px rgba(138,45,76,.12)}
+.athlete-auth-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.athlete-dash-button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:12px 17px;border:1px solid var(--wine-800);border-radius:4px;background:linear-gradient(120deg,var(--wine-800),var(--wine-600));color:#fff;font:700 9px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.athlete-dash-button:disabled{opacity:.6;cursor:wait}
+.athlete-dash-button.secondary{background:#fff;color:var(--wine-800);border-color:#D7C5CC}
+.athlete-auth-status{display:none;margin-top:14px;padding:12px 14px;background:#F8F2E6;border:1px solid #E8DCC5;color:#74592D;font-size:10px;line-height:1.6;border-radius:4px}
+.athlete-auth-status.show{display:block}
+.athlete-auth-status.error{background:#F9ECEC;border-color:#EBCFD0;color:#9A3C49}
+.athlete-auth-status.success{background:#EEF4EA;border-color:#D5E3D0;color:#42623F}
+.athlete-auth-bottom{margin-top:18px;color:var(--muted);font-size:10px;line-height:1.7}
+.athlete-auth-bottom a{color:var(--wine-700);text-decoration:underline;text-underline-offset:3px}
+.athlete-dash-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:23px}
+.athlete-dash-top h2{margin:6px 0 0;color:var(--wine-950);font:700 32px/.95 var(--display);text-transform:uppercase}
+.athlete-dash-meta{color:var(--muted);font:9px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.athlete-profile-strip{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;margin-bottom:17px}
+.athlete-profile-primary{padding:23px;background:var(--gradient-primary);color:#fff;border-radius:6px}
+.athlete-profile-primary small{color:var(--champagne);font:600 8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.athlete-profile-primary h3{margin:9px 0 4px;font:800 31px/.95 var(--display);text-transform:uppercase}
+.athlete-profile-primary p{margin:0;color:#EEDFE4;font-size:10px;line-height:1.7}
+.athlete-profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.athlete-profile-stat{padding:15px;background:var(--white);border:1px solid var(--line);border-radius:5px}
+.athlete-profile-stat small{display:block;color:var(--muted);font:8px var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.athlete-profile-stat b{display:block;margin-top:8px;color:var(--wine-950);font:700 23px var(--display)}
+.athlete-dash-section{margin-top:26px}
+.athlete-dash-section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:13px}
+.athlete-dash-section-head h3{margin:4px 0 0;color:var(--wine-950);font:700 25px/.98 var(--display);text-transform:uppercase}
+.athlete-dash-section-head p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.athlete-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.athlete-sport-card{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--line);background:var(--white);border-radius:5px;min-width:0}
+.athlete-sport-card-icon{width:36px;height:36px;display:grid;place-items:center;background:var(--blush-soft);border-radius:4px;font-size:18px;flex:none}
+.athlete-sport-card b{display:block;color:var(--wine-950);font-size:11px}
+.athlete-sport-card small{display:block;margin-top:4px;color:var(--muted);font:8px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.athlete-sport-pending{color:#8A642F!important}
+.athlete-event-list{display:grid;gap:9px}
+.athlete-event-card{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:13px;padding:14px;border:1px solid var(--line);background:var(--white);border-radius:5px}
+.athlete-event-date{padding:8px 6px;text-align:center;background:var(--blush-soft);border-radius:4px;color:var(--wine-800)}
+.athlete-event-date b{display:block;font:700 22px var(--display)}
+.athlete-event-date small{display:block;font:8px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.athlete-event-copy b{display:block;color:var(--wine-950);font:700 17px var(--display);text-transform:uppercase}
+.athlete-event-copy p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+.athlete-event-copy small{display:block;margin-top:5px;color:#8C737D;font:8px var(--mono);text-transform:uppercase}
+.athlete-event-link{color:var(--wine-700);font:700 8px var(--mono);text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.athlete-dashboard-empty{padding:23px;border:1px dashed #DDCED3;background:rgba(255,255,255,.55);border-radius:5px;color:var(--muted);font-size:10px;line-height:1.7}
+.athlete-dashboard-empty b{display:block;color:var(--wine-950);font:700 17px var(--display);text-transform:uppercase;margin-bottom:3px}
+.athlete-suggestion-layout{display:grid;grid-template-columns:1fr .9fr;gap:14px;align-items:start}
+.athlete-dash-card{padding:20px}
+.athlete-dash-card h4{margin:4px 0 12px;color:var(--wine-950);font:700 21px var(--display);text-transform:uppercase}
+.athlete-suggestion-list{display:grid;gap:8px}
+.athlete-suggestion-item{padding:12px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.athlete-suggestion-item b{display:block;color:var(--wine-950);font:700 14px var(--display);text-transform:uppercase}
+.athlete-suggestion-item p{margin:6px 0;color:var(--muted);font-size:10px;line-height:1.6;white-space:pre-wrap}
+.athlete-suggestion-item small{color:#8B7580;font:8px var(--mono);text-transform:uppercase}
+.athlete-suggestion-note{margin-top:9px;padding:9px;background:#F8F3EA;color:#6C5834;font-size:10px;line-height:1.6}
+.athlete-dash-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:27px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font:9px var(--mono)}
+[hidden]{display:none!important}
+@media(max-width:850px){.athlete-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.athlete-profile-strip{grid-template-columns:1fr}.athlete-suggestion-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.athlete-dash-hero{padding:42px 0 38px}.athlete-dash-main{padding:22px 0 55px}.athlete-auth-card{padding:20px}.athlete-dash-top{align-items:start;flex-direction:column}.athlete-dash-top h2{font-size:27px}.athlete-dash-grid{grid-template-columns:1fr}.athlete-event-card{grid-template-columns:58px 1fr;gap:9px;padding:10px}.athlete-event-link{grid-column:2;justify-self:start}.athlete-event-date b{font-size:19px}.athlete-event-copy b{font-size:15px}.athlete-dash-footer{align-items:start;flex-direction:column}}
