@@ -133,7 +133,11 @@ async function provisionAthleteAccount(admin: any, athleteId: string, redirectTo
       throw new Error("This email is already linked to a different football player profile.");
     }
     if (!authUser.email_confirmed_at) {
-      throw new Error("An account already exists for this email but its address has not been verified. Contact the Sports Directorate to resolve it.");
+      const metadata = authUser.user_metadata ?? {};
+      const wasInvitedForThisAthlete = metadata.athlete_portal === true && metadata.athlete_id === athleteId;
+      if (!wasInvitedForThisAthlete) {
+        throw new Error("An account already exists for this email but its address has not been verified. Contact the Sports Directorate to resolve it.");
+      }
     }
   } else {
     const invite = await admin.auth.admin.inviteUserByEmail(email, {
