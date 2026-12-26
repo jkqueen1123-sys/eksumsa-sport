@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351020">
+  <meta name="description" content="Private EKSUMSA athlete dashboard for approved athletes: sports, training, competitions and feedback.">
+  <title>Athlete Home | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/athlete-dashboard.css">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Athlete home · 2026 / 27</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/athletes.html">Athletes</a><a href="/match-center.html">Match centre</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="/player-portal.html">Football players</a>
+      </nav>
+      <a class="nav-cta" href="/athletes.html">Athlete roster <span class="arrow">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <section class="athlete-dash-hero">
+    <div class="wrap">
+      <div class="athlete-dash-eyebrow">EKSUMSA Sports · Athlete community</div>
+      <h1>Your sporting life,<br>in one place.</h1>
+      <p>Your selected sports, training timetable, upcoming competitions and a direct line to the Sports Directorate.</p>
+    </div>
+  </section>
+
+  <main class="athlete-dash-main wrap">
+    <section id="authPanel" class="athlete-auth-wrap">
+      <div class="athlete-auth-card">
+        <div class="eyebrow" id="authEyebrow">Athlete access</div>
+        <h2 id="authTitle">Welcome back.</h2>
+        <p id="authIntro">Sign in with the email address approved for your athlete registration. Dashboard access is available only after the Sports Directorate approves your registration.</p>
+        <form id="loginForm" class="athlete-auth-form">
+          <div class="athlete-auth-field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+          <div class="athlete-auth-field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+          <div class="athlete-auth-actions"><button class="athlete-dash-button" id="loginButton" type="submit">Sign in to athlete home ↗</button><button class="athlete-dash-button secondary" id="forgotButton" type="button">Forgot password?</button></div>
+        </form>
+        <form id="passwordSetupForm" class="athlete-auth-form" hidden>
+          <div class="athlete-auth-field"><label for="newAthletePassword">Create your password</label><input id="newAthletePassword" type="password" minlength="10" autocomplete="new-password" required></div>
+          <div class="athlete-auth-field"><label for="confirmAthletePassword">Confirm your password</label><input id="confirmAthletePassword" type="password" minlength="10" autocomplete="new-password" required></div>
+          <button class="athlete-dash-button" id="saveAthletePassword" type="submit">Set password and open dashboard ↗</button>
+        </form>
+        <div id="authStatus" class="athlete-auth-status" role="status" aria-live="polite"></div>
+        <div class="athlete-auth-bottom">Not registered yet? <a href="/athletes.html">Join the athlete roster</a>. Already registered but awaiting approval? Your dashboard invitation will arrive after your registration is approved.</div>
+      </div>
+    </section>
+
+    <section id="dashboardPanel" hidden>
+      <div class="athlete-dash-top">
+        <div><div class="athlete-dash-meta">Athlete dashboard / <span id="athleteClassLabel"></span></div><h2 id="athleteWelcome">Welcome back.</h2></div>
+        <button class="athlete-dash-button secondary" id="signOutButton" type="button">Sign out</button>
+      </div>
+      <div class="athlete-profile-strip">
+        <div class="athlete-profile-primary"><small>Official athlete profile</small><h3 id="athleteName">Athlete name</h3><p id="athleteProfileLine">Your approved EKSUMSA sporting identity.</p></div>
+        <div class="athlete-profile-stats">
+          <div class="athlete-profile-stat"><small>Sports approved</small><b id="approvedSportTotal">0</b></div>
+          <div class="athlete-profile-stat"><small>Upcoming sessions</small><b id="trainingTotal">0</b></div>
+          <div class="athlete-profile-stat"><small>Competitions ahead</small><b id="competitionTotal">0</b></div>
+          <div class="athlete-profile-stat"><small>Suggestions sent</small><b id="suggestionTotal">0</b></div>
+        </div>
+      </div>
+
+      <section class="athlete-dash-section">
+        <div class="athlete-dash-section-head"><div><div class="eyebrow">01 / Your disciplines</div><h3>My sports</h3></div><p>Your approved sports are ready for team and competition selection.</p></div>
+        <div class="athlete-dash-grid" id="mySportsGrid"></div>
+      </section>
+
+      <section class="athlete-dash-section">
+        <div class="athlete-dash-section-head"><div><div class="eyebrow">02 / Keep in rhythm</div><h3>Training timetable</h3></div><p>Sessions published for the sports you are approved to represent.</p></div>
+        <div class="athlete-event-list" id="trainingList"></div>
+      </section>
+
+      <section class="athlete-dash-section">
+        <div class="athlete-dash-section-head"><div><div class="eyebrow">03 / What’s next</div><h3>Upcoming competitions</h3></div><p>Fixtures, meets and tournaments for your selected sports.</p></div>
+        <div class="athlete-event-list" id="competitionList"></div>
+      </section>
+
+      <section class="athlete-dash-section">
+        <div class="athlete-dash-section-head"><div><div class="eyebrow">04 / Your voice matters</div><h3>Suggestions &amp; feedback</h3></div><p>Share an idea, raise a concern or suggest an improvement for EKSUMSA Sports.</p></div>
+        <div class="athlete-suggestion-layout">
+          <div class="athlete-dash-card">
+            <h4>Send a suggestion</h4>
+            <form id="suggestionForm" class="athlete-auth-form">
+              <div class="athlete-auth-field"><label for="suggestionCategory">Category</label><select id="suggestionCategory" required><option value="training">Training &amp; preparation</option><option value="competitions">Competitions &amp; events</option><option value="facilities">Facilities &amp; equipment</option><option value="welfare">Athlete welfare</option><option value="other">Other suggestion</option></select></div>
+              <div class="athlete-auth-field"><label for="suggestionSubject">Subject</label><input id="suggestionSubject" type="text" maxlength="120" placeholder="What is your suggestion about?" required></div>
+              <div class="athlete-auth-field"><label for="suggestionMessage">Your message</label><textarea id="suggestionMessage" maxlength="2000" minlength="10" placeholder="Tell the Directorate what you think could be improved…" required></textarea></div>
+              <div class="athlete-auth-actions"><button class="athlete-dash-button" id="suggestionSubmit" type="submit">Send to the Directorate ↗</button></div>
+            </form>
+            <div id="suggestionStatus" class="athlete-auth-status" role="status" aria-live="polite"></div>
+          </div>
+          <div class="athlete-dash-card"><h4>Your recent suggestions</h4><div class="athlete-suggestion-list" id="mySuggestions"></div></div>
+        </div>
+      </section>
+      <div class="athlete-dash-footer"><span>Private athlete account · EKSUMSA Sports</span><a href="/athletes.html">View athlete community ↗</a></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© <span id="year"></span> EKSUMSA Sports</span><a href="/">Back to sports hub ↗</a></div></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var cfg=window.EKSUMSA_SUPABASE_CONFIG||{};
+    var db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+    var $=function(id){return document.getElementById(id);};
+    var sports={
+      football:['Football','⚽'],basketball:['Basketball','🏀'],volleyball:['Volleyball','🏐'],
+      badminton:['Badminton','🏸'],lawn_tennis:['Lawn Tennis','🎾'],table_tennis:['Table Tennis','🏓'],
+      swimming:['Swimming','🏊'],chess:['Chess','♟️'],scrabble:['Scrabble','🔤'],ludo:['Ludo','🎲'],
+      console_games:['Console Games','🎮'],handball:['Handball','🤾'],athletics:['Athletics','🏃'],other:['Other sport','＋']
+    };
+    var currentSession=null,inviteFlow=false,dashboardData=null;
+    function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function showAuthStatus(text,type){var el=$('authStatus');el.textContent=text;el.className='athlete-auth-status show '+(type||'');}
+    function showSuggestionStatus(text,type){var el=$('suggestionStatus');el.textContent=text;el.className='athlete-auth-status show '+(type||'');}
+    function setButton(button,text,disabled){button.disabled=!!disabled;button.textContent=text;}
+    function label(key){return (sports[key]||[key,'•'])[0];}
+    function dateParts(value){
+      var d=new Date(value);
+      if(!Number.isFinite(d.getTime()))return {day:'—',month:'TBA',time:'Time TBA',full:'Date to be announced'};
+      return {
+        day:d.toLocaleDateString('en-GB',{day:'2-digit'}),
+        month:d.toLocaleDateString('en-GB',{month:'short'}),
+        time:d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+        full:d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+      };
+    }
+    function call(action,payload){
+      if(!currentSession)throw new Error('Please sign in again.');
+      return fetch(cfg.url+'/functions/v1/athlete-registry',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':cfg.publishableKey,'Authorization':'Bearer '+currentSession.access_token},
+        body:JSON.stringify(Object.assign({action:action},payload||{}))
+      }).then(async function(response){
+        var result=await response.json().catch(function(){return {};});
+        if(!response.ok)throw new Error(result.error||'Could not complete this request.');
+        return result;
+      });
+    }
+    function showPasswordSetup(){
+      $('authTitle').textContent='Set your password.';
+      $('authIntro').textContent='Create a private password for your athlete account. You will use it whenever you return to your dashboard.';
+      $('loginForm').hidden=true;
+      $('passwordSetupForm').hidden=false;
+      $('authPanel').hidden=false;
+      $('dashboardPanel').hidden=true;
+    }
+    function inviteLinkFlow(){
+      return /type=(invite|recovery)/i.test(location.hash)||new URLSearchParams(location.search).get('mode')==='recovery';
+    }
+    function empty(title,copy){return '<div class="athlete-dashboard-empty"><b>'+esc(title)+'</b>'+esc(copy)+'</div>';}
+    function renderSports(rows){
+      var approved=(rows||[]).filter(function(s){return s.status==='approved';});
+      $('approvedSportTotal').textContent=String(approved.length);
+      $('mySportsGrid').innerHTML=(rows||[]).length?rows.map(function(s){
+        var meta=s.status==='approved'?'Approved':s.status==='pending'?'Awaiting approval':s.status;
+        return '<article class="athlete-sport-card"><span class="athlete-sport-card-icon">'+esc((sports[s.sport_key]||['','•'])[1])+'</span><div><b>'+esc(label(s.sport_key))+'</b><small class="'+(s.status==='pending'?'athlete-sport-pending':'')+'">'+esc(meta)+'</small></div></article>';
+      }).join(''):empty('No sports listed','Contact the Sports Directorate if your approved sports are missing.');
+    }
+    function renderEvents(target,rows,competition){
+      if(!rows||!rows.length){$(target).innerHTML=empty(competition?'No competitions published yet':'No training dates yet',competition?'Upcoming competitions for your sports will appear here.':'Your captains have not published a training session yet.');return;}
+      $(target).innerHTML=rows.map(function(row){
+        var d=dateParts(row.starts_at),title=competition?row.name:row.title,desc=row.description||'More details will be shared by the sport captain.',meta=[label(row.sport_key),row.venue||'Venue to be announced',d.time].join(' · ');
+        var link=competition&&row.registration_url?'<a class="athlete-event-link" href="'+esc(row.registration_url)+'" target="_blank" rel="noopener">Competition details ↗</a>':'';
+        return '<article class="athlete-event-card"><div class="athlete-event-date"><b>'+esc(d.day)+'</b><small>'+esc(d.month)+'</small></div><div class="athlete-event-copy"><b>'+esc(title)+'</b><p>'+esc(desc)+'</p><small>'+esc(meta)+'</small></div>'+link+'</article>';
+      }).join('');
+    }
+    function renderSuggestions(rows){
+      $('suggestionTotal').textContent=String((rows||[]).length);
+      $('mySuggestions').innerHTML=(rows||[]).length?rows.map(function(s){
+        var d=dateParts(s.created_at);
+        return '<article class="athlete-suggestion-item"><b>'+esc(s.subject)+'</b><small>'+esc(s.category.replace(/_/g,' '))+' · '+esc(s.status)+' · '+esc(d.full)+'</small><p>'+esc(s.message)+'</p>'+(s.admin_note?'<div class="athlete-suggestion-note"><b>Directorate response</b><br>'+esc(s.admin_note)+'</div>':'')+'</article>';
+      }).join(''):empty('Nothing submitted yet','Your suggestions and feedback will appear here after you send them.');
+    }
+    function renderDashboard(data){
+      dashboardData=data;
+      var athlete=data.athlete||{};
+      $('athleteWelcome').textContent='Welcome, '+(athlete.full_name||'Athlete').split(' ')[0]+'.';
+      $('athleteName').textContent=athlete.full_name||'Athlete';
+      $('athleteClassLabel').textContent=athlete.class_name||'Athlete';
+      $('athleteProfileLine').textContent='Class '+(athlete.class_name||'—')+' · Matric '+(athlete.student_number||'—');
+      renderSports(data.sports||[]);
+      renderEvents('trainingList',data.training||[],false);
+      renderEvents('competitionList',data.competitions||[],true);
+      $('trainingTotal').textContent=String((data.training||[]).length);
+      $('competitionTotal').textContent=String((data.competitions||[]).length);
+      renderSuggestions(data.suggestions||[]);
+      $('authPanel').hidden=true;
+      $('dashboardPanel').hidden=false;
+    }
+    async function loadDashboard(session){
+      currentSession=session;
+      if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true;return;}
+      if(inviteFlow){showPasswordSetup();return;}
+      $('authTitle').textContent='Opening your athlete home…';
+      $('authIntro').textContent='Checking your approved athlete access.';
+      $('loginForm').hidden=true;$('passwordSetupForm').hidden=true;$('authPanel').hidden=false;$('dashboardPanel').hidden=true;
+      try{
+        var data=await call('dashboard');
+        history.replaceState({},document.title,location.pathname);
+        inviteFlow=false;
+        renderDashboard(data);
+      }catch(error){
+        $('authTitle').textContent='Athlete access';
+        $('authIntro').textContent='Your dashboard opens after your registration has been approved and your account invitation has been activated.';
+        $('loginForm').hidden=false;$('passwordSetupForm').hidden=true;
+        showAuthStatus(error.message||'Your athlete dashboard is not available yet.','error');
+      }
+    }
+    $('loginForm').addEventListener('submit',async function(event){
+      event.preventDefault();
+      if(!db){showAuthStatus('Sign-in is temporarily unavailable. Please try again later.','error');return;}
+      var button=$('loginButton');setButton(button,'Signing in…',true);
+      try{
+        var result=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+        if(result.error)throw result.error;
+        currentSession=result.data.session;
+        inviteFlow=false;
+        await loadDashboard(currentSession);
+      }catch(error){showAuthStatus('We could not sign you in. Check your details and try again.','error');}
+      finally{setButton(button,'Sign in to athlete home ↗',false);}
+    });
+    $('forgotButton').addEventListener('click',async function(){
+      var email=$('loginEmail').value.trim();
+      if(!email){showAuthStatus('Enter your approved email address first.','error');return;}
+      try{
+        var result=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/athlete-dashboard.html?mode=recovery'});
+        if(result.error)throw result.error;
+        showAuthStatus('Password reset instructions have been sent to your email.','success');
+      }catch(error){showAuthStatus('We could not send the reset email. Check the address and try again.','error');}
+    });
+    $('passwordSetupForm').addEventListener('submit',async function(event){
+      event.preventDefault();
+      var password=$('newAthletePassword').value,confirm=$('confirmAthletePassword').value;
+      if(password.length<10){showAuthStatus('Use at least 10 characters for your password.','error');return;}
+      if(password!==confirm){showAuthStatus('The passwords do not match.','error');return;}
+      var button=$('saveAthletePassword');setButton(button,'Saving password…',true);
+      try{
+        var result=await db.auth.updateUser({password:password,data:{athlete_portal_password_set:true}});
+        if(result.error)throw result.error;
+        inviteFlow=false;
+        history.replaceState({},document.title,location.pathname);
+        showAuthStatus('Password saved. Opening your athlete home…','success');
+        await loadDashboard(currentSession);
+      }catch(error){showAuthStatus(error.message||'Could not save your password. Please try again.','error');}
+      finally{setButton(button,'Set password and open dashboard ↗',false);}
+    });
+    $('suggestionForm').addEventListener('submit',async function(event){
+      event.preventDefault();var button=$('suggestionSubmit');setButton(button,'Sending…',true);
+      try{
+        var result=await call('suggestion-create',{category:$('suggestionCategory').value,subject:$('suggestionSubject').value.trim(),message:$('suggestionMessage').value.trim()});
+        $('suggestionForm').reset();
+        var rows=(dashboardData.suggestions||[]);rows.unshift(result.suggestion);dashboardData.suggestions=rows.slice(0,10);renderSuggestions(dashboardData.suggestions);
+        showSuggestionStatus('Your suggestion has been sent to the Sports Directorate.','success');
+      }catch(error){showSuggestionStatus(error.message||'Could not send your suggestion.','error');}
+      finally{setButton(button,'Send to the Directorate ↗',false);}
+    });
+    $('signOutButton').addEventListener('click',async function(){await db.auth.signOut();currentSession=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;$('loginForm').hidden=false;$('passwordSetupForm').hidden=true;$('authTitle').textContent='Welcome back.';$('authIntro').textContent='Sign in with the email address approved for your athlete registration.';});
+    $('year').textContent=String(new Date().getFullYear());
+    if(!db){showAuthStatus('This service is temporarily unavailable. Please try again later.','error');}
+    else{
+      inviteFlow=inviteLinkFlow();
+      db.auth.getSession().then(function(result){loadDashboard(result.data&&result.data.session);});
+      db.auth.onAuthStateChange(function(event,session){
+        if(event==='PASSWORD_RECOVERY'){currentSession=session;inviteFlow=true;showPasswordSetup();}
+        else if(event==='SIGNED_IN'&&session){currentSession=session;if(inviteLinkFlow()){inviteFlow=true;showPasswordSetup();}else loadDashboard(session);}
+        else if(event==='SIGNED_OUT'){currentSession=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;$('loginForm').hidden=false;}
+      });
+    }
+  })();
+  </script>
+  <script src="/mobile-nav.js"></script>
+</body>
+</html>
