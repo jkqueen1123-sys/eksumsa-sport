@@ -397,7 +397,7 @@ Deno.serve(async (req: Request) => {
 
       if (action === "admin-list") {
         const result = await admin.from("sports_athletes")
-          .select("id,full_name,student_number,whatsapp_number,email,class_name,registration_status,source,football_player_id,created_at,sports_athlete_sports(sport_key,status,other_sport_detail),sports_athlete_accounts(status)")
+          .select("id,full_name,student_number,whatsapp_number,email,class_name,registration_status,source,football_player_id,created_at,sports_athlete_sports(sport_key,status,other_sport_detail),sports_athlete_accounts(status,invited_at,activated_at)")
           .order("created_at", { ascending: false })
           .limit(500);
         if (result.error) throw result.error;
