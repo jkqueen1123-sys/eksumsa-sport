@@ -200,28 +200,104 @@
       function renderMatches(){var list=$('matchList');if(!matches.length){list.innerHTML='<p class="muted">No fixtures published. Create one above.</p>';return;}list.innerHTML=matches.map(function(m){return '<button type="button" class="match-item '+(m.id===selected?'active':'')+'" data-match="'+esc(m.id)+'"><small>'+esc(m.competition)+' · '+esc(m.status.replace(/_/g,' '))+'</small><b>'+esc(m.home_team)+' vs '+esc(m.away_team)+'</b><span class="pill '+(m.status==='live'?'live':'')+'">'+esc(m.status.replace(/_/g,' '))+'</span><div class="scoreline">'+m.home_score+' : '+m.away_score+'</div></button>';}).join('');}
       async function refreshMatches(keep){var r=await db.from('sports_matches').select('*').order('kickoff_at',{ascending:false});if(r.error)throw r.error;matches=r.data||[];$("rosterCompetitionOptions").innerHTML=Array.from(new Set(matches.map(function(m){return m.competition;}).filter(Boolean))).sort().map(function(name){return '<option value="'+esc(name)+'"></option>';}).join("");if(keep&&matches.some(function(m){return m.id===keep;}))selected=keep;else if(!selected||!matches.some(function(m){return m.id===selected;}))selected=matches[0]?matches[0].id:null;renderMatches();if(selected)await selectMatch(selected);else{$('noSelection').classList.remove('hidden');$('matchWorkspace').classList.add('hidden');}}
       function updatePlayerInputs(){
-        var m=currentMatch(),side=$('eventTeam').value,teamName=!m||side==='neutral'?'':(side==='home'?m.home_team:m.away_team),isEKSUMSA=/EKSUMSA/i.test(teamName),type=$('eventType').value;
-        var playerEvents=['goal','penalty','own_goal','yellow_card','red_card','substitution'];
+        var m=currentMatch(),sport=m&&m.sport||'football',isFootball=sport==='football';
+        var side=$('eventTeam').value;
+        var teamName=!m||side==='neutral'?'':(side==='home'?m.home_team:m.away_team);
+        var isEKSUMSA=/EKSUMSA/i.test(teamName),eventSelect=$('eventType'),type=eventSelect.value;
+        Array.from(eventSelect.options).forEach(function(option){
+          if(option.dataset.footballOnly)option.hidden=!isFootball;
+          if(option.dataset.nonfootballOnly)option.hidden=isFootball;
+        });
+        if(!isFootball&&['goal','penalty','own_goal','yellow_card','red_card','substitution','var','half_time','full_time'].includes(type)){
+          eventSelect.value='point';type='point';
+        }else if(isFootball&&['point','result'].includes(type)){
+          eventSelect.value='commentary';type='commentary';
+        }
+        var playerEvents=isFootball
+          ?['goal','penalty','own_goal','yellow_card','red_card','substitution']
+          :['point','result','commentary','chance','injury'];
         var showPlayers=playerEvents.includes(type)&&!!teamName;
+        var showSecond=isFootball&&['goal','penalty','substitution'].includes(type)&&!!teamName;
         $('eventPlayerField').hidden=!showPlayers;
-        $('eventSecondPlayerField').hidden=!(type==='goal'||type==='penalty'||type==='substitution')||!teamName;
-        $('eventBody').required=type==='commentary';
-        $('eventBody').placeholder=type==='commentary'?'Describe what is happening on the pitch…':'Optional note. Leave blank to generate the match event automatically.';
-        $('eventPlayerField').querySelector('label').textContent=isEKSUMSA?'EKSUMSA player':'Opponent player';
+        $('eventSecondPlayerField').hidden=!showSecond;
+        $('eventScoreValueField').hidden=isFootball||type!=='point';
+        $('eventBody').required=type==='commentary'&&!showPlayers;
+        $('eventBody').placeholder=isFootball
+          ?(type==='commentary'?'Describe what is happening on the pitch…':'Optional note. Leave blank to generate the match event automatically.')
+          :'Add a result, performance detail or match update…';
+        $('eventPlayerField').querySelector('label').textContent=isEKSUMSA?(isFootball?'EKSUMSA player':'EKSUMSA athlete'):'Opponent player';
         $('eventSecondPlayerField').querySelector('label').textContent=type==='substitution'?'Player coming on':'Assist / second player';
         [['eventPlayer','eventPlayerManual'],['eventSecondPlayer','eventSecondPlayerManual']].forEach(function(pair){
           var select=$(pair[0]),manual=$(pair[1]);
-          if(isEKSUMSA){select.disabled=false;manual.hidden=true;select.innerHTML='<option value="">Select EKSUMSA player</option>'+registeredPlayers.map(function(p){var label=(p.display_name||p.nickname||p.name)+(p.jersey_number!=null?' · #'+p.jersey_number:'');return '<option value="'+esc(p.id)+'" data-name="'+esc(p.display_name||p.nickname||p.name)+'">'+esc(label)+'</option>';}).join('');if(!registeredPlayers.length){select.innerHTML='<option value="">No players registered for this competition</option>';select.disabled=true;}}
-          else if(teamName){select.innerHTML='<option value="">Enter opponent player below</option>';select.disabled=true;manual.hidden=false;manual.placeholder='Enter '+teamName+' player name';}
-          else{select.innerHTML='<option value="">Select team first</option>';select.disabled=true;manual.hidden=true;}
+          if(isEKSUMSA){
+            select.disabled=false;manual.hidden=true;
+            select.innerHTML='<option value="">Select EKSUMSA '+(isFootball?'player':'athlete')+'</option>'+registeredPlayers.map(function(p){
+              var label=p.name+(p.jersey_number!=null?' · #'+p.jersey_number:'')+(p.class_name?' · '+p.class_name:'');
+              return '<option value="'+esc(p.playerId||p.athleteId||'')+'" data-player-id="'+esc(p.playerId||'')+'" data-athlete-id="'+esc(p.athleteId||'')+'" data-name="'+esc(p.name)+'">'+esc(label)+'</option>';
+            }).join('');
+            if(!registeredPlayers.length){
+              select.innerHTML='<option value="">No approved athletes registered for this sport</option>';
+              select.disabled=true;
+            }
+          }else if(teamName){
+            select.innerHTML='<option value="">Enter opponent name below</option>';
+            select.disabled=true;manual.hidden=false;manual.placeholder='Enter '+teamName+' player / athlete name';
+          }else{
+            select.innerHTML='<option value="">Select team first</option>';
+            select.disabled=true;manual.hidden=true;
+          }
         });
       }
       async function loadMatchPlayers(m){
         registeredPlayers=[];
-        if(m){var regs=await db.from('football_competition_registrations').select('player_id,jersey_number').eq('competition',m.competition).eq('team_name','EKSUMSA').eq('status','registered');if(regs.error)throw regs.error;var ids=(regs.data||[]).map(function(x){return x.player_id;});if(ids.length){var directory=await db.from('ballon_dor_players').select('id,name,display_name,nickname,jersey_number').in('id',ids);if(directory.error)throw directory.error;registeredPlayers=(directory.data||[]).map(function(p){var reg=(regs.data||[]).find(function(x){return x.player_id===p.id;});if(reg&&reg.jersey_number!=null)p.jersey_number=reg.jersey_number;return p;});}}
+        if(m){
+          var sport=m.sport||'football';
+          if(sport==='football'){
+            var regs=await db.from('football_competition_registrations')
+              .select('player_id,jersey_number').eq('competition',m.competition)
+              .eq('team_name','EKSUMSA').eq('status','registered');
+            if(regs.error)throw regs.error;
+            var ids=(regs.data||[]).map(function(x){return x.player_id;});
+            if(ids.length){
+              var results=await Promise.all([
+                db.from('ballon_dor_players').select('id,name,display_name,nickname,jersey_number').in('id',ids),
+                db.from('sports_athlete_directory').select('athlete_id,football_player_id').in('football_player_id',ids)
+              ]);
+              if(results[0].error)throw results[0].error;
+              if(results[1].error)throw results[1].error;
+              registeredPlayers=(results[0].data||[]).map(function(p){
+                var reg=(regs.data||[]).find(function(x){return x.player_id===p.id;});
+                var identity=(results[1].data||[]).find(function(x){return x.football_player_id===p.id;});
+                return {
+                  playerId:p.id,
+                  athleteId:identity?identity.athlete_id:null,
+                  name:p.display_name||p.nickname||p.name,
+                  jersey_number:reg&&reg.jersey_number!=null?reg.jersey_number:p.jersey_number,
+                  class_name:''
+                };
+              });
+            }
+          }else{
+            var directory=await db.from('sports_athlete_directory')
+              .select('athlete_id,full_name,class_name,sport_keys')
+              .contains('sport_keys',[sport]).order('full_name',{ascending:true});
+            if(directory.error)throw directory.error;
+            registeredPlayers=(directory.data||[]).map(function(p){
+              return {playerId:null,athleteId:p.athlete_id,name:p.full_name,class_name:p.class_name,jersey_number:null};
+            });
+          }
+        }
         updatePlayerInputs();
       }
-      function selectedPlayer(field,manualField){var select=$(field),opt=select.options[select.selectedIndex],id=select.value||null;var manual=$(manualField).value.trim();if(id&&opt)return {id:id,name:opt.dataset.name||opt.textContent};return {id:null,name:manual||null};}
+      function selectedPlayer(field,manualField){
+        var select=$(field),opt=select.options[select.selectedIndex],manual=$(manualField).value.trim();
+        if(select.value&&opt)return {
+          id:opt.dataset.playerId||null,
+          athleteId:opt.dataset.athleteId||null,
+          name:opt.dataset.name||opt.textContent
+        };
+        return {id:null,athleteId:null,name:manual||null};
+      }
       async function selectMatch(id){
         selected=id;renderMatches();var m=currentMatch();if(!m)return;
         $('noSelection').classList.add('hidden');$('matchWorkspace').classList.remove('hidden');
@@ -245,30 +321,64 @@
       $('signInForm').addEventListener('submit',async function(e){e.preventDefault();if(!db){message('authStatus','Authentication service is unavailable.',true);return;}var b=$('signInButton');b.disabled=true;message('authStatus','Signing in…');try{var r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)throw r.error;await activate(r.data.session);}catch(err){message('authStatus',err.message||'Sign-in failed.',true);}finally{b.disabled=false;}});
       $('passwordForm').addEventListener('submit',async function(e){e.preventDefault();var p=$('newPassword').value;if(p.length<10||p!==$('confirmPassword').value){message('authStatus','Use at least 10 characters and ensure both passwords match.',true);return;}try{var r=await db.auth.updateUser({password:p,data:Object.assign({},user.user_metadata||{},{must_change_password:false})});if(r.error)throw r.error;$('passwordForm').classList.add('hidden');$('signInForm').classList.remove('hidden');message('authStatus','Password saved. Opening match operations…');var s=await db.auth.getSession();await activate(s.data.session);}catch(err){message('authStatus',err.message||'Password update failed.',true);}});
       $('signOutButton').addEventListener('click',async function(){if(channel)await db.removeChannel(channel);await db.auth.signOut();user=null;role=null;selected=null;gate('Signed out.');});
-      $('fixtureForm').addEventListener('submit',async function(e){e.preventDefault();var b=$('createFixtureButton');b.disabled=true;try{var home=$('homeTeam').value.trim(),away=$('awayTeam').value.trim();if(home.toLowerCase()===away.toLowerCase())throw new Error('Home and away teams must be different.');var r=await db.from('sports_matches').insert({competition:$('competition').value.trim(),home_team:home,away_team:away,kickoff_at:new Date($('kickoff').value).toISOString(),venue:$('venue').value.trim()||null,status:'scheduled',created_by:user.id,updated_by:user.id,is_published:true}).select().single();if(r.error)throw r.error;$('fixtureForm').reset();message('fixtureStatus','Fixture published. It is now visible on the public match centre.');await refreshMatches(r.data.id);}catch(err){message('fixtureStatus',err.message||'Could not publish fixture.',true);}finally{b.disabled=false;}});
+      $('fixtureForm').addEventListener('submit',async function(e){e.preventDefault();var b=$('createFixtureButton');b.disabled=true;try{var home=$('homeTeam').value.trim(),away=$('awayTeam').value.trim();if(home.toLowerCase()===away.toLowerCase())throw new Error('Home and away teams must be different.');var r=await db.from('sports_matches').insert({competition:$('competition').value.trim(),sport:$('fixtureSport').value,home_team:home,away_team:away,kickoff_at:new Date($('kickoff').value).toISOString(),venue:$('venue').value.trim()||null,status:'scheduled',created_by:user.id,updated_by:user.id,is_published:true}).select().single();if(r.error)throw r.error;$('fixtureForm').reset();message('fixtureStatus','Fixture published. It is now visible on the public match centre.');await refreshMatches(r.data.id);}catch(err){message('fixtureStatus',err.message||'Could not publish fixture.',true);}finally{b.disabled=false;}});
       document.addEventListener('click',async function(e){var item=e.target.closest('[data-match]');if(item){try{await selectMatch(item.dataset.match);}catch(err){message('matchStatusMessage',err.message,true);}return;}var del=e.target.closest('[data-delete-event]');if(del){if(!confirm('Delete this match update? If it is a goal, the score will be recalculated.'))return;del.disabled=true;try{var r=await db.from('sports_match_events').delete().eq('id',del.dataset.deleteEvent);if(r.error)throw r.error;await selectMatch(selected);}catch(err){message('eventStatus',err.message,true);}finally{del.disabled=false;}}});
       $('saveStatusButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var r=await db.from('sports_matches').update({status:$('matchStatus').value,clock_minute:Number($('clockMinute').value||0),clock_added_time:Number($('addedTime').value||0),clock_running:false,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;message('matchStatusMessage','Match status and minute saved. Public viewers will see the update immediately.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('startClockButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var r=await db.from('sports_matches').update({status:'live',clock_running:true,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;message('matchStatusMessage','Live clock started.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('pauseClockButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var min=Number(m.clock_minute||0),added=Number(m.clock_added_time||0);if(m.clock_running&&m.clock_updated_at){var elapsed=Math.max(0,Math.floor((Date.now()-new Date(m.clock_updated_at).getTime())/60000));if(added>0)added+=elapsed;else min+=elapsed;}var r=await db.from('sports_matches').update({clock_minute:min,clock_added_time:added,clock_running:false,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;$('clockMinute').value=min;$('addedTime').value=added;message('matchStatusMessage','Clock paused at '+min+(added?'+'+added:'')+' minutes.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('eventTeam').addEventListener('change',function(){updatePlayerInputs();});
       $('eventType').addEventListener('change',function(){updatePlayerInputs();});
-      $('eventForm').addEventListener('submit',async function(e){e.preventDefault();var m=currentMatch();if(!m)return;var b=$('postEventButton');b.disabled=true;try{
-        var type=$('eventType').value,team=$('eventTeam').value,body=$('eventBody').value.trim();
-        var usesPlayers=['goal','penalty','own_goal','yellow_card','red_card','substitution'].includes(type);
-        var first=usesPlayers?selectedPlayer('eventPlayer','eventPlayerManual'):{id:null,name:null};
-        var second=['goal','penalty','substitution'].includes(type)?selectedPlayer('eventSecondPlayer','eventSecondPlayerManual'):{id:null,name:null};
-        if(['goal','penalty','own_goal'].includes(type)&&!['home','away'].includes(team))throw new Error('Select the team credited with the goal.');
-        var selectedTeam=team==='home'?m.home_team:(team==='away'?m.away_team:'');
-        if(selectedTeam&&/EKSUMSA/i.test(selectedTeam)&&first.name&&!first.id)throw new Error('Select the EKSUMSA player from the registered-player dropdown.');
-        if(selectedTeam&&/EKSUMSA/i.test(selectedTeam)&&['goal','penalty','own_goal','yellow_card','red_card'].includes(type)&&!first.id)throw new Error('Select the registered EKSUMSA player involved in this event.');
-        if(type==='substitution'&&(!first.name||!second.name))throw new Error('Select or enter both players involved in the substitution.');
-        var labels={goal:'Goal',penalty:'Penalty scored',own_goal:'Own goal',yellow_card:'Yellow card',red_card:'Red card',substitution:'Substitution',commentary:'Match commentary',var:'VAR update',injury:'Injury / stoppage',chance:'Goal chance',half_time:'Half-time',full_time:'Full-time'};
-        if(!body){if(type==='commentary')throw new Error('Enter the commentary text.');body=labels[type]+(first.name?' — '+first.name:'')+(second.name?' · '+(type==='substitution'?'for ':'Assist: ')+second.name:'');}
-        var payload={match_id:m.id,event_type:type,team_side:team,minute_label:$('eventMinute').value.trim()||clockText(m),player_id:first.id,secondary_player_id:second.id,player_name:first.name,secondary_player_name:second.name,body:body,created_by:user.id};
-        var r=await db.from('sports_match_events').insert(payload);if(r.error)throw r.error;
-        $('eventForm').reset();updatePlayerInputs();message('eventStatus',type==='goal'||type==='penalty'||type==='own_goal'?'Goal published. The scoreboard is updated automatically.':'Match update published to the public live feed.');
-        await selectMatch(m.id);await refreshMatches(m.id);
-      }catch(err){message('eventStatus',err.message||'Could not publish match update.',true);}finally{b.disabled=false;}});
+      $('eventForm').addEventListener('submit',async function(e){
+        e.preventDefault();var m=currentMatch();if(!m)return;
+        var b=$('postEventButton');b.disabled=true;
+        try{
+          var sport=m.sport||'football',isFootball=sport==='football';
+          var type=$('eventType').value,team=$('eventTeam').value,body=$('eventBody').value.trim();
+          var usesPlayers=isFootball
+            ?['goal','penalty','own_goal','yellow_card','red_card','substitution'].includes(type)
+            :['point','result','commentary','chance','injury'].includes(type);
+          var first=usesPlayers?selectedPlayer('eventPlayer','eventPlayerManual'):{id:null,athleteId:null,name:null};
+          var second=isFootball&&['goal','penalty','substitution'].includes(type)
+            ?selectedPlayer('eventSecondPlayer','eventSecondPlayerManual'):{id:null,athleteId:null,name:null};
+          if(['goal','penalty','own_goal','point'].includes(type)&&!['home','away'].includes(team)){
+            throw new Error('Select the team receiving the score.');
+          }
+          var selectedTeam=team==='home'?m.home_team:(team==='away'?m.away_team:'');
+          if(selectedTeam&&/EKSUMSA/i.test(selectedTeam)&&usesPlayers&&first.name&&!first.id&&!first.athleteId){
+            throw new Error('Select the EKSUMSA athlete from the registered-athlete dropdown.');
+          }
+          if(selectedTeam&&/EKSUMSA/i.test(selectedTeam)&&['goal','penalty','own_goal','yellow_card','red_card','point','result'].includes(type)&&!first.id&&!first.athleteId){
+            throw new Error('Select the registered EKSUMSA athlete involved in this event.');
+          }
+          if(type==='substitution'&&(!first.name||!second.name)){
+            throw new Error('Select or enter both players involved in the substitution.');
+          }
+          var scoreValue=type==='point'?Number($('eventScoreValue').value||1):1;
+          if(type==='point'&&(!Number.isInteger(scoreValue)||scoreValue<1||scoreValue>1000)){
+            throw new Error('Enter a valid score value.');
+          }
+          var labels={goal:'Goal',penalty:'Penalty scored',own_goal:'Own goal',yellow_card:'Yellow card',red_card:'Red card',substitution:'Substitution',commentary:'Match commentary',var:'VAR update',injury:'Injury / stoppage',chance:'Opportunity',half_time:'Half-time',full_time:'Full-time',point:'Points scored',result:'Athlete performance'};
+          if(!body){
+            if(type==='commentary'&&!first.name)throw new Error('Enter the commentary text.');
+            body=labels[type]+(first.name?' — '+first.name:'')+(type==='point'?' ('+scoreValue+')':'')+(second.name?' · '+(type==='substitution'?'for ':'Assist: ')+second.name:'');
+          }
+          var payload={
+            match_id:m.id,event_type:type,team_side:team,
+            minute_label:$('eventMinute').value.trim()||clockText(m),
+            player_id:first.id,secondary_player_id:second.id,
+            athlete_id:first.athleteId,secondary_athlete_id:second.athleteId,
+            score_value:scoreValue,player_name:first.name,secondary_player_name:second.name,
+            body:body,created_by:user.id
+          };
+          var r=await db.from('sports_match_events').insert(payload);if(r.error)throw r.error;
+          $('eventForm').reset();updatePlayerInputs();
+          message('eventStatus',type==='goal'||type==='penalty'||type==='own_goal'||type==='point'
+            ?'Score event published. The scoreboard is updated automatically.'
+            :'Match update published to the public live feed.');
+          await selectMatch(m.id);await refreshMatches(m.id);
+        }catch(err){message('eventStatus',err.message||'Could not publish match update.',true);}
+        finally{b.disabled=false;}
+      });
       $('statsForm').addEventListener('submit',async function(e){e.preventDefault();var m=currentMatch();if(!m)return;var b=$('saveStatsButton');b.disabled=true;try{var rows=['home','away'].map(function(side){var v=function(k){return Number($(side+k).value||0);};return {match_id:m.id,team_side:side,possession_pct:v('Possession'),shots:v('Shots'),shots_on_target:v('OnTarget'),corners:v('Corners'),fouls:v('Fouls'),offsides:v('Offsides'),saves:v('Saves'),yellow_cards:v('Yellow'),red_cards:v('Red'),updated_by:user.id,updated_at:new Date().toISOString()};});if(rows.some(function(x){return x.shots_on_target>x.shots;}))throw new Error('Shots on target cannot exceed total shots.');var possession=rows[0].possession_pct+rows[1].possession_pct;if(possession>100.1||possession<0)throw new Error('Combined possession cannot exceed 100%.');var r=await db.from('sports_match_team_stats').upsert(rows,{onConflict:'match_id,team_side'});if(r.error)throw r.error;message('statsStatus','Both teams’ statistics saved and published to the public match centre.');await selectMatch(m.id);}catch(err){message('statsStatus',err.message||'Could not save statistics.',true);}finally{b.disabled=false;}});
       if(db){db.auth.getSession().then(function(r){if(r.data&&r.data.session)activate(r.data.session);});db.auth.onAuthStateChange(function(event,session){if(event==='SIGNED_IN'&&session)activate(session);});}else{message('authStatus','The sign-in service is unavailable. Please contact the site administrator.',true);}
       setInterval(function(){var m=currentMatch();if(m&&m.clock_running)$('selectedScore').textContent=m.home_score+' : '+m.away_score+' · '+clockText(m);},15000);
