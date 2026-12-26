@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351020">
+  <meta name="description" content="Register as an EKSUMSA athlete, choose your sports and join the official multi-sport directory.">
+  <title>Athletes | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/athletes.css">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup</a><a href="/match-center.html">Match centre</a><a href="/athletes.html" class="active">Athletes</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="/player-portal.html">Players</a><a href="/#newsroom">News</a>
+      </nav>
+      <a class="nav-cta" href="#register">Register now <span class="arrow">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup campaign</a><a href="/match-center.html">Fixtures &amp; results</a><a href="/athletes.html" class="active">Athletes</a><a href="/ballon-dor.html">Awards</a><a href="/player-portal.html">Player portal</a></div></nav>
+
+  <section class="athletes-hero">
+    <div class="wrap">
+      <div class="athletes-kicker"><span class="pulse"></span> EKSUMSA Sports · Athlete registration</div>
+      <h1>One athlete.<br><em>Many ways to compete.</em></h1>
+      <p>Whether you play on the court, in the pool, on the track or across a board, this is your entry point into EKSUMSA sport. Register once and select every sport you represent.</p>
+      <div class="athletes-hero-meta"><span><i></i> Multi-sport registration</span><span><i></i> One athlete profile</span><span><i></i> Every discipline counts</span></div>
+    </div>
+  </section>
+
+  <main class="athletes-main" id="register">
+    <div class="wrap">
+      <div class="athletes-intro">
+        <div><div class="eyebrow">01 / Get on the roster</div><h2>Tell us who you are.</h2></div>
+        <p>Use your correct student details and WhatsApp contact. You can choose more than one sport now, and add other sporting interests later through the Sports Directorate.</p>
+      </div>
+
+      <div class="athlete-form-layout">
+        <section class="athlete-form-card">
+          <form id="athleteRegistrationForm" novalidate>
+            <div class="athlete-step"><span class="athlete-step-number">01</span><div><b>Your details</b><small>How the Sports Directorate can identify and reach you.</small></div></div>
+            <div class="athlete-fields">
+              <div class="athlete-field wide"><label for="athleteFullName">Full name</label><input id="athleteFullName" name="full_name" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" required></div>
+              <div class="athlete-field"><label for="athleteStudentNumber">Student / matric number</label><input id="athleteStudentNumber" name="student_number" type="text" maxlength="40" placeholder="e.g. MED/2023/012" required><small>Use the number on your university identification.</small></div>
+              <div class="athlete-field"><label for="athleteClass">Class / level</label><select id="athleteClass" name="class_name" required><option value="">Select your class</option><option>100L</option><option>200L</option><option>300L</option><option>400L</option><option>500L</option><option>600L</option><option>700L</option><option value="Other">Other / postgraduate</option></select></div>
+              <div class="athlete-field"><label for="athleteWhatsapp">WhatsApp number</label><input id="athleteWhatsapp" name="whatsapp_number" type="tel" maxlength="40" autocomplete="tel" placeholder="0803 000 0000" required><small>Use the number you actively receive WhatsApp messages on.</small></div>
+              <div class="athlete-field"><label for="athleteEmail">Email address</label><input id="athleteEmail" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
+            </div>
+
+            <div class="athlete-section-rule"></div>
+            <div class="athlete-step"><span class="athlete-step-number">02</span><div><b>Choose your sports</b><small>Select every sport you participate in. Multiple selections are welcome.</small></div></div>
+            <div class="athlete-sport-header">
+              <div><h3>Your sporting interests</h3><p>Choose one or more. You can represent EKSUMSA in multiple disciplines.</p></div>
+              <span class="athlete-selected-count" id="selectedSportCount">0 selected</span>
+            </div>
+
+            <div class="athlete-sport-group">
+              <div class="athlete-sport-group-title">Court &amp; team sports</div>
+              <div class="athlete-sport-grid">
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="basketball"><span class="athlete-sport-icon">🏀</span><span class="athlete-sport-copy"><b>Basketball</b><small>On the court</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="volleyball"><span class="athlete-sport-icon">🏐</span><span class="athlete-sport-copy"><b>Volleyball</b><small>Team play</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="handball"><span class="athlete-sport-icon">🤾</span><span class="athlete-sport-copy"><b>Handball</b><small>Speed &amp; precision</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="badminton"><span class="athlete-sport-icon">🏸</span><span class="athlete-sport-copy"><b>Badminton</b><small>Racquet sport</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="lawn_tennis"><span class="athlete-sport-icon">🎾</span><span class="athlete-sport-copy"><b>Lawn Tennis</b><small>Singles &amp; doubles</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="table_tennis"><span class="athlete-sport-icon">🏓</span><span class="athlete-sport-copy"><b>Table Tennis</b><small>Fast hands, sharp focus</small></span><span class="athlete-sport-check">✓</span></label>
+              </div>
+            </div>
+
+            <div class="athlete-sport-group">
+              <div class="athlete-sport-group-title">Individual &amp; endurance</div>
+              <div class="athlete-sport-grid">
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="swimming"><span class="athlete-sport-icon">🏊</span><span class="athlete-sport-copy"><b>Swimming</b><small>In the water</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="athletics"><span class="athlete-sport-icon">🏃</span><span class="athlete-sport-copy"><b>Athletics</b><small>Track &amp; field under one team</small></span><span class="athlete-sport-check">✓</span></label>
+              </div>
+              <div class="athlete-special-note">Athletics is registered as one sport. The Athletics Captain can organise athletes into track, field and specific event groups after registration.</div>
+            </div>
+
+            <div class="athlete-sport-group">
+              <div class="athlete-sport-group-title">Mind &amp; strategy</div>
+              <div class="athlete-sport-grid">
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="chess"><span class="athlete-sport-icon">♟️</span><span class="athlete-sport-copy"><b>Chess</b><small>Strategy &amp; calculation</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="scrabble"><span class="athlete-sport-icon">🔤</span><span class="athlete-sport-copy"><b>Scrabble</b><small>Words &amp; tactics</small></span><span class="athlete-sport-check">✓</span></label>
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="ludo"><span class="athlete-sport-icon">🎲</span><span class="athlete-sport-copy"><b>Ludo</b><small>Board-game competition</small></span><span class="athlete-sport-check">✓</span></label>
+              </div>
+            </div>
+
+            <div class="athlete-sport-group">
+              <div class="athlete-sport-group-title">Digital competition</div>
+              <div class="athlete-sport-grid">
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="console_games"><span class="athlete-sport-icon">🎮</span><span class="athlete-sport-copy"><b>Console Games</b><small>EA FC and other titles</small></span><span class="athlete-sport-check">✓</span></label>
+              </div>
+            </div>
+
+            <div class="athlete-sport-group">
+              <div class="athlete-sport-group-title">Football · separate awards pathway</div>
+              <div class="athlete-sport-grid">
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="football"><span class="athlete-sport-icon">⚽</span><span class="athlete-sport-copy"><b>Football</b><small>Linked to the football roster</small></span><span class="athlete-sport-check">✓</span></label>
+              </div>
+              <div class="athlete-special-note">Football stays linked to its dedicated roster and Ballon d’Or records. This registration does not create or change a football awards profile; official football roster selection remains separate.</div>
+            </div>
+
+            <div class="athlete-sport-group">
+              <div class="athlete-sport-group-title">Additional sport</div>
+              <div class="athlete-sport-grid">
+                <label class="athlete-sport-option"><input type="checkbox" name="sports" value="other" id="otherSportCheck"><span class="athlete-sport-icon">＋</span><span class="athlete-sport-copy"><b>Other sport</b><small>Suggest a discipline</small></span><span class="athlete-sport-check">✓</span></label>
+              </div>
+              <div class="athlete-field" id="otherSportField" style="margin-top:10px" hidden><label for="otherSportDetail">Which sport?</label><input id="otherSportDetail" type="text" maxlength="80" placeholder="Enter the sport you want to add"></div>
+            </div>
+
+            <div class="athlete-consent"><input id="athleteConsent" type="checkbox" required><label for="athleteConsent">I confirm that the information supplied is accurate and agree that EKSUMSA Sports may use my details to coordinate athlete registration, team communication and sporting events. My contact details will not be displayed in the public directory.</label></div>
+            <div class="athlete-submit-row">
+              <button class="athlete-submit" id="athleteSubmitButton" type="submit">Submit athlete registration <span>↗</span></button>
+              <span class="athlete-submit-note">Your registration is reviewed before your profile appears on official athlete lists.</span>
+            </div>
+            <div class="athlete-form-status" id="athleteFormStatus" role="status" aria-live="polite"></div>
+            <div class="athlete-honeypot" aria-hidden="true"><label for="athleteWebsite">Leave this blank</label><input id="athleteWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          </form>
+        </section>
+
+        <aside class="athlete-aside">
+          <div class="athlete-aside-card dark"><div class="eyebrow">EKSUMSA Sports · 2026/27</div><h3>One roster.<br>Every sport.</h3><p>Register once, choose multiple sports, and build a stronger picture of the athletes across the association.</p></div>
+          <div class="athlete-aside-card"><h4>How it works</h4><div class="athlete-privacy-list">
+            <div class="athlete-privacy-row"><i>1</i><span><b>Register once.</b> Add your student details and choose all the sports you participate in.</span></div>
+            <div class="athlete-privacy-row"><i>2</i><span><b>We review it.</b> The Sports Directorate checks the details before activating your selected sports.</span></div>
+            <div class="athlete-privacy-row"><i>3</i><span><b>Get on the roster.</b> Approved athletes can be selected for competition records and match/event coverage.</span></div>
+          </div></div>
+          <div class="athlete-aside-card"><h4>Your details stay protected</h4><div class="athlete-privacy-list">
+            <div class="athlete-privacy-row"><i>✓</i><span>WhatsApp number, email and student number are available only to authorised Sports administrators.</span></div>
+            <div class="athlete-privacy-row"><i>✓</i><span>The public directory displays only approved athlete names, classes and sports.</span></div>
+            <div class="athlete-privacy-row"><i>✓</i><span>Football award records remain separate and are linked only when an official football roster identity exists.</span></div>
+          </div></div>
+        </aside>
+      </div>
+
+      <section class="athlete-directory">
+        <div class="athletes-intro"><div><div class="eyebrow">02 / The athlete community</div><h2>Meet the roster.</h2></div><p>Approved athletes will appear here by sport. New applications remain private until they have been reviewed.</p></div>
+        <div class="athlete-directory-card">
+          <div class="athlete-directory-tools">
+            <input id="athleteDirectorySearch" type="search" placeholder="Search an athlete by name or class" aria-label="Search athletes">
+            <select id="athleteDirectorySport" aria-label="Filter athletes by sport"><option value="all">All sports</option><option value="basketball">Basketball</option><option value="volleyball">Volleyball</option><option value="handball">Handball</option><option value="badminton">Badminton</option><option value="lawn_tennis">Lawn Tennis</option><option value="table_tennis">Table Tennis</option><option value="swimming">Swimming</option><option value="athletics">Athletics</option><option value="chess">Chess</option><option value="scrabble">Scrabble</option><option value="ludo">Ludo</option><option value="console_games">Console Games</option><option value="football">Football</option><option value="other">Other</option></select>
+          </div>
+          <div class="athlete-directory-grid" id="athleteDirectoryGrid"><div class="athlete-directory-empty"><b>The roster is taking shape.</b>Approved athlete profiles will appear here after registrations are reviewed.</div></div>
+          <div class="athlete-directory-foot" id="athleteDirectoryCount">Only approved athlete profiles are displayed. Contact details are never shown here.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer-main"><div class="footer-brand"><a class="brand" href="/"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a><p>One association. Every game. One home for EKSUMSA sporting culture.</p></div><div class="footer-bottom"><span>© <span id="year"></span> EKSUMSA Sports</span><a href="/">Back to sports hub ↗</a></div></div></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script>
+    (function(){
+      'use strict';
+      var cfg=window.EKSUMSA_SUPABASE_CONFIG||{};
+      var db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
+      var $=function(id){return document.getElementById(id);};
+      var sportLabels={football:'Football',basketball:'Basketball',volleyball:'Volleyball',badminton:'Badminton',lawn_tennis:'Lawn tennis',table_tennis:'Table tennis',swimming:'Swimming',chess:'Chess',scrabble:'Scrabble',ludo:'Ludo',console_games:'Console games',handball:'Handball',athletics:'Athletics',other:'Other sport'};
+      var directory=[];
+      function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+      function selectedSports(){return Array.from(document.querySelectorAll('input[name="sports"]:checked')).map(function(input){return input.value;});}
+      function updateSportSelection(){
+        var count=selectedSports().length;
+        $('selectedSportCount').textContent=count+' selected';
+        $('otherSportField').hidden=!$('otherSportCheck').checked;
+        $('otherSportDetail').required=$('otherSportCheck').checked;
+      }
+      document.querySelectorAll('input[name="sports"]').forEach(function(input){input.addEventListener('change',updateSportSelection);});
+      $('athleteRegistrationForm').addEventListener('submit',async function(event){
+        event.preventDefault();
+        var form=$('athleteRegistrationForm'),button=$('athleteSubmitButton'),status=$('athleteFormStatus');
+        var sports=selectedSports();
+        function showStatus(message,type){status.textContent=message;status.className='athlete-form-status show '+(type||'');}
+        if(!sports.length){showStatus('Select at least one sport before submitting.','error');return;}
+        if(!form.reportValidity())return;
+        if(!db){showStatus('Registration is temporarily unavailable. Please refresh and try again.','error');return;}
+        button.disabled=true;button.innerHTML='Submitting registration…';
+        status.className='athlete-form-status';
+        try{
+          var payload={
+            action:'register',
+            full_name:$('athleteFullName').value.trim(),
+            student_number:$('athleteStudentNumber').value.trim(),
+            whatsapp_number:$('athleteWhatsapp').value.trim(),
+            email:$('athleteEmail').value.trim(),
+            class_name:$('athleteClass').value,
+            sports:sports,
+            other_sport_detail:$('otherSportDetail').value.trim(),
+            website:$('athleteWebsite').value
+          };
+          var response=await fetch(cfg.url+'/functions/v1/athlete-registry',{
+            method:'POST',
+            headers:{'Content-Type':'application/json','apikey':cfg.publishableKey},
+            body:JSON.stringify(payload)
+          });
+          var result=await response.json().catch(function(){return {};});
+          if(!response.ok)throw new Error(result.error||'Could not submit your registration. Please try again.');
+          showStatus(result.message||'Your registration has been received.','success');
+          form.reset();updateSportSelection();
+          await loadDirectory();
+        }catch(error){showStatus(error.message||'Could not submit your registration. Please try again.','error');}
+        finally{button.disabled=false;button.innerHTML='Submit athlete registration <span>↗</span>';}
+      });
+      function renderDirectory(){
+        var query=$('athleteDirectorySearch').value.trim().toLowerCase();
+        var sport=$('athleteDirectorySport').value;
+        var rows=directory.filter(function(person){
+          var matchSport=sport==='all'||person.sport_keys.includes(sport);
+          var matchText=!query||(person.full_name+' '+person.class_name).toLowerCase().includes(query);
+          return matchSport&&matchText;
+        });
+        $('athleteDirectoryCount').textContent=directory.length
+          +' approved athlete '+(directory.length===1?'profile':'profiles')+' shown. Contact details are never displayed here.';
+        $('athleteDirectoryGrid').innerHTML=rows.length?rows.map(function(person){
+          var tags=person.sport_keys.map(function(key){return '<span>'+esc(sportLabels[key]||key)+'</span>';}).join('');
+          return '<article class="athlete-directory-person"><b>'+esc(person.full_name)+'</b><small>'+esc(person.class_name||'Class not listed')+'</small><div class="athlete-directory-tags">'+tags+'</div></article>';
+        }).join(''):'<div class="athlete-directory-empty"><b>No athletes found.</b>Try another sport or search term.</div>';
+      }
+      async function loadDirectory(){
+        if(!db)return;
+        var result=await db.from('sports_athlete_directory').select('athlete_id,full_name,class_name,sport_keys').order('full_name',{ascending:true});
+        if(result.error){$('athleteDirectoryGrid').innerHTML='<div class="athlete-directory-empty"><b>Roster unavailable.</b>Approved athlete profiles will appear here when the directory is available.</div>';return;}
+        directory=result.data||[];renderDirectory();
+      }
+      $('athleteDirectorySearch').addEventListener('input',renderDirectory);
+      $('athleteDirectorySport').addEventListener('change',renderDirectory);
+      $('year').textContent=String(new Date().getFullYear());
+      updateSportSelection();
+      loadDirectory();
+    })();
+  </script>
+  <script src="/mobile-nav.js"></script>
+</body>
+</html>
