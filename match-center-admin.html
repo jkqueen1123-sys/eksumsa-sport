@@ -32,6 +32,20 @@
     .athlete-admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
     .athlete-admin-actions button{padding:8px 11px;border:1px solid var(--line);background:#fff;color:var(--wine-800);font:600 9px var(--mono);cursor:pointer}
     .athlete-admin-actions button.approve{background:var(--wine-800);border-color:var(--wine-800);color:#fff}
+    .athlete-programming-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+    .athlete-programming-form{padding:17px;border:1px solid var(--line);background:#fff;border-radius:5px;display:grid;gap:10px}
+    .athlete-programming-form h3,.athlete-programming-lists h3{margin:0 0 4px;color:var(--wine-950);font:700 18px var(--display);text-transform:uppercase}
+    .athlete-programming-form .field{margin:0}
+    .athlete-programming-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+    .athlete-programming-lists>.full{grid-column:1/-1}
+    .athlete-programming-item{padding:12px;border:1px solid var(--line);background:#fff;margin-top:8px;border-radius:4px}
+    .athlete-programming-item b{display:block;color:var(--wine-950);font:700 15px var(--display);text-transform:uppercase}
+    .athlete-programming-item small{display:block;margin-top:5px;color:var(--muted);font:9px var(--mono);line-height:1.6}
+    .athlete-programming-item p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+    .athlete-programming-item select,.athlete-programming-item textarea{margin-top:7px;width:100%;padding:8px;border:1px solid #DDCED3;font:11px var(--sans)}
+    .athlete-programming-item button{margin-top:7px;padding:8px 10px;border:1px solid var(--wine-700);background:var(--wine-700);color:#fff;font:600 8px var(--mono);text-transform:uppercase;cursor:pointer}
+    @media(max-width:760px){.athlete-programming-grid,.athlete-programming-lists{grid-template-columns:1fr}.athlete-programming-lists>.full{grid-column:auto}}
+
     .athlete-admin-contact{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font:10px var(--mono)}
     .athlete-admin-contact a{color:var(--wine-700);text-decoration:underline;text-underline-offset:3px}
 
@@ -71,6 +85,39 @@
         <div class="field" style="max-width:420px;margin:14px 0"><label for="athleteRegistrySearch">Find an athlete</label><input id="athleteRegistrySearch" type="search" placeholder="Search by name, class or student number"></div>
         <div id="athleteRegistryStatus" class="status" role="status">Athlete registrations will appear here.</div>
         <div id="athleteRegistryList"><p class="muted">Loading athlete registrations…</p></div>
+      </section>
+      <section class="card" id="athleteProgrammingPanel" hidden>
+        <div class="section-title">Athlete calendar &amp; engagement</div>
+        <div class="workspace-head"><div><h2>Publish training &amp; competitions</h2><p class="muted">Updates appear automatically on the private dashboards of approved athletes in the selected sport.</p></div></div>
+        <div class="athlete-programming-grid">
+          <form id="trainingPublishForm" class="athlete-programming-form">
+            <h3>Training session</h3>
+            <div class="field"><label for="trainingSport">Sport</label><select id="trainingSport" required></select></div>
+            <div class="field"><label for="trainingTitle">Session title</label><input id="trainingTitle" maxlength="120" required placeholder="e.g. Thursday training"></div>
+            <div class="field"><label for="trainingStarts">Start date &amp; time</label><input id="trainingStarts" type="datetime-local" required></div>
+            <div class="field"><label for="trainingEnds">End date &amp; time</label><input id="trainingEnds" type="datetime-local"></div>
+            <div class="field"><label for="trainingVenue">Venue</label><input id="trainingVenue" maxlength="160" placeholder="Training venue"></div>
+            <div class="field"><label for="trainingDescription">Details</label><textarea id="trainingDescription" maxlength="1200" rows="3" placeholder="What should athletes know?"></textarea></div>
+            <button class="btn" type="submit" id="publishTrainingButton">Publish training session</button>
+          </form>
+          <form id="competitionPublishForm" class="athlete-programming-form">
+            <h3>Upcoming competition</h3>
+            <div class="field"><label for="competitionSport">Sport</label><select id="competitionSport" required></select></div>
+            <div class="field"><label for="competitionTitle">Competition name</label><input id="competitionTitle" maxlength="140" required placeholder="Competition name"></div>
+            <div class="field"><label for="competitionStarts">Competition date &amp; time</label><input id="competitionStarts" type="datetime-local" required></div>
+            <div class="field"><label for="competitionDeadline">Registration deadline</label><input id="competitionDeadline" type="datetime-local"></div>
+            <div class="field"><label for="competitionVenue">Venue</label><input id="competitionVenue" maxlength="160" placeholder="Venue"></div>
+            <div class="field"><label for="competitionLink">Registration / information link</label><input id="competitionLink" type="url" maxlength="500" placeholder="https://…"></div>
+            <div class="field"><label for="competitionDescription">Details</label><textarea id="competitionDescription" maxlength="1200" rows="3" placeholder="Competition information for athletes"></textarea></div>
+            <button class="btn" type="submit" id="publishCompetitionButton">Publish competition</button>
+          </form>
+        </div>
+        <div class="status" id="athleteProgrammingStatus" role="status">Training sessions and competitions are targeted to athletes approved for that sport.</div>
+        <div class="athlete-programming-lists">
+          <div><h3>Published training</h3><div id="adminTrainingList"></div></div>
+          <div><h3>Upcoming competitions</h3><div id="adminCompetitionList"></div></div>
+          <div class="full"><h3>Athlete suggestions</h3><div id="adminSuggestionList"></div></div>
+        </div>
       </section>
       <div class="layout">
         <aside>
