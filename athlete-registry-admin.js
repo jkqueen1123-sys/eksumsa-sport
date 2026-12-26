@@ -6,8 +6,9 @@
     :null);
   var $=function(id){return document.getElementById(id);};
   var panel=$('athleteRegistryPanel');
+  var programmingPanel=$('athleteProgrammingPanel');
   if(!panel)return;
-  var records=[];
+  var records=[],programming={training:[],competitions:[],suggestions:[]};
   var loaded=false;
   function esc(value){
     return String(value==null?'':value).replace(/[&<>"']/g,function(c){
@@ -62,9 +63,14 @@
       }).join('');
       var phone=String(a.whatsapp_number||'').replace(/[^0-9]/g,'');
       var isPending=a.registration_status==='pending'||(a.sports_athlete_sports||[]).some(function(s){return s.status==='pending';});
+      var account=(a.sports_athlete_accounts||[])[0],accountActive=account&&account.status==='active';
       var actions=isPending
         ?'<div class="athlete-admin-actions"><button class="approve" type="button" data-athlete-review="approve" data-athlete-id="'+esc(a.id)+'">Approve registration</button><button type="button" data-athlete-review="reject" data-athlete-id="'+esc(a.id)+'">Reject pending sports</button></div>'
-        :'<div class="athlete-admin-meta">Registration: '+esc(a.registration_status)+'</div>';
+        :accountActive
+          ?'<div class="athlete-admin-meta">Registration approved · Athlete dashboard access active</div>'
+          :a.registration_status==='approved'
+            ?'<div class="athlete-admin-actions"><button class="approve" type="button" data-athlete-review="grant" data-athlete-id="'+esc(a.id)+'">Issue dashboard access</button></div>'
+            :'<div class="athlete-admin-meta">Registration: '+esc(a.registration_status)+'</div>';
       return '<article class="athlete-admin-card" data-search="'+esc([a.full_name,a.student_number,a.class_name,a.email,a.whatsapp_number].join(' ').toLowerCase())+'">'
         +'<div class="athlete-admin-head"><div><h3>'+esc(a.full_name)+'</h3><div class="athlete-admin-meta">'+esc(a.class_name)+' · '+esc(a.student_number||'Football roster')+' · '+(a.source==='football_roster'?'Football roster':'Self-registration')+'</div></div>'
         +'<span class="tag '+(isPending?'pending':'good')+'">'+esc(a.registration_status)+'</span></div>'
@@ -75,6 +81,91 @@
     if(!loaded&&!records.length)setStatus('No athlete registrations have been submitted yet.');
     else setStatus('Showing '+visible.length+' of '+records.length+' athlete registrations.');
   }
+  function dateTime(value){
+    var d=new Date(value);
+    return Number.isFinite(d.getTime())?d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Date TBC';
+  }
+  function fillSportOptions(){
+    var options=Object.keys({
+      football:1,basketball:1,volleyball:1,badminton:1,lawn_tennis:1,table_tennis:1,
+      swimming:1,chess:1,scrabble:1,ludo:1,console_games:1,handball:1,athletics:1,other:1
+    }).map(function(key){return '<option value="'+key+'">'+esc(sportLabels(key))+'</option>';}).join('');
+    if($('trainingSport'))$('trainingSport').innerHTML=options;
+    if($('competitionSport'))$('competitionSport').innerHTML=options;
+  }
+  function renderProgramming(){
+    if(!programmingPanel)return;
+    $('adminTrainingList').innerHTML=programming.training.length?programming.training.map(function(row){
+      return '<article class="athlete-programming-item"><b>'+esc(row.title)+'</b><small>'+esc(sportLabels(row.sport_key))+' · '+esc(dateTime(row.starts_at))+' · '+esc(row.venue||'Venue TBC')+' · '+esc(row.status)+'</small>'+(row.description?'<p>'+esc(row.description)+'</p>':'')+'</article>';
+    }).join(''):'<p class="muted">No training sessions published yet.</p>';
+    $('adminCompetitionList').innerHTML=programming.competitions.length?programming.competitions.map(function(row){
+      return '<article class="athlete-programming-item"><b>'+esc(row.name)+'</b><small>'+esc(sportLabels(row.sport_key))+' · '+esc(dateTime(row.starts_at))+' · '+esc(row.venue||'Venue TBC')+' · '+esc(row.status)+'</small>'+(row.description?'<p>'+esc(row.description)+'</p>':'')+(row.registration_url?'<p><a href="'+esc(row.registration_url)+'" target="_blank" rel="noopener">Registration link ↗</a></p>':'')+'</article>';
+    }).join(''):'<p class="muted">No upcoming competitions published yet.</p>';
+    $('adminSuggestionList').innerHTML=programming.suggestions.length?programming.suggestions.map(function(row){
+      var person=Array.isArray(row.sports_athletes)?row.sports_athletes[0]:row.sports_athletes;
+      return '<article class="athlete-programming-item" data-suggestion-id="'+esc(row.id)+'"><b>'+esc(row.subject)+'</b><small>'+esc(person&&person.full_name||'Athlete')+' · '+esc(person&&person.class_name||'')+' · '+esc(row.category)+' · '+esc(dateTime(row.created_at))+'</small><p>'+esc(row.message)+'</p><select data-suggestion-status aria-label="Suggestion status"><option value="new" '+(row.status==='new'?'selected':'')+'>New</option><option value="reviewing" '+(row.status==='reviewing'?'selected':'')+'>Reviewing</option><option value="resolved" '+(row.status==='resolved'?'selected':'')+'>Resolved</option><option value="closed" '+(row.status==='closed'?'selected':'')+'>Closed</option></select><textarea data-suggestion-note rows="2" maxlength="1000" placeholder="Optional response for the athlete">'+esc(row.admin_note||'')+'</textarea><button type="button" data-save-suggestion>Update suggestion</button></article>';
+    }).join(''):'<p class="muted">No athlete suggestions have been submitted yet.</p>';
+  }
+  async function loadProgramming(){
+    if(!programmingPanel)return;
+    try{
+      fillSportOptions();
+      var result=await call('admin-programming-list');
+      programming=result;
+      programmingPanel.hidden=false;
+      renderProgramming();
+    }catch(error){
+      programmingPanel.hidden=true;
+      console.warn('Athlete programming tools unavailable:',error);
+    }
+  }
+  function dateToIso(value){return value?new Date(value).toISOString():null;}
+  if($('trainingPublishForm')){
+    $('trainingPublishForm').addEventListener('submit',async function(event){
+      event.preventDefault();
+      var button=$('publishTrainingButton');button.disabled=true;
+      try{
+        await call('save-training',{
+          sport_key:$('trainingSport').value,title:$('trainingTitle').value.trim(),
+          starts_at:dateToIso($('trainingStarts').value),ends_at:dateToIso($('trainingEnds').value),
+          venue:$('trainingVenue').value.trim(),description:$('trainingDescription').value.trim()
+        });
+        $('trainingPublishForm').reset();fillSportOptions();
+        $('athleteProgrammingStatus').textContent='Training session published to approved athletes in that sport.';
+        await loadProgramming();
+      }catch(error){$('athleteProgrammingStatus').textContent=error.message||'Could not publish training session.';}
+      finally{button.disabled=false;}
+    });
+    $('competitionPublishForm').addEventListener('submit',async function(event){
+      event.preventDefault();
+      var button=$('publishCompetitionButton');button.disabled=true;
+      try{
+        await call('save-competition',{
+          sport_key:$('competitionSport').value,name:$('competitionTitle').value.trim(),
+          starts_at:dateToIso($('competitionStarts').value),registration_deadline:dateToIso($('competitionDeadline').value),
+          venue:$('competitionVenue').value.trim(),registration_url:$('competitionLink').value.trim(),
+          description:$('competitionDescription').value.trim(),status:'upcoming'
+        });
+        $('competitionPublishForm').reset();fillSportOptions();
+        $('athleteProgrammingStatus').textContent='Competition published to approved athletes in that sport.';
+        await loadProgramming();
+      }catch(error){$('athleteProgrammingStatus').textContent=error.message||'Could not publish competition.';}
+      finally{button.disabled=false;}
+    });
+    $('adminSuggestionList').addEventListener('click',async function(event){
+      var button=event.target.closest('[data-save-suggestion]');
+      if(!button)return;
+      var card=button.closest('[data-suggestion-id]');button.disabled=true;
+      try{
+        await call('update-suggestion',{
+          id:card.dataset.suggestionId,status:card.querySelector('[data-suggestion-status]').value,
+          admin_note:card.querySelector('[data-suggestion-note]').value.trim()
+        });
+        $('athleteProgrammingStatus').textContent='Suggestion updated. The athlete will see your response in their dashboard.';
+        await loadProgramming();
+      }catch(error){$('athleteProgrammingStatus').textContent=error.message||'Could not update suggestion.';button.disabled=false;}
+    });
+  }
   async function load(){
     if(!db){panel.hidden=true;return;}
     try{
@@ -83,6 +174,7 @@
       records=result.athletes||[];
       loaded=true;
       render();
+      await loadProgramming();
     }catch(error){
       panel.hidden=true;
       if(/only sports administrators|authorised sports directorate/i.test(error.message))return;
@@ -97,8 +189,9 @@
     var athleteId=button.dataset.athleteId;
     var label=button.closest('.athlete-admin-card').querySelector('h3').textContent;
     if(decision==='reject'&&!confirm('Reject the pending sport registrations for '+label+'?'))return;
+    if(decision==='grant'&&!confirm('Issue athlete dashboard access to '+label+' using the registered email address?'))return;
     button.disabled=true;
-    setStatus(decision==='approve'?'Approving athlete registration…':'Rejecting pending sports…');
+    setStatus(decision==='approve'?'Approving athlete registration…':decision==='grant'?'Issuing athlete dashboard access…':'Rejecting pending sports…');
     try{
       var result=await call('review',{athlete_id:athleteId,decision:decision});
       setStatus(result.message||'Registration reviewed.');
@@ -114,7 +207,7 @@
     });
     db.auth.onAuthStateChange(function(event,session){
       if(event==='SIGNED_IN'&&session)load();
-      else if(event==='SIGNED_OUT'){panel.hidden=true;records=[];loaded=false;}
+      else if(event==='SIGNED_OUT'){panel.hidden=true;records=[];loaded=false;if(programmingPanel)programmingPanel.hidden=true;}
     });
   }
 })();
