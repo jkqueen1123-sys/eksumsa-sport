@@ -76,6 +76,117 @@ async function requireSportsAdmin(req: Request, admin: any, anon: any) {
   return { user, role: adminResult.data.role };
 }
 
+
+async function provisionAthleteAccount(admin: any, athleteId: string, redirectTo: string) {
+  const athleteResult = await admin.from("sports_athletes")
+    .select("id,email,registration_status,football_player_id")
+    .eq("id", athleteId)
+    .single();
+  if (athleteResult.error) throw athleteResult.error;
+  const athlete = athleteResult.data;
+  if (athlete.registration_status !== "approved") throw new Error("Approve the athlete registration before granting dashboard access.");
+  const email = String(athlete.email ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("A valid email address is required before dashboard access can be issued.");
+
+  const existingAccount = await admin.from("sports_athlete_accounts")
+    .select("athlete_id,user_id,status")
+    .eq("athlete_id", athleteId)
+    .maybeSingle();
+  if (existingAccount.error) throw existingAccount.error;
+  if (existingAccount.data?.status === "active") return { invited: false, already_active: true };
+  if (existingAccount.data?.status === "revoked") {
+    const update = await admin.from("sports_athlete_accounts")
+      .update({ status: "active", updated_at: new Date().toISOString() })
+      .eq("athlete_id", athleteId);
+    if (update.error) throw update.error;
+    return { invited: false, reactivated: true };
+  }
+
+  const adminEmail = await admin.from("admin_users")
+    .select("email").ilike("email", email).maybeSingle();
+  if (adminEmail.error) throw adminEmail.error;
+  if (adminEmail.data) throw new Error("This email is already assigned to a Sports administrator. Use a separate athlete email address.");
+
+  const usersResult = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (usersResult.error) throw usersResult.error;
+  let authUser = (usersResult.data?.users ?? []).find((u: any) =>
+    String(u.email ?? "").trim().toLowerCase() === email
+  );
+
+  if (authUser) {
+    const existingAccountForUser = await admin.from("sports_athlete_accounts")
+      .select("athlete_id").eq("user_id", authUser.id).maybeSingle();
+    if (existingAccountForUser.error) throw existingAccountForUser.error;
+    if (existingAccountForUser.data && existingAccountForUser.data.athlete_id !== athleteId) {
+      throw new Error("This email is already linked to another athlete account.");
+    }
+
+    const sportsRole = await admin.from("sports_user_roles")
+      .select("role,player_id,is_active")
+      .eq("user_id", authUser.id)
+      .maybeSingle();
+    if (sportsRole.error) throw sportsRole.error;
+    if (sportsRole.data && sportsRole.data.role !== "player") {
+      throw new Error("This email is already used for a staff or administrator account. Use a separate athlete email address.");
+    }
+    if (sportsRole.data && athlete.football_player_id && sportsRole.data.player_id !== athlete.football_player_id) {
+      throw new Error("This email is already linked to a different football player profile.");
+    }
+    if (!authUser.email_confirmed_at) {
+      throw new Error("An account already exists for this email but its address has not been verified. Contact the Sports Directorate to resolve it.");
+    }
+  } else {
+    const invite = await admin.auth.admin.inviteUserByEmail(email, {
+      data: { athlete_portal: true, athlete_id: athleteId },
+      redirectTo,
+    });
+    if (invite.error || !invite.data.user) {
+      const msg = invite.error?.message ?? "Could not send the athlete access invitation.";
+      throw new Error(/already|registered|exists/i.test(msg)
+        ? "An account already exists for this email. Contact the Sports Directorate to link it safely."
+        : msg);
+    }
+    authUser = invite.data.user;
+  }
+
+  const link = await admin.from("sports_athlete_accounts").insert({
+    athlete_id: athleteId,
+    user_id: authUser.id,
+    email,
+    status: "active",
+    invited_at: new Date().toISOString(),
+    activated_at: authUser.email_confirmed_at ? new Date().toISOString() : null,
+  });
+  if (link.error) throw link.error;
+  return { invited: !authUser.email_confirmed_at, already_active: false };
+}
+
+async function requireAthleteAccount(req: Request, admin: any, anon: any) {
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token || token === authHeader) return { error: json({ error: "Sign in to open your athlete dashboard." }, 401) };
+  const userResult = await anon.auth.getUser(token);
+  const user = userResult.data?.user;
+  if (userResult.error || !user?.email) return { error: json({ error: "Your session has expired. Sign in again." }, 401) };
+  const account = await admin.from("sports_athlete_accounts")
+    .select("athlete_id,email,status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (account.error) throw account.error;
+  if (!account.data || account.data.status !== "active") {
+    return { error: json({ error: "Athlete dashboard access has not been activated for this account. Your registration may still be under review." }, 403) };
+  }
+  const athlete = await admin.from("sports_athletes")
+    .select("id,full_name,student_number,class_name,registration_status,football_player_id")
+    .eq("id", account.data.athlete_id)
+    .maybeSingle();
+  if (athlete.error) throw athlete.error;
+  if (!athlete.data || athlete.data.registration_status !== "approved") {
+    return { error: json({ error: "Your athlete registration is not currently approved." }, 403) };
+  }
+  return { user, account: account.data, athlete: athlete.data };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -154,6 +265,9 @@ Deno.serve(async (req: Request) => {
       if (saved.data?.status === "needs_review") {
         return json({ error: "We found a possible existing football record with the same name and class. Please contact the Sports Directorate so your profiles can be linked correctly." }, 409);
       }
+      if (saved.data?.status === "matric_already_registered") {
+        return json({ error: "This matric number has already been used for an athlete registration. Each student can register only once. Contact the Sports Directorate if you need a correction." }, 409);
+      }
       if (saved.data?.status === "already_registered") {
         return json({ error: "This student number is already registered for the selected sport or sports." }, 409);
       }
@@ -164,13 +278,126 @@ Deno.serve(async (req: Request) => {
       }, 201);
     }
 
-    if (action === "admin-list" || action === "review") {
+    if (action === "dashboard") {
+      const auth = await requireAthleteAccount(req, admin, anon);
+      if (auth.error) return auth.error;
+      const athleteId = auth.athlete.id;
+      const sportsResult = await admin.from("sports_athlete_sports")
+        .select("sport_key,status,other_sport_detail")
+        .eq("athlete_id", athleteId)
+        .order("sport_key");
+      if (sportsResult.error) throw sportsResult.error;
+      const approvedSports = (sportsResult.data ?? []).filter((s: any) => s.status === "approved").map((s: any) => s.sport_key);
+      const [training, competitions, suggestions] = await Promise.all([
+        approvedSports.length ? admin.from("sports_training_sessions")
+          .select("id,sport_key,title,description,venue,starts_at,ends_at,status")
+          .in("sport_key", approvedSports)
+          .eq("status", "scheduled")
+          .gte("starts_at", new Date(Date.now() - 86400000).toISOString())
+          .order("starts_at").limit(100) : Promise.resolve({data:[],error:null}),
+        approvedSports.length ? admin.from("sports_upcoming_competitions")
+          .select("id,sport_key,name,description,venue,starts_at,registration_deadline,registration_url,status")
+          .in("sport_key", approvedSports)
+          .in("status", ["upcoming","registration_open","confirmed"])
+          .gte("starts_at", new Date(Date.now() - 86400000).toISOString())
+          .order("starts_at").limit(100) : Promise.resolve({data:[],error:null}),
+        admin.from("sports_athlete_suggestions")
+          .select("id,category,subject,message,status,created_at,admin_note")
+          .eq("athlete_id", athleteId).order("created_at",{ascending:false}).limit(10)
+      ]);
+      if (training.error) throw training.error;
+      if (competitions.error) throw competitions.error;
+      if (suggestions.error) throw suggestions.error;
+      await admin.from("sports_athlete_accounts")
+        .update({activated_at: new Date().toISOString(),updated_at:new Date().toISOString()})
+        .eq("athlete_id", athleteId).is("activated_at",null);
+      return json({
+        athlete: auth.athlete,
+        sports: sportsResult.data ?? [],
+        training: training.data ?? [],
+        competitions: competitions.data ?? [],
+        suggestions: suggestions.data ?? [],
+      });
+    }
+
+    if (action === "suggestion-create") {
+      const auth = await requireAthleteAccount(req, admin, anon);
+      if (auth.error) return auth.error;
+      const category = clean(body.category, 30);
+      const subject = clean(body.subject, 120);
+      const message = String(body.message ?? "").trim().slice(0, 2000);
+      if (!["training","competitions","facilities","welfare","other"].includes(category)
+          || subject.length < 3 || message.length < 10) {
+        return json({ error: "Choose a suggestion category and provide a subject and message of at least 10 characters." }, 400);
+      }
+      const saved = await admin.from("sports_athlete_suggestions").insert({
+        athlete_id: auth.athlete.id, category, subject, message,
+      }).select("id,category,subject,message,status,created_at").single();
+      if (saved.error) throw saved.error;
+      return json({ success: true, suggestion: saved.data });
+    }
+
+    if (action === "admin-list" || action === "review" || action === "admin-programming-list" || action === "save-training" || action === "save-competition" || action === "update-suggestion") {
       const auth = await requireSportsAdmin(req, admin, anon);
       if (auth.error) return auth.error;
 
+      if (action === "admin-programming-list") {
+        const [training, competitions, suggestions] = await Promise.all([
+          admin.from("sports_training_sessions").select("*").order("starts_at",{ascending:true}).limit(300),
+          admin.from("sports_upcoming_competitions").select("*").order("starts_at",{ascending:true}).limit(300),
+          admin.from("sports_athlete_suggestions")
+            .select("id,category,subject,message,status,admin_note,created_at,sports_athletes(full_name,class_name,student_number)")
+            .order("created_at",{ascending:false}).limit(300),
+        ]);
+        if (training.error) throw training.error;
+        if (competitions.error) throw competitions.error;
+        if (suggestions.error) throw suggestions.error;
+        return json({training:training.data??[],competitions:competitions.data??[],suggestions:suggestions.data??[]});
+      }
+
+      if (action === "save-training" || action === "save-competition") {
+        const sportKey = clean(body.sport_key,40);
+        const title = clean(body.title ?? body.name,140);
+        const startsAt = clean(body.starts_at,50);
+        const venue = clean(body.venue,160);
+        const description = clean(body.description,1200);
+        const endsAt = clean(body.ends_at,50);
+        const deadline = clean(body.registration_deadline,50);
+        if (!allowedSports.has(sportKey) || title.length < 2 || !Number.isFinite(Date.parse(startsAt))) {
+          return json({error:"Choose a sport, enter a title and provide a valid date and time."},400);
+        }
+        const common = {sport_key:sportKey,description:description||null,venue:venue||null,starts_at:new Date(startsAt).toISOString(),updated_at:new Date().toISOString()};
+        if(action==="save-training"){
+          const payload = {...common,title,ends_at:endsAt&&Number.isFinite(Date.parse(endsAt))?new Date(endsAt).toISOString():null,status:"scheduled",created_by:auth.user.id};
+          const saved = body.id
+            ? await admin.from("sports_training_sessions").update(payload).eq("id",clean(body.id,50)).select().single()
+            : await admin.from("sports_training_sessions").insert(payload).select().single();
+          if(saved.error)throw saved.error;
+          return json({success:true,record:saved.data});
+        }
+        const registrationUrl = clean(body.registration_url,500);
+        if(registrationUrl && !/^https:\/\//i.test(registrationUrl)) return json({error:"Competition registration links must use https."},400);
+        const payload = {...common,name:title,registration_deadline:deadline&&Number.isFinite(Date.parse(deadline))?new Date(deadline).toISOString():null,registration_url:registrationUrl||null,status:clean(body.status,30)||"upcoming",created_by:auth.user.id};
+        const saved = body.id
+          ? await admin.from("sports_upcoming_competitions").update(payload).eq("id",clean(body.id,50)).select().single()
+          : await admin.from("sports_upcoming_competitions").insert(payload).select().single();
+        if(saved.error)throw saved.error;
+        return json({success:true,record:saved.data});
+      }
+
+      if (action === "update-suggestion") {
+        const id = clean(body.id,50), status = clean(body.status,30), note = clean(body.admin_note,1000);
+        if(!["new","reviewing","resolved","closed"].includes(status)) return json({error:"Choose a valid suggestion status."},400);
+        const saved=await admin.from("sports_athlete_suggestions").update({
+          status,admin_note:note||null,reviewed_by:auth.user.id,reviewed_at:new Date().toISOString()
+        }).eq("id",id).select("id,status,admin_note").single();
+        if(saved.error)throw saved.error;
+        return json({success:true,suggestion:saved.data});
+      }
+
       if (action === "admin-list") {
         const result = await admin.from("sports_athletes")
-          .select("id,full_name,student_number,whatsapp_number,email,class_name,registration_status,source,football_player_id,created_at,sports_athlete_sports(sport_key,status,other_sport_detail)")
+          .select("id,full_name,student_number,whatsapp_number,email,class_name,registration_status,source,football_player_id,created_at,sports_athlete_sports(sport_key,status,other_sport_detail),sports_athlete_accounts(status)")
           .order("created_at", { ascending: false })
           .limit(500);
         if (result.error) throw result.error;
@@ -186,18 +413,22 @@ Deno.serve(async (req: Request) => {
       const athleteId = clean(body.athlete_id, 50);
       const decision = clean(body.decision, 20);
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(athleteId)
-          || !["approve", "reject"].includes(decision)) {
+          || !["approve", "reject", "grant"].includes(decision)) {
         return json({ error: "Choose a valid athlete registration and review decision." }, 400);
       }
 
       const athleteResult = await admin.from("sports_athletes")
-        .select("id,football_player_id,registration_status")
+        .select("id,football_player_id,registration_status,email")
         .eq("id", athleteId)
         .maybeSingle();
       if (athleteResult.error) throw athleteResult.error;
       if (!athleteResult.data) return json({ error: "Athlete registration not found." }, 404);
 
       const now = new Date().toISOString();
+      if (decision === "grant") {
+        const account = await provisionAthleteAccount(admin, athleteId, "https://eksumsa-sport.vercel.app/athlete-dashboard.html");
+        return json({success:true,account_invited:Boolean(account.invited),message:account.invited?"Athlete dashboard invitation sent.":"Athlete dashboard access is active."});
+      }
       const sportUpdate = await admin.from("sports_athlete_sports")
         .update({
           status: decision === "approve" ? "approved" : "rejected",
@@ -233,7 +464,19 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      return json({ success: true, message: decision === "approve" ? "Athlete registration approved." : "Pending sport registrations rejected." });
+      if (decision === "approve") {
+        const account = await provisionAthleteAccount(admin, athleteId, "https://eksumsa-sport.vercel.app/athlete-dashboard.html");
+        return json({
+          success: true,
+          account_invited: Boolean(account.invited),
+          message: account.invited
+            ? "Athlete approved. A dashboard invitation has been sent to the registered email address."
+            : account.already_active
+              ? "Athlete registration is approved and dashboard access is already active."
+              : "Athlete approved and dashboard access is active."
+        });
+      }
+      return json({ success: true, message: "Pending sport registrations rejected." });
     }
 
     return json({ error: "Unsupported athlete registration action." }, 400);
