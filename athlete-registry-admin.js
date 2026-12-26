@@ -64,10 +64,11 @@
       var phone=String(a.whatsapp_number||'').replace(/[^0-9]/g,'');
       var isPending=a.registration_status==='pending'||(a.sports_athlete_sports||[]).some(function(s){return s.status==='pending';});
       var account=(a.sports_athlete_accounts||[])[0],accountActive=account&&account.status==='active';
+      var accessLabel=accountActive?(account.activated_at?'Athlete dashboard access active':'Invitation sent · awaiting activation'):'';
       var actions=isPending
         ?'<div class="athlete-admin-actions"><button class="approve" type="button" data-athlete-review="approve" data-athlete-id="'+esc(a.id)+'">Approve registration</button><button type="button" data-athlete-review="reject" data-athlete-id="'+esc(a.id)+'">Reject pending sports</button></div>'
         :accountActive
-          ?'<div class="athlete-admin-meta">Registration approved · Athlete dashboard access active</div>'
+          ?'<div class="athlete-admin-meta">Registration approved · '+esc(accessLabel)+'</div>'
           :a.registration_status==='approved'
             ?'<div class="athlete-admin-actions"><button class="approve" type="button" data-athlete-review="grant" data-athlete-id="'+esc(a.id)+'">Issue dashboard access</button></div>'
             :'<div class="athlete-admin-meta">Registration: '+esc(a.registration_status)+'</div>';
