@@ -28,17 +28,35 @@ function allowedOrigin(origin: string) {
   return origin==="https://eksumsa-sport.vercel.app" || origin==="http://localhost:3000"
     || /^https:\/\/eksumsa-sport(?:-[a-z0-9-]+)?-jkqueen1123-9163s-projects\.vercel\.app$/.test(origin);
 }
-async function requireSuperAdmin(req: Request, admin: any, anon: any) {
+async function requireStaffApprover(req: Request, admin: any, anon: any) {
   const header=req.headers.get("Authorization")??"";
   const token=header.replace(/^Bearer\s+/i,"");
-  if(!token||token===header)return {error:json({error:"Sign in as the Sports super administrator."},401)};
+  if(!token||token===header)return {error:json({error:"Sign in with an authorised website committee account."},401)};
   const verified=await anon.auth.getUser(token);
   const user=verified.data?.user;
-  if(verified.error||!user?.email)return {error:json({error:"Your session has expired. Sign in again."},401)};
-  const row=await admin.from("admin_users").select("role,is_active").eq("email",String(user.email).trim().toLowerCase()).maybeSingle();
+  if(verified.error||!user?.id||!user?.email)return {error:json({error:"Your session has expired. Sign in again."},401)};
+  const row=await admin.from("staff_access_approvers")
+    .select("permission,is_active")
+    .eq("user_id",user.id)
+    .maybeSingle();
   if(row.error)throw row.error;
-  if(!row.data||row.data.role!=="super_admin"||!row.data.is_active)return {error:json({error:"Only the active Sports super administrator can review staff access requests."},403)};
-  return {user};
+  if(!row.data||!row.data.is_active)return {error:json({error:"This account is not authorised to approve website committee members."},403)};
+  if(row.data.permission==="super_admin"){
+    const adminRow=await admin.from("admin_users").select("role,is_active")
+      .eq("email",String(user.email).trim().toLowerCase()).maybeSingle();
+    if(adminRow.error)throw adminRow.error;
+    if(!adminRow.data||adminRow.data.role!=="super_admin"||!adminRow.data.is_active)
+      return {error:json({error:"Super administrator access is not active for this account."},403)};
+  }else if(row.data.permission==="committee_head"){
+    const staffRow=await admin.from("sports_user_roles").select("role,is_active")
+      .eq("user_id",user.id).maybeSingle();
+    if(staffRow.error)throw staffRow.error;
+    if(!staffRow.data||staffRow.data.role!=="staff"||!staffRow.data.is_active)
+      return {error:json({error:"Website committee head access is not active for this account."},403)};
+  }else{
+    return {error:json({error:"This account does not have an approved permission level."},403)};
+  }
+  return {user,permission:row.data.permission};
 }
 Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
@@ -87,8 +105,16 @@ Deno.serve(async(req:Request)=>{
       return json({success:true,message:"Your request has been received. The Sports Directorate will review it and email you if staff access is approved."},201);
     }
 
-    const auth=await requireSuperAdmin(req,admin,anon);
+    const auth=await requireStaffApprover(req,admin,anon);
     if(auth.error)return auth.error;
+
+    if(action==="my-access"){
+      return json({permission:auth.permission,email:auth.user.email});
+    }
+
+    if((action==="team-list"||action==="team-toggle")&&auth.permission!=="super_admin"){
+      return json({error:"Only the super administrator can manage or suspend website staff accounts."},403);
+    }
 
     if(action==="admin-list"){
       const result=await admin.from("staff_access_requests")
