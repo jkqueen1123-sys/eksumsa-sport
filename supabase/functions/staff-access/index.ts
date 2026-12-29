@@ -15,6 +15,13 @@ const corsHeaders = {
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {status, headers:corsHeaders});
 const clean = (v: unknown, max=120) => String(v ?? "").trim().replace(/\s+/g," ").slice(0,max);
 const normalizeMatric = (v: unknown) => clean(v,40).toUpperCase().replace(/[^A-Z0-9]/g,"");
+function generateTemporaryPassword() {
+  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+  const random=new Uint8Array(20);
+  crypto.getRandomValues(random);
+  return Array.from(random,function(byte){return alphabet[byte%alphabet.length];}).join("");
+}
+
 function normalizeWhatsapp(v: unknown) {
   let digits=clean(v,40).replace(/[^0-9+]/g,"");
   if(digits.startsWith("00"))digits="+"+digits.slice(2);
@@ -149,6 +156,47 @@ Deno.serve(async(req:Request)=>{
       return json({staff});
     }
 
+    if(action==="reset-temp-password"){
+      if(auth.permission!=="super_admin"){
+        return json({error:"Only the super administrator can issue or reset staff temporary passwords."},403);
+      }
+      const userId=clean(body.user_id,50);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)){
+        return json({error:"Choose a valid website staff account."},400);
+      }
+      const role=await admin.from("sports_user_roles")
+        .select("user_id,email,role,is_active").eq("user_id",userId).maybeSingle();
+      if(role.error)throw role.error;
+      if(!role.data||role.data.role!=="staff"||!role.data.is_active){
+        return json({error:"Only active website committee staff accounts can receive a temporary password."},404);
+      }
+      const userResult=await admin.auth.admin.getUserById(userId);
+      if(userResult.error||!userResult.data.user){
+        return json({error:"The staff account could not be found."},404);
+      }
+      const target=userResult.data.user;
+      const temporaryPassword=generateTemporaryPassword();
+      const metadata={
+        ...(target.user_metadata??{}),
+        must_change_password:true,
+        staff_portal:true
+      };
+      const updated=await admin.auth.admin.updateUserById(userId,{
+        password:temporaryPassword,
+        email_confirm:true,
+        user_metadata:metadata
+      });
+      if(updated.error)throw updated.error;
+      return json({
+        success:true,
+        account_email:role.data.email,
+        temporary_password:temporaryPassword,
+        requires_password_change:true,
+        email_sent:false,
+        message:"A new temporary password has been created. No email was sent. Share it securely with the staff member."
+      });
+    }
+
     if(action==="team-toggle"){
       const userId=clean(body.user_id,50);
       const enabled=body.is_active;
@@ -193,53 +241,77 @@ Deno.serve(async(req:Request)=>{
       const email=String(request.email).trim().toLowerCase();
       const existingAdmin=await admin.from("admin_users").select("email").ilike("email",email).maybeSingle();
       if(existingAdmin.error)throw existingAdmin.error;
-      if(existingAdmin.data)return json({error:"This email already belongs to a Sports administrator. Use another address for committee staff access."},409);
+      if(existingAdmin.data)return json({error:"This email already belongs to a Sports administrator. Use a different email address for website committee access."},409);
 
       const users=await admin.auth.admin.listUsers({page:1,perPage:1000});
       if(users.error)throw users.error;
       let authUser=(users.data?.users??[]).find((u:any)=>String(u.email??"").trim().toLowerCase()===email);
-      let invited=false;
+      let roleRow:any=null;
       if(authUser){
-        const roleRow=await admin.from("sports_user_roles").select("role,is_active").eq("user_id",authUser.id).maybeSingle();
-        if(roleRow.error)throw roleRow.error;
-        if(roleRow.data&&roleRow.data.role!=="staff"){
-          return json({error:"This email is already attached to another EKSUMSA account type. Use a separate email address for staff access."},409);
-        }
-        if(!authUser.email_confirmed_at){
-          return json({error:"This email already has an unverified account. Ask the applicant to verify it or use another email address."},409);
-        }
-        if(roleRow.data){
-          const activated=await admin.from("sports_user_roles").update({is_active:true,updated_at:now}).eq("user_id",authUser.id).eq("role","staff");
-          if(activated.error)throw activated.error;
-        }else{
-          const createdRole=await admin.from("sports_user_roles").insert({user_id:authUser.id,email,role:"staff",is_active:true,player_id:null});
-          if(createdRole.error)throw createdRole.error;
-        }
-      }else{
-        const invitation=await admin.auth.admin.inviteUserByEmail(email,{
-          data:{must_change_password:true,staff_portal:true,staff_access_request_id:requestId},
-          redirectTo:"https://eksumsa-sport.vercel.app/match-center-admin.html"
-        });
-        if(invitation.error||!invitation.data.user){
-          throw new Error(invitation.error?.message??"Could not send the staff invitation email.");
-        }
-        authUser=invitation.data.user;
-        invited=true;
-        const createdRole=await admin.from("sports_user_roles").insert({user_id:authUser.id,email,role:"staff",is_active:true,player_id:null});
-        if(createdRole.error){
-          await admin.auth.admin.deleteUser(authUser.id);
-          throw createdRole.error;
+        const roleResult=await admin.from("sports_user_roles")
+          .select("role,is_active").eq("user_id",authUser.id).maybeSingle();
+        if(roleResult.error)throw roleResult.error;
+        roleRow=roleResult.data;
+        if(roleRow&&roleRow.role!=="staff"){
+          return json({error:"This email is already attached to another EKSUMSA account type. Use a separate email address for website committee access."},409);
         }
       }
+
+      // Direct account setup: create/repair the Auth account without sending an invitation or confirmation email.
+      const temporaryPassword=generateTemporaryPassword();
+      const accountMetadata={
+        ...(authUser?.user_metadata??{}),
+        must_change_password:true,
+        staff_portal:true,
+        staff_access_request_id:requestId
+      };
+      if(authUser){
+        const repaired=await admin.auth.admin.updateUserById(authUser.id,{
+          password:temporaryPassword,
+          email_confirm:true,
+          user_metadata:accountMetadata
+        });
+        if(repaired.error)throw repaired.error;
+        authUser=repaired.data.user??authUser;
+      }else{
+        const created=await admin.auth.admin.createUser({
+          email,
+          password:temporaryPassword,
+          email_confirm:true,
+          user_metadata:accountMetadata
+        });
+        if(created.error||!created.data.user){
+          throw new Error(created.error?.message??"Could not create the staff account.");
+        }
+        authUser=created.data.user;
+      }
+
+      if(roleRow){
+        const activated=await admin.from("sports_user_roles")
+          .update({is_active:true,updated_at:now})
+          .eq("user_id",authUser.id).eq("role","staff");
+        if(activated.error)throw activated.error;
+      }else{
+        const createdRole=await admin.from("sports_user_roles").insert({
+          user_id:authUser.id,email,role:"staff",is_active:true,player_id:null
+        });
+        if(createdRole.error)throw createdRole.error;
+      }
+
       const approved=await admin.from("staff_access_requests").update({
         status:"approved",linked_user_id:authUser.id,reviewed_by:auth.user.id,reviewed_at:now,
         review_note:note||null,updated_at:now
       }).eq("id",requestId);
       if(approved.error)throw approved.error;
       return json({
-        success:true,invited,
-        message:invited?"Staff request approved. An invitation has been sent to the applicant's email.":"Staff request approved. The existing account has been granted staff access."
+        success:true,
+        account_email:email,
+        temporary_password:temporaryPassword,
+        requires_password_change:true,
+        email_sent:false,
+        message:"Staff request approved. No email was sent. Give the applicant this temporary password; they will be required to change it at first login."
       });
+
     }
     return json({error:"Unsupported staff access action."},400);
   }catch(error){
