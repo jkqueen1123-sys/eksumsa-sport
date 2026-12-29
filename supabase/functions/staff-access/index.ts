@@ -1,0 +1,174 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+const secretKey = secretKeysRaw ? JSON.parse(secretKeysRaw)["default"] : (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+const publishableKey = publishableKeysRaw ? JSON.parse(publishableKeysRaw)["default"] : (Deno.env.get("SUPABASE_ANON_KEY") ?? "");
+
+const corsHeaders = {
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Origin": "*",
+  "Content-Type": "application/json",
+};
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {status, headers:corsHeaders});
+const clean = (v: unknown, max=120) => String(v ?? "").trim().replace(/\s+/g," ").slice(0,max);
+const normalizeMatric = (v: unknown) => clean(v,40).toUpperCase().replace(/[^A-Z0-9]/g,"");
+function normalizeWhatsapp(v: unknown) {
+  let digits=clean(v,40).replace(/[^0-9+]/g,"");
+  if(digits.startsWith("00"))digits="+"+digits.slice(2);
+  if(digits.startsWith("0"))digits="+234"+digits.slice(1);
+  else if(digits.startsWith("234"))digits="+"+digits;
+  if(!digits.startsWith("+")&&/^\d{10,15}$/.test(digits))digits="+"+digits;
+  if(!/^\+[1-9]\d{9,14}$/.test(digits))throw new Error("Enter a valid WhatsApp number.");
+  return digits;
+}
+function allowedOrigin(origin: string) {
+  return origin==="https://eksumsa-sport.vercel.app" || origin==="http://localhost:3000"
+    || /^https:\/\/eksumsa-sport(?:-[a-z0-9-]+)?-jkqueen1123-9163s-projects\.vercel\.app$/.test(origin);
+}
+async function requireSuperAdmin(req: Request, admin: any, anon: any) {
+  const header=req.headers.get("Authorization")??"";
+  const token=header.replace(/^Bearer\s+/i,"");
+  if(!token||token===header)return {error:json({error:"Sign in as the Sports super administrator."},401)};
+  const verified=await anon.auth.getUser(token);
+  const user=verified.data?.user;
+  if(verified.error||!user?.email)return {error:json({error:"Your session has expired. Sign in again."},401)};
+  const row=await admin.from("admin_users").select("role,is_active").eq("email",String(user.email).trim().toLowerCase()).maybeSingle();
+  if(row.error)throw row.error;
+  if(!row.data||row.data.role!=="super_admin"||!row.data.is_active)return {error:json({error:"Only the active Sports super administrator can review staff access requests."},403)};
+  return {user};
+}
+Deno.serve(async(req:Request)=>{
+  if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
+  if(req.method!=="POST")return json({error:"Method not allowed."},405);
+  if(!supabaseUrl||!secretKey||!publishableKey)return json({error:"Staff access is temporarily unavailable."},500);
+  try{
+    const origin=req.headers.get("origin")??"";
+    if(origin&&!allowedOrigin(origin))return json({error:"This website is not allowed to submit staff requests."},403);
+    const body=await req.json();
+    const action=String(body.action??"");
+    const admin=createClient(supabaseUrl,secretKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    const anon=createClient(supabaseUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:false}});
+
+    if(action==="submit-request"){
+      if(clean(body.website,200))return json({success:true,message:"Your staff access request has been received."},201);
+      const fullName=clean(body.full_name,100);
+      const matric=clean(body.matric_number,40);
+      const normalized=normalizeMatric(matric);
+      const email=clean(body.email,254).toLowerCase();
+      let whatsapp="";
+      try{whatsapp=normalizeWhatsapp(body.whatsapp_number);}catch(_){return json({error:"Enter a valid WhatsApp number."},400);}
+      const className=clean(body.class_name,60);
+      const unit=clean(body.committee_unit,100);
+      const role=clean(body.committee_role,100);
+      const reason=clean(body.reason,600);
+      if(fullName.length<2||normalized.length<3||className.length<2||unit.length<2||role.length<2||!/^\S+@\S+\.\S+$/.test(email)){
+        return json({error:"Complete all required fields with valid details."},400);
+      }
+      const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")??"").split(",")[0].trim()||"unknown";
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+"|staff-access|"+supabaseUrl));
+      const ipHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+      const rate=await admin.rpc("consume_sports_athlete_registration_limit",{p_ip_hash:ipHash});
+      if(rate.error)throw rate.error;
+      if(rate.data!==true)return json({error:"Too many attempts from this connection. Please try again in a few minutes."},429);
+      const inserted=await admin.from("staff_access_requests").insert({
+        full_name:fullName,matric_number:matric,email,whatsapp_number:whatsapp,
+        class_name:className,committee_unit:unit,committee_role:role,reason:reason||null,status:"pending"
+      }).select("id").single();
+      if(inserted.error){
+        if(/duplicate key|staff_access_requests_matric_unique/i.test(inserted.error.message)||/staff_access_requests_email_unique/i.test(inserted.error.message)){
+          return json({error:"A staff access request already exists for this matric number or email address. Contact the Sports Directorate if you need to correct it."},409);
+        }
+        throw inserted.error;
+      }
+      return json({success:true,message:"Your request has been received. The Sports Directorate will review it and email you if staff access is approved."},201);
+    }
+
+    const auth=await requireSuperAdmin(req,admin,anon);
+    if(auth.error)return auth.error;
+
+    if(action==="admin-list"){
+      const result=await admin.from("staff_access_requests")
+        .select("id,full_name,matric_number,email,whatsapp_number,class_name,committee_unit,committee_role,reason,status,created_at,review_note,linked_user_id")
+        .order("created_at",{ascending:false}).limit(300);
+      if(result.error)throw result.error;
+      return json({requests:result.data??[]});
+    }
+
+    if(action==="review"){
+      const requestId=clean(body.request_id,50);
+      const decision=clean(body.decision,20);
+      const note=clean(body.review_note,500);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)||!["approve","reject"].includes(decision)){
+        return json({error:"Choose a valid staff request and decision."},400);
+      }
+      const found=await admin.from("staff_access_requests").select("*").eq("id",requestId).eq("status","pending").maybeSingle();
+      if(found.error)throw found.error;
+      if(!found.data)return json({error:"This request is no longer pending."},404);
+      const request=found.data;
+      const now=new Date().toISOString();
+      if(decision==="reject"){
+        const rejected=await admin.from("staff_access_requests").update({status:"rejected",reviewed_by:auth.user.id,reviewed_at:now,review_note:note||null,updated_at:now}).eq("id",requestId);
+        if(rejected.error)throw rejected.error;
+        return json({success:true,message:"Staff access request rejected."});
+      }
+
+      const email=String(request.email).trim().toLowerCase();
+      const existingAdmin=await admin.from("admin_users").select("email").ilike("email",email).maybeSingle();
+      if(existingAdmin.error)throw existingAdmin.error;
+      if(existingAdmin.data)return json({error:"This email already belongs to a Sports administrator. Use another address for committee staff access."},409);
+
+      const users=await admin.auth.admin.listUsers({page:1,perPage:1000});
+      if(users.error)throw users.error;
+      let authUser=(users.data?.users??[]).find((u:any)=>String(u.email??"").trim().toLowerCase()===email);
+      let invited=false;
+      if(authUser){
+        const roleRow=await admin.from("sports_user_roles").select("role,is_active").eq("user_id",authUser.id).maybeSingle();
+        if(roleRow.error)throw roleRow.error;
+        if(roleRow.data&&roleRow.data.role!=="staff"){
+          return json({error:"This email is already attached to another EKSUMSA account type. Use a separate email address for staff access."},409);
+        }
+        if(!authUser.email_confirmed_at){
+          return json({error:"This email already has an unverified account. Ask the applicant to verify it or use another email address."},409);
+        }
+        if(roleRow.data){
+          const activated=await admin.from("sports_user_roles").update({is_active:true,updated_at:now}).eq("user_id",authUser.id).eq("role","staff");
+          if(activated.error)throw activated.error;
+        }else{
+          const createdRole=await admin.from("sports_user_roles").insert({user_id:authUser.id,email,role:"staff",is_active:true,player_id:null});
+          if(createdRole.error)throw createdRole.error;
+        }
+      }else{
+        const invitation=await admin.auth.admin.inviteUserByEmail(email,{
+          data:{must_change_password:true,staff_portal:true,staff_access_request_id:requestId},
+          redirectTo:"https://eksumsa-sport.vercel.app/match-center-admin.html"
+        });
+        if(invitation.error||!invitation.data.user){
+          throw new Error(invitation.error?.message??"Could not send the staff invitation email.");
+        }
+        authUser=invitation.data.user;
+        invited=true;
+        const createdRole=await admin.from("sports_user_roles").insert({user_id:authUser.id,email,role:"staff",is_active:true,player_id:null});
+        if(createdRole.error){
+          await admin.auth.admin.deleteUser(authUser.id);
+          throw createdRole.error;
+        }
+      }
+      const approved=await admin.from("staff_access_requests").update({
+        status:"approved",linked_user_id:authUser.id,reviewed_by:auth.user.id,reviewed_at:now,
+        review_note:note||null,updated_at:now
+      }).eq("id",requestId);
+      if(approved.error)throw approved.error;
+      return json({
+        success:true,invited,
+        message:invited?"Staff request approved. An invitation has been sent to the applicant's email.":"Staff request approved. The existing account has been granted staff access."
+      });
+    }
+    return json({error:"Unsupported staff access action."},400);
+  }catch(error){
+    console.error("staff-access failed:",error);
+    return json({error:"We could not complete that request. Please try again or contact the Sports super administrator."},500);
+  }
+});
