@@ -45,6 +45,19 @@
     .staff-request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
     .staff-request-actions button{padding:8px 11px;border:1px solid var(--line);background:#fff;color:var(--wine-800);font:600 9px var(--mono);cursor:pointer}
     .staff-request-actions button.approve{background:var(--wine-800);border-color:var(--wine-800);color:#fff}
+    #staffAccessPanel{margin:16px 0}#staffAccessPanel[hidden]{display:none!important}
+    .staff-request-card{padding:15px;border:1px solid var(--line);background:var(--white);margin-top:10px;border-radius:5px}
+    .staff-request-head{display:flex;align-items:start;justify-content:space-between;gap:12px}
+    .staff-request-head h3{margin:0;color:var(--wine-950);font:700 18px var(--display);text-transform:uppercase}
+    .staff-request-head small,.staff-request-reviewed{display:block;margin-top:5px;color:var(--muted);font:9px var(--mono);line-height:1.6}
+    .staff-request-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;color:var(--muted);font-size:10px}
+    .staff-request-meta b{color:var(--wine-950)}
+    .staff-request-contact{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font:10px var(--mono)}
+    .staff-request-contact a{color:var(--wine-700);text-decoration:underline;text-underline-offset:3px}
+    .staff-request-reason{margin:10px 0 0;padding:10px;background:var(--blush-soft);color:var(--muted);font-size:10px;line-height:1.6}
+    .staff-request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+    .staff-request-actions button{padding:8px 11px;border:1px solid var(--line);background:#fff;color:var(--wine-800);font:600 9px var(--mono);cursor:pointer}
+    .staff-request-actions button.approve{background:var(--wine-800);border-color:var(--wine-800);color:#fff}
     .athlete-programming-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
     .athlete-programming-form{padding:17px;border:1px solid var(--line);background:#fff;border-radius:5px;display:grid;gap:10px}
     .athlete-programming-form h3,.athlete-programming-lists h3{margin:0 0 4px;color:var(--wine-950);font:700 18px var(--display);text-transform:uppercase}
@@ -88,7 +101,7 @@
       <div class="eyebrow">Secure sign-in</div><h2>Staff access</h2><p class="muted">Use the email address and temporary password issued by the EKSUMSA Sports super administrator.</p>
       <form id="signInForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" id="signInButton" type="submit">Sign in to match operations</button></form>
       <form id="passwordForm" class="hidden"><div class="field"><label for="newPassword">Create a private password (10+ characters)</label><input id="newPassword" type="password" minlength="10" required></div><div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="10" required></div><button class="btn" type="submit">Save password</button></form>
-      <div class="status" id="authStatus" role="status">Staff accounts are created by the super administrator. There is no public registration form.</div>
+      <div class="status" id="authStatus" role="status">Approved committee staff can sign in here. New staff members should request access first.</div><p class="muted" style="margin-top:12px;font-size:11px">New committee member? <a href="/staff-access.html" style="color:var(--wine-700);font-weight:700;text-decoration:underline;text-underline-offset:3px">Register for staff access ↗</a></p>
     </section>
     <section id="workspace" class="hidden">
       <div class="workspace-head"><div><div class="eyebrow">Match operations</div><h2 id="welcome" style="font:600 26px var(--display);letter-spacing:-.06em;margin:6px 0">Staff desk</h2><p class="muted">Select a fixture to manage its live coverage.</p></div><div class="actions" style="margin:0"><a class="btn secondary" href="/match-center.html">Public live page ↗</a><button class="btn secondary" id="signOutButton" type="button">Sign out</button></div></div>
@@ -132,6 +145,13 @@
           <div><h3>Upcoming competitions</h3><div id="adminCompetitionList"></div></div>
           <div class="full"><h3>Athlete suggestions</h3><div id="adminSuggestionList"></div></div>
         </div>
+      </section>
+      <section class="card" id="staffAccessPanel" hidden>
+        <div class="section-title">Staff access requests</div>
+        <div class="workspace-head"><div><h2>Committee staff registration</h2><p class="muted">Verify committee appointments before issuing access to the staff workspace.</p></div><div class="mini-stats"><div><small>Pending requests</small><strong id="staffPendingCount">0</strong></div></div></div>
+        <div class="field" style="max-width:420px;margin:14px 0"><label for="staffAccessSearch">Find a request</label><input id="staffAccessSearch" type="search" placeholder="Search by name, matric number, unit or role"></div>
+        <div id="staffAccessStatus" class="status" role="status">Staff access requests will appear here.</div>
+        <div id="staffAccessList"><p class="muted">Loading staff access requests…</p></div>
       </section>
       <section class="card" id="staffAccessPanel" hidden>
         <div class="section-title">Staff access requests</div>
