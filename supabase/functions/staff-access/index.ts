@@ -98,6 +98,54 @@ Deno.serve(async(req:Request)=>{
       return json({requests:result.data??[]});
     }
 
+    if(action==="team-list"){
+      const staffResult=await admin.from("sports_user_roles")
+        .select("user_id,email,role,is_active,created_at,updated_at")
+        .eq("role","staff")
+        .order("created_at",{ascending:false})
+        .limit(300);
+      if(staffResult.error)throw staffResult.error;
+      const ids=(staffResult.data??[]).map((row:any)=>row.user_id);
+      let requestRows:any[]=[];
+      if(ids.length){
+        const linked=await admin.from("staff_access_requests")
+          .select("linked_user_id,full_name,matric_number,class_name,committee_role,status,created_at")
+          .in("linked_user_id",ids);
+        if(linked.error)throw linked.error;
+        requestRows=linked.data??[];
+      }
+      const staff=(staffResult.data??[]).map((row:any)=>{
+        const request=requestRows.find((item:any)=>item.linked_user_id===row.user_id);
+        return {...row,full_name:request?.full_name??null,matric_number:request?.matric_number??null,
+          class_name:request?.class_name??null,committee_role:request?.committee_role??"Existing website staff",
+          request_status:request?.status??null};
+      });
+      return json({staff});
+    }
+
+    if(action==="team-toggle"){
+      const userId=clean(body.user_id,50);
+      const enabled=body.is_active;
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)
+        ||typeof enabled!=="boolean"){
+        return json({error:"Choose a valid staff account and access status."},400);
+      }
+      const existing=await admin.from("sports_user_roles")
+        .select("user_id,email,role,is_active")
+        .eq("user_id",userId).maybeSingle();
+      if(existing.error)throw existing.error;
+      if(!existing.data||existing.data.role!=="staff"){
+        return json({error:"Only website committee staff accounts can be changed here."},404);
+      }
+      const updated=await admin.from("sports_user_roles")
+        .update({is_active:enabled,updated_at:new Date().toISOString()})
+        .eq("user_id",userId).eq("role","staff")
+        .select("user_id,email,role,is_active").single();
+      if(updated.error)throw updated.error;
+      return json({success:true,staff:updated.data,
+        message:enabled?"Website committee access reactivated.":"Website committee access suspended."});
+    }
+
     if(action==="review"){
       const requestId=clean(body.request_id,50);
       const decision=clean(body.decision,20);
