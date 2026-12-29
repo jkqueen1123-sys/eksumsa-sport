@@ -154,7 +154,7 @@
     var request=requests.find(function(r){return r.id===button.dataset.headId;});if(!request)return;
     var decision=button.dataset.headDecision;
     var prompt=decision==='approve'
-      ?'Approve '+request.full_name+' as a website committee member and send the staff invitation?'
+      ?'Approve '+request.full_name+' as a website committee member and generate temporary login details?'
       :'Reject the website committee application from '+request.full_name+'?';
     if(!confirm(prompt))return;
     button.disabled=true;
