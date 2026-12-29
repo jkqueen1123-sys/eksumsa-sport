@@ -121,11 +121,14 @@
     return '<section class="mc-panel"><h2 class="mc-panel-title">Competition table <span class="mc-panel-kicker">'+esc(match.competition)+'</span></h2><div class="mc-table-wrap"><table class="mc-table"><thead><tr><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>'+standings.map(function(t,i){
       var current=t.team===match.home_team||t.team===match.away_team;
       return '<tr class="'+(current?'current':'')+'"><td><span class="position">'+(i+1)+'</span>'+esc(t.team)+'</td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.d+'</td><td>'+t.l+'</td><td>'+t.gf+'</td><td>'+t.ga+'</td><td>'+((t.gd>0?'+':'')+t.gd)+'</td><td><b>'+t.pts+'</b></td></tr>';
-    }).join('')+'</tbody></table></div><p class="mc-table-note">Calculated from completed, published matches in this competition. Win = 3 points; draw = 1 point.</p></section>';
+    }).join('')+'</tbody></table></div><p class="mc-table-note">Overall table calculated from completed, published football matches in this competition (win = 3 points; draw = 1). Group-specific tables require group assignments in the fixture data.</p></section>';
   }
   async function renderTab(){
     if(!match)return;
-    document.querySelectorAll('[data-tab]').forEach(function(button){button.classList.toggle('active',button.dataset.tab===tab);});
+    document.querySelectorAll('[data-tab]').forEach(function(button){
+      button.classList.toggle('active',button.dataset.tab===tab);
+      button.setAttribute('aria-selected',String(button.dataset.tab===tab));
+    });
     var content=$('detailContent');
     content.innerHTML='<div class="mc-skeleton"></div>';
     try{
