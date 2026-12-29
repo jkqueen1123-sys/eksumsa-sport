@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351020">
+  <meta name="description" content="Restricted EKSUMSA Sports super administrator console for website committee access and account control.">
+  <title>Super Administrator | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/super-admin.css">
+  <link rel="stylesheet" href="/mobile-polish.css?v=20261229-3">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>EKSUMSA Sports · Restricted administration</span><span>Website committee control</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>SUPER ADMINISTRATOR</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/match-center-admin.html">Staff desk</a><a href="/staff-access.html">Staff registration</a>
+      </nav>
+      <a class="nav-cta" href="/match-center-admin.html">Staff desk ↗</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+
+  <section class="super-hero">
+    <div class="wrap">
+      <div class="super-kicker"><span></span> Restricted area · Website committee</div>
+      <h1>Control<br><em>the access.</em></h1>
+      <p>Review website committee applications, grant staff access and manage existing website accounts from one place.</p>
+    </div>
+  </section>
+
+  <main class="super-main wrap">
+    <section id="superAuth" class="super-auth-wrap">
+      <div class="super-auth-card">
+        <div class="eyebrow">Super administrator authentication</div>
+        <h2>Sign in to the control room.</h2>
+        <p>This page is restricted to the active EKSUMSA Sports super administrator. Website committee staff cannot approve their own access or manage other accounts.</p>
+        <form id="superLoginForm" class="super-login-form">
+          <div class="super-field"><label for="superEmail">Administrator email</label><input id="superEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></div>
+          <div class="super-field"><label for="superPassword">Password</label><input id="superPassword" type="password" autocomplete="current-password" required></div>
+          <button class="super-primary" id="superLoginButton" type="submit">Enter super administrator console ↗</button>
+        </form>
+        <div class="super-auth-actions">
+          <button id="switchAccountButton" class="super-link-button" type="button" hidden>Use a different account</button>
+          <a href="/match-center-admin.html">Go to staff login ↗</a>
+        </div>
+        <div id="superAuthStatus" class="super-status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="superDashboard" hidden>
+      <div class="super-dashboard-head">
+        <div><div class="eyebrow">Super administrator / website committee</div><h2>Access management.</h2><p id="superSignedInAs">Signed in as administrator.</p></div>
+        <div class="super-head-actions"><button class="super-secondary" id="refreshSuperButton" type="button">Refresh data ↻</button><button class="super-secondary" id="superSignOutButton" type="button">Sign out</button></div>
+      </div>
+
+      <div class="super-stats">
+        <article class="super-stat"><small>Pending applications</small><strong id="superPendingCount">0</strong><span>Awaiting your decision</span></article>
+        <article class="super-stat"><small>Active website staff</small><strong id="superActiveCount">0</strong><span>Can access the staff desk</span></article>
+        <article class="super-stat"><small>Suspended accounts</small><strong id="superSuspendedCount">0</strong><span>Access currently disabled</span></article>
+      </div>
+
+      <section class="super-section" aria-labelledby="requestsTitle">
+        <div class="super-section-head">
+          <div><div class="eyebrow">01 / Approvals</div><h3 id="requestsTitle">Website committee applications</h3><p>Approve an application to create or activate its staff account and send an invitation when required.</p></div>
+          <div class="super-filter-group" role="group" aria-label="Filter applications">
+            <button type="button" class="super-filter active" data-request-filter="pending">Pending <span id="pendingPill">0</span></button>
+            <button type="button" class="super-filter" data-request-filter="all">All requests</button>
+          </div>
+        </div>
+        <div id="superRequests" class="super-request-list"></div>
+      </section>
+
+      <section class="super-section" aria-labelledby="staffAccountsTitle">
+        <div class="super-section-head">
+          <div><div class="eyebrow">02 / Account control</div><h3 id="staffAccountsTitle">Website committee accounts</h3><p>See who has access and suspend or restore an account when committee membership changes.</p></div>
+        </div>
+        <div id="superStaffAccounts" class="super-account-list"></div>
+      </section>
+      <div class="super-footer-note"><span>Restricted console · All account changes are verified by the server.</span><a href="/match-center-admin.html">Open staff desk ↗</a></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© <span id="superYear"></span> EKSUMSA Sports</span><a href="/">Back to public website ↗</a></div></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/super-admin.js"></script>
+  <script src="/mobile-nav.js?v=20261229-2"></script>
+</body>
+</html>
