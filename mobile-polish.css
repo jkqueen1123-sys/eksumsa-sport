@@ -1,0 +1,176 @@
+/* EKSUMSA SPORTS — final mobile usability layer
+   Load last on all pages. Fixes viewport navigation, form usability and overflow. */
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+img,svg,video,canvas,iframe{max-width:100%}
+button,input,select,textarea{max-width:100%}
+.wrap,.main,.athlete-dash-main,.staff-access-main{min-width:0;max-width:100%}
+body{overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+:where(button,a,input,select,textarea){-webkit-tap-highlight-color:rgba(83,21,46,.12)}
+@media(max-width:780px){
+  html{scroll-padding-top:76px}
+  body{font-size:14px}
+  .wrap{width:calc(100% - 32px)!important;max-width:720px}
+  .topline{height:auto;min-height:28px;padding:6px 0}
+  .topline .wrap{display:flex;gap:8px;align-items:center;line-height:1.4}
+  .topline .wrap span:first-child{font-size:8px;letter-spacing:.04em;white-space:normal}
+  .topline .wrap span:last-child{display:none}
+
+  /* Fixed menu must be positioned against the viewport, not trapped by header blur. */
+  .header{
+    position:sticky!important;top:0!important;z-index:1200!important;
+    height:auto!important;min-height:66px!important;overflow:visible!important;
+    transform:none!important;filter:none!important;perspective:none!important;contain:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .header .navrow{
+    position:relative!important;display:flex!important;align-items:center!important;
+    min-height:66px!important;gap:9px!important;overflow:visible!important;
+  }
+  .header .brand{min-width:0!important;max-width:calc(100% - 54px);gap:8px!important}
+  .header .brand-mark{width:36px!important;height:36px!important;flex:0 0 36px!important}
+  .header .brand-copy{min-width:0!important}
+  .header .brand-copy b{font-size:11px!important;white-space:nowrap!important}
+  .header .brand-copy small{font-size:6.5px!important;white-space:nowrap!important}
+  .header .nav-cta{display:none!important}
+  .header .menu-toggle{
+    display:inline-flex!important;position:relative!important;z-index:1202!important;
+    align-items:center!important;justify-content:center!important;flex:0 0 44px!important;
+    width:44px!important;height:44px!important;min-height:44px!important;margin-left:auto!important;
+    padding:8px!important;border:1px solid #E2D4D9!important;border-radius:5px!important;
+    background:#FFFCFA!important;color:var(--wine-800,#53152E)!important;
+  }
+  .header .navlinks{
+    display:none!important;position:fixed!important;
+    top:var(--mobile-nav-top,66px)!important;right:0!important;bottom:0!important;left:0!important;
+    z-index:1201!important;width:100vw!important;max-width:none!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:12px 22px max(24px,env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:0!important;white-space:normal!important;
+    background:#FFFCFA!important;border:0!important;border-top:1px solid #E8DDE0!important;
+    box-shadow:0 18px 40px rgba(38,11,24,.22)!important;
+  }
+  .header .navlinks.open{display:flex!important}
+  .header .navlinks a{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:52px!important;
+    margin:0!important;padding:14px 2px!important;border:0!important;border-bottom:1px solid #EEE5E7!important;
+    color:#421326!important;background:transparent!important;font:700 12px/1.35 var(--sans,Arial)!important;
+    letter-spacing:.055em!important;text-transform:uppercase!important;white-space:normal!important;
+  }
+  .header .navlinks a:last-child{border-bottom:0!important}
+  .header .navlinks a:after{display:none!important}
+  .header .navlinks a.active,.header .navlinks a:hover{color:#8A2D4C!important}
+  body.mobile-nav-open{overflow:hidden!important;overscroll-behavior:none!important}
+  .section-nav{position:relative!important;z-index:2!important;max-width:100%!important;overflow:hidden!important}
+  .section-nav .wrap{
+    display:flex!important;width:100%!important;max-width:none!important;min-width:0!important;
+    padding:0 16px!important;gap:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+    overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;
+  }
+  .section-nav a{flex:0 0 auto!important;min-height:42px!important;padding:12px 12px 10px!important;font-size:8px!important;white-space:nowrap!important}
+
+  /* Global layout: prevent grid children and long labels from forcing horizontal scroll. */
+  .grid,.layout,.hero-grid,.match-layout,.award-grid,.programme-grid,.principle-grid,
+  .news-card,.form-grid,.stats,.split,.rule-grid,.athlete-form-layout,.staff-access-grid,
+  .athlete-profile-strip,.athlete-suggestion-layout,.athlete-programming-grid,
+  .athlete-programming-lists{grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
+  .card,.panel,.programme,.match-card,.match-item,.athlete-form-card,.staff-access-card,
+  .athlete-dash-card,.athlete-auth-card,.athlete-directory-card{min-width:0!important;max-width:100%!important}
+  .card,.panel{padding:16px!important}
+  .section-head,.athletes-intro,.athlete-dash-section-head,.athlete-dash-top{
+    display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:9px!important;
+  }
+  .section-head p,.athlete-dash-section-head p{max-width:none!important}
+  h1,h2,h3,h4,p,small,label,a,button,td,th{overflow-wrap:anywhere}
+  p{line-height:1.65}
+
+  /* Forms: readable fields, no mobile browser zoom, full-width actions. */
+  form{min-width:0!important;max-width:100%!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+  select,textarea{
+    display:block;width:100%!important;max-width:100%!important;min-width:0!important;
+    min-height:48px!important;padding:12px 13px!important;font-size:16px!important;line-height:1.35!important;
+    border-radius:5px!important;
+  }
+  input[type=checkbox],input[type=radio]{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important}
+  button,.btn,.button,.staff-submit,.athlete-submit,.athlete-dash-button{
+    min-height:46px!important;max-width:100%;white-space:normal!important;line-height:1.35!important;
+  }
+  .field,.staff-field,.athlete-field,.athlete-auth-field{min-width:0!important;width:100%!important}
+  .staff-fields,.athlete-fields,.form-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+  .staff-field.wide,.athlete-field.wide,.field.full,.field.wide{grid-column:1!important}
+  .staff-access-main{padding:28px 0 48px!important}
+  .staff-access-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+  .staff-access-card{padding:clamp(16px,4.8vw,22px)!important}
+  .staff-access-card h2{font-size:clamp(28px,8vw,38px)!important;line-height:.98!important}
+  .staff-access-hero{padding:42px 0 36px!important}
+  .staff-access-hero h1{font-size:clamp(47px,12.8vw,70px)!important;line-height:.9!important;overflow-wrap:normal!important}
+  .staff-access-hero p{font-size:13px!important;line-height:1.65!important}
+  .staff-access-pills{gap:6px!important}
+  .staff-access-pills span{font-size:8px!important;line-height:1.4!important}
+  .staff-access-aside{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  .staff-aside-dark,.staff-aside-card{padding:18px!important;min-width:0!important}
+  .staff-consent{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;gap:9px!important;font-size:12px!important;line-height:1.55!important}
+  .staff-consent input{width:20px!important;height:20px!important;margin:1px 0 0!important}
+  .staff-submit{display:flex!important;width:100%!important;justify-content:center!important;margin-top:6px!important;font-size:11px!important}
+  .staff-form-status{font-size:12px!important;line-height:1.6!important;overflow-wrap:anywhere!important}
+  .staff-step{gap:9px!important}
+  .staff-step small{font-size:11px!important;line-height:1.5!important}
+
+  .athletes-hero{padding:46px 0 40px!important}
+  .athletes-hero h1{font-size:clamp(48px,13vw,74px)!important}
+  .athletes-main{padding:30px 0 48px!important}
+  .athlete-form-card,.athlete-directory-card{padding:16px!important}
+  .athlete-sport-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .athlete-sport-option{min-height:64px!important;padding:9px!important}
+  .athlete-submit{width:100%!important}
+  .athlete-directory-grid{grid-template-columns:minmax(0,1fr)!important}
+  .athlete-directory-tools{display:flex!important;flex-direction:column!important}
+  .athlete-directory-tools>*{width:100%!important}
+  .athlete-dash-main{padding:22px 0 52px!important}
+  .athlete-auth-card{padding:18px!important}
+  .athlete-event-card{grid-template-columns:58px minmax(0,1fr)!important}
+  .athlete-event-link{grid-column:2!important;justify-self:start!important}
+  .athlete-dash-button{width:100%!important}
+  .athlete-auth-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+
+  /* Public Match Centre and staff tools. */
+  .main{width:calc(100% - 32px)!important;max-width:720px!important;padding:22px 0 48px!important}
+  .match-core{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr)!important;gap:5px!important;padding:17px 9px!important}
+  .team{min-width:0!important;font-size:clamp(11px,3.3vw,15px)!important;text-align:center!important;overflow-wrap:anywhere!important}
+  .score strong{font-size:clamp(27px,8vw,37px)!important;white-space:nowrap!important}
+  .detail-grid{grid-template-columns:minmax(0,1fr)!important}
+  .layout{grid-template-columns:minmax(0,1fr)!important}
+  .filters,.filters-row,.tabbar,.toolbar{max-width:100%!important;min-width:0!important}
+  .filters,.tabbar{display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain!important}
+  .filters>* ,.tabbar>*{flex:0 0 auto!important}
+  .mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .table-scroll,.table-wrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+  .table-scroll table,.table-wrap table{min-width:580px!important}
+  .actions,.form-actions,.athlete-admin-actions,.staff-request-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  .actions>* ,.form-actions>*{flex:1 1 130px!important}
+  .event-row{display:flex!important;flex-wrap:wrap!important}
+  .vc-grid,.vc-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .vc-hero,.player-hero,.site-head{padding-top:34px!important;padding-bottom:30px!important}
+  .site-head h1,.vc-hero h1,.player-hero h1{font-size:clamp(42px,11vw,66px)!important;line-height:.92!important}
+  .footer-main,.footer-bottom{gap:12px!important}
+}
+@media(max-width:420px){
+  .wrap{width:calc(100% - 26px)!important}
+  .staff-access-card{padding:15px!important}
+  .staff-access-hero h1{font-size:clamp(43px,12vw,58px)!important}
+  .athlete-sport-grid{grid-template-columns:minmax(0,1fr)!important}
+  .match-core{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)!important}
+  .score strong{font-size:25px!important}
+  .mini-stats{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(min-width:781px){
+  .header .menu-toggle{display:none!important}
+  .header .navlinks{display:flex!important;position:static!important;max-height:none!important;overflow:visible!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
