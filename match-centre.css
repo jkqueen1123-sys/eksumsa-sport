@@ -203,3 +203,6 @@
 
 .mc-inline-link{padding:0;border:0;background:transparent;color:var(--mc-berry);font:700 8px var(--mono);letter-spacing:.07em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .mc-inline-link:hover{color:var(--mc-wine-dark)}
+
+.mc-status.attention{background:#F5EEE6;color:#86613A}
+.mc-match-card.needs-attention{border-top:3px solid #B98955}
