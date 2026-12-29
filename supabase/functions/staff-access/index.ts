@@ -71,7 +71,7 @@ Deno.serve(async(req:Request)=>{
       const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")??"").split(",")[0].trim()||"unknown";
       const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+"|staff-access|"+supabaseUrl));
       const ipHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-      const rate=await admin.rpc("consume_sports_athlete_registration_limit",{p_ip_hash:ipHash});
+      const rate=await admin.rpc("consume_staff_access_registration_limit",{p_ip_hash:ipHash});
       if(rate.error)throw rate.error;
       if(rate.data!==true)return json({error:"Too many attempts from this connection. Please try again in a few minutes."},429);
       const inserted=await admin.from("staff_access_requests").insert({
