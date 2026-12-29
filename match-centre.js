@@ -5,10 +5,16 @@
   var matches=[],view='all',sport='all',search='',channel=null,loading=false;
   var $=function(id){return document.getElementById(id);};
   var sportLabels={football:'Football',basketball:'Basketball',volleyball:'Volleyball',badminton:'Badminton',lawn_tennis:'Lawn Tennis',table_tennis:'Table Tennis',swimming:'Swimming',chess:'Chess',scrabble:'Scrabble',ludo:'Ludo',console_games:'Console Games',handball:'Handball',athletics:'Athletics',other:'Sport'};
-  var isLive=function(m){return m.status==='live'||m.status==='half_time';};
+  var isStaleLive=function(m){
+    if(!['live','half_time'].includes(m.status)||m.clock_running)return false;
+    var kickoff=new Date(m.kickoff_at).getTime();
+    return Number.isFinite(kickoff)&&Date.now()-kickoff>6*60*60*1000;
+  };
+  var isLive=function(m){return ['live','half_time'].includes(m.status)&&!isStaleLive(m);};
+  var needsAttention=function(m){return isStaleLive(m);};
   var isResult=function(m){return ['full_time','postponed','abandoned'].includes(m.status);};
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function statusLabel(status){return ({scheduled:'Upcoming',live:'Live',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[status]||String(status||'').replace(/_/g,' ');}
+  function statusLabel(m){if(needsAttention(m))return 'Update needed';return ({scheduled:'Upcoming',live:'Live',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[m.status]||String(m.status||'').replace(/_/g,' ');}
   function formatDate(value,withTime){
     if(!value)return 'Date to be confirmed';
     var d=new Date(value);
@@ -27,11 +33,11 @@
     return minute+(added?'+'+added:'')+"'";
   }
   function matchCard(m,index){
-    var live=isLive(m),scheduled=m.status==='scheduled',statusClass=live?'live':scheduled?'upcoming':m.status;
+    var live=isLive(m),attention=needsAttention(m),scheduled=m.status==='scheduled',statusClass=attention?'attention':live?'live':scheduled?'upcoming':m.status;
     var center=scheduled?'<strong class="vs">VS</strong><small>'+esc(formatDate(m.kickoff_at,true))+'</small>'
-      :'<strong>'+Number(m.home_score||0)+' – '+Number(m.away_score||0)+'</strong><small>'+(m.status==='live'?esc(clockText(m)):esc(statusLabel(m.status)))+'</small>';
-    return '<a class="mc-match-card '+(live?'is-live':'')+'" href="/match.html?id='+encodeURIComponent(m.id)+'" style="animation-delay:'+Math.min(index*35,210)+'ms">'
-      +'<div class="mc-match-top"><span class="mc-match-comp">'+esc(sportLabels[m.sport]||'Sport')+' · '+esc(m.competition||'Competition')+'</span><span class="mc-status '+statusClass+'">'+esc(statusLabel(m.status))+'</span></div>'
+      :'<strong>'+Number(m.home_score||0)+' – '+Number(m.away_score||0)+'</strong><small>'+(live?esc(clockText(m)):esc(attention?'Awaiting staff update':statusLabel(m)))+'</small>';
+    return '<a class="mc-match-card '+(live?'is-live':'')+(attention?' needs-attention':'')+'" href="/match.html?id='+encodeURIComponent(m.id)+'" style="animation-delay:'+Math.min(index*35,210)+'ms">'
+      +'<div class="mc-match-top"><span class="mc-match-comp">'+esc(sportLabels[m.sport]||'Sport')+' · '+esc(m.competition||'Competition')+'</span><span class="mc-status '+statusClass+'">'+esc(statusLabel(m))+'</span></div>'
       +'<div class="mc-match-body"><div class="mc-side"><span class="mc-crest">'+esc(initials(m.home_team))+'</span><span class="mc-team-name">'+esc(m.home_team)+'</span></div>'
       +'<div class="mc-score">'+center+'</div><div class="mc-side away"><span class="mc-crest">'+esc(initials(m.away_team))+'</span><span class="mc-team-name">'+esc(m.away_team)+'</span></div></div>'
       +'<div class="mc-match-bottom"><span>'+esc(m.venue||formatDate(m.kickoff_at,false))+'</span><span class="mc-card-arrow">↗</span></div></a>';
@@ -42,6 +48,7 @@
   function matchesFor(group){
     var rows=matches.filter(function(m){
       if(group==='live')return isLive(m);
+      if(group==='attention')return needsAttention(m);
       if(group==='upcoming')return m.status==='scheduled';
       if(group==='results')return isResult(m);
       return true;
@@ -54,7 +61,7 @@
     rows.sort(function(a,b){
       if(group==='upcoming')return new Date(a.kickoff_at)-new Date(b.kickoff_at);
       if(group==='results')return new Date(b.kickoff_at)-new Date(a.kickoff_at);
-      var av=isLive(a)?0:a.status==='scheduled'?1:2,bv=isLive(b)?0:b.status==='scheduled'?1:2;
+      var av=isLive(a)?0:a.status==='scheduled'?1:needsAttention(a)?2:3,bv=isLive(b)?0:b.status==='scheduled'?1:needsAttention(b)?2:3;
       if(av!==bv)return av-bv;
       return av===1?new Date(a.kickoff_at)-new Date(b.kickoff_at):new Date(b.kickoff_at)-new Date(a.kickoff_at);
     });
@@ -65,7 +72,7 @@
     return '<section class="mc-section" id="section-'+group+'"><div class="mc-section-head"><div class="mc-section-title"><h2>'+esc(title)+'</h2><small>'+esc(meta)+'</small></div></div><div class="mc-match-grid">'+rows.map(matchCard).join('')+'</div></section>';
   }
   function render(){
-    var all=matchesFor('all'),live=matchesFor('live'),upcoming=matchesFor('upcoming'),results=matchesFor('results');
+    var all=matchesFor('all'),live=matchesFor('live'),upcoming=matchesFor('upcoming'),attention=matchesFor('attention'),results=matchesFor('results');
     $('hubLiveCount').textContent=String(matches.filter(isLive).length);
     $('hubUpcomingCount').textContent=String(matches.filter(function(m){return m.status==='scheduled';}).length);
     $('hubResultsCount').textContent=String(matches.filter(isResult).length);
@@ -80,6 +87,7 @@
     var html='';
     if(view==='all')html=section('Live now','HAPPENING NOW',live,'live')
       +section('Upcoming fixtures','NEXT ON THE CALENDAR',upcoming,'upcoming')
+      +section('Awaiting match update','STATUS CONFIRMATION',attention,'attention')
       +section('Latest results','COMPLETED & FINAL',results,'results');
     else if(view==='live')html=section('Live matches','HAPPENING NOW',live,'live');
     else if(view==='upcoming')html=section('Upcoming fixtures','NEXT ON THE CALENDAR',upcoming,'upcoming');
