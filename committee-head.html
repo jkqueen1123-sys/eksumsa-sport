@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351020">
+  <meta name="description" content="Website committee head application review page for EKSUMSA Sports.">
+  <title>Website Committee Head | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/committee-head.css">
+  <link rel="stylesheet" href="/mobile-polish.css?v=20261229-3">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>EKSUMSA Sports · Website Committee</span><span>Committee head workspace</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>WEBSITE COMMITTEE</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/match-center-admin.html">Staff desk</a><a href="/super-admin.html">Super administrator</a>
+      </nav>
+      <a class="nav-cta" href="/match-center-admin.html">Staff desk ↗</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+
+  <section class="committee-head-hero"><div class="wrap">
+    <div class="committee-head-kicker">Website committee · Head workspace</div>
+    <h1>Build the team.<br><em>Approve the people.</em></h1>
+    <p>Review applications from new website committee members and approve or reject their access requests.</p>
+  </div></section>
+
+  <main class="committee-head-main wrap">
+    <section id="headLogin" class="committee-head-login">
+      <div class="committee-head-card">
+        <div class="eyebrow">Committee head sign-in</div>
+        <h2>Your approval workspace.</h2>
+        <p>Sign in with your existing website committee staff account. Only the appointed committee head can use this page.</p>
+        <form id="headLoginForm">
+          <div class="committee-field"><label for="headEmail">Staff email</label><input id="headEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></div>
+          <div class="committee-field"><label for="headPassword">Password</label><input id="headPassword" type="password" autocomplete="current-password" required></div>
+          <button class="committee-primary" id="headLoginButton" type="submit">Open committee approvals ↗</button>
+        </form>
+        <div id="headLoginStatus" class="committee-status" role="status" aria-live="polite"></div>
+        <p class="committee-login-foot"><a href="/match-center-admin.html">Back to staff login ↗</a></p>
+      </div>
+    </section>
+
+    <section id="headDashboard" hidden>
+      <div class="committee-head-bar">
+        <div><div class="eyebrow">Website committee head</div><h2>Member applications.</h2><p id="headSignedInAs">Signed in.</p></div>
+        <div class="committee-head-actions"><button type="button" class="committee-secondary" id="headRefresh">Refresh ↻</button><button type="button" class="committee-secondary" id="headSignOut">Sign out</button></div>
+      </div>
+      <div id="headNotice" class="committee-status" role="status" aria-live="polite"></div>
+      <div class="committee-head-counts"><div><small>Awaiting review</small><strong id="headPendingCount">0</strong></div><div><small>Total applications</small><strong id="headTotalCount">0</strong></div></div>
+      <section class="committee-head-list-section">
+        <div class="committee-list-heading"><div><div class="eyebrow">01 / Applications</div><h3>Website committee requests</h3><p>Approve verified applicants to create their website staff account and send an invitation.</p></div>
+          <div class="committee-filters"><button type="button" class="active" data-head-filter="pending">Pending</button><button type="button" data-head-filter="all">All</button></div>
+        </div>
+        <div id="headApplications" class="committee-applications"></div>
+      </section>
+      <p class="committee-head-footnote">Your access is limited to website committee application approvals. Full staff account management remains with the Sports super administrator.</p>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© <span id="headYear"></span> EKSUMSA Sports</span><a href="/match-center-admin.html">Return to staff desk ↗</a></div></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/committee-head.js"></script>
+  <script src="/mobile-nav.js?v=20261229-2"></script>
+</body>
+</html>
