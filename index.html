@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="/site-theme.css">
   <link rel="stylesheet" href="/mobile-responsive.css">
   <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/entry-portal.css">
 </head>
 <body>
   <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
@@ -72,6 +73,36 @@
             <div class="feature-match-actions"><a href="/match-center.html">Fixtures &amp; results ↗</a><a href="#programmes">Competitions ↗</a></div>
           </div>
         </aside>
+      </div>
+    </section>
+    <section class="entry-access" id="entry-access" aria-labelledby="entryAccessTitle">
+      <div class="wrap">
+        <div class="entry-access-head">
+          <div><div class="eyebrow">Your place in EKSUMSA sport</div><h2 id="entryAccessTitle">How are you joining us?</h2></div>
+          <p>One sports hub, with a clear entry point for every member of the community.</p>
+        </div>
+        <div class="entry-access-grid">
+          <article class="entry-access-card staff">
+            <div class="entry-access-top"><span class="entry-access-number">01 / STAFF &amp; COMMITTEE</span><span class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-5A4.5 4.5 0 0 0 2 18.5V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-5h5m-2.5-2.5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
+            <h3>Staff access</h3>
+            <p>For committee members, captains and authorised Sports Directorate staff who manage competitions and operations.</p>
+            <div class="entry-access-actions"><a class="entry-access-primary" href="/match-center-admin.html">Staff login ↗</a><a class="entry-access-secondary" href="/staff-access.html">Register as staff</a></div>
+          </article>
+          <article class="entry-access-card athlete">
+            <div class="entry-access-top"><span class="entry-access-number">02 / ATHLETES &amp; PLAYERS</span><span class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m12 3 2.5 5.5L20 12l-5.5 3.5L12 21l-2.5-5.5L4 12l5.5-3.5L12 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span></div>
+            <h3>Athlete home</h3>
+            <p>For registered athletes across every sport. View your approved disciplines, training dates and upcoming competitions.</p>
+            <div class="entry-access-actions"><a class="entry-access-primary" href="/athlete-dashboard.html">Athlete login ↗</a><a class="entry-access-secondary" href="/athletes.html">Register as an athlete</a></div>
+            <div class="entry-access-footnote">Football players can also manage their official roster profile through the <a href="/player-portal.html">Football Player Portal</a>.</div>
+          </article>
+          <article class="entry-access-card guest">
+            <div class="entry-access-top"><span class="entry-access-number">03 / GUESTS &amp; SUPPORTERS</span><span class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.2 9a2.8 2.8 0 1 1 4.7 2c-1.2 1-1.9 1.4-1.9 2.7M12 17.2h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
+            <h3>Guest access</h3>
+            <p>Just visiting? Enter your name and explore public fixtures, results, competitions and stories. No account or password needed.</p>
+            <div class="entry-access-actions"><button class="entry-access-primary" id="guestAccessButton" type="button">Continue as guest ↗</button></div>
+          </article>
+        </div>
+        <div class="entry-guest-greeting" id="guestGreeting" role="status" aria-live="polite"></div>
       </div>
     </section>
     <div class="ticker" aria-label="EKSUMSA sports values"><div class="wrap ticker-track"><span>Compete with purpose</span><i>✳</i><span>Build the culture</span><i>✳</i><span>Make room for everyone</span><i>✳</i><span>Earn the moment</span><i>✳</i><span>Compete with purpose</span></div></div>
@@ -157,12 +188,20 @@
       </div>
     </div>
   </footer>
+  <dialog class="guest-dialog" id="guestDialog" aria-labelledby="guestDialogTitle">
+    <div class="guest-dialog-inner">
+      <div class="guest-dialog-kicker">EKSUMSA Sports · Guest access</div>
+      <h2 id="guestDialogTitle">Welcome to the community.</h2>
+      <p>Enter your name to personalise your visit. Guest access opens public sports information only; private staff and athlete areas still require an approved account.</p>
+      <form id="guestForm">
+        <label for="guestName">What should we call you?</label>
+        <input id="guestName" name="guest_name" type="text" maxlength="80" autocomplete="name" placeholder="Your name" required>
+        <div class="guest-dialog-actions"><button class="guest-dialog-cancel" id="guestCancel" type="button">Cancel</button><button class="guest-dialog-submit" type="submit">Continue as guest ↗</button></div>
+      </form>
+    </div>
+  </dialog>
   <script>
     (function(){
-      var menu=document.getElementById('menuToggle');
-      var nav=document.getElementById('navlinks');
-      menu.addEventListener('click',function(){var open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
-      nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');});});
       var filters=Array.from(document.querySelectorAll('.filter'));
       var cards=Array.from(document.querySelectorAll('.programme'));
       filters.forEach(function(button){button.addEventListener('click',function(){var filter=button.dataset.filter;filters.forEach(function(item){var active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});cards.forEach(function(card){var categories=card.dataset.category.split(' ');card.hidden=filter!=='all'&&!categories.includes(filter);});});});
@@ -174,5 +213,7 @@
       if('IntersectionObserver' in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});document.querySelectorAll('.reveal').forEach(function(el){observer.observe(el);});}else{document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('visible');});}
     })();
   </script>
+  <script src="/mobile-nav.js"></script>
+  <script src="/homepage-entry.js"></script>
 </body>
 </html>
