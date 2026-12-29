@@ -149,7 +149,7 @@
     var r=requests.find(function(x){return x.id===b.dataset.id;});if(!r)return;
     var action=b.dataset.review;
     var question=action==='approve'
-      ?'Approve '+r.full_name+' as website committee staff and send their account invitation?'
+      ?'Approve '+r.full_name+' as website committee staff and generate temporary login details?'
       :'Reject the website committee application from '+r.full_name+'?';
     if(!confirm(question))return;
     b.disabled=true;
