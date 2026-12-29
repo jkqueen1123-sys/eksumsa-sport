@@ -200,3 +200,6 @@
  .mc-kicker-dot,.mc-status.live:before,.mc-skeleton{animation:none!important}
  *{scroll-behavior:auto!important}
 }
+
+.mc-inline-link{padding:0;border:0;background:transparent;color:var(--mc-berry);font:700 8px var(--mono);letter-spacing:.07em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mc-inline-link:hover{color:var(--mc-wine-dark)}
