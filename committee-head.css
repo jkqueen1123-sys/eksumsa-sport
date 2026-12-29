@@ -69,3 +69,23 @@
  .committee-application-actions button{width:100%}.committee-filters{width:100%}.committee-filters button{flex:1}
 }
 [hidden]{display:none!important}
+
+
+.temporary-password-dialog{width:min(480px,calc(100% - 28px));max-width:none;padding:0;border:1px solid #E3D5DA;border-radius:9px;background:var(--white);color:var(--ink);box-shadow:0 25px 90px rgba(22,5,14,.38)}
+.temporary-password-dialog::backdrop{background:rgba(25,6,16,.72);backdrop-filter:blur(3px)}
+.temporary-password-inner{padding:24px}
+.temporary-password-inner h2{margin:8px 0;color:var(--wine-950);font:700 30px/.95 var(--display);text-transform:uppercase}
+.temporary-password-warning{margin:0 0 16px;padding:11px 12px;border:1px solid #E8DCC5;border-radius:4px;background:#FBF6EC;color:#74592D;font-size:10px;line-height:1.6}
+.temporary-password-inner>label{display:block;margin:13px 0 6px;color:#604A53;font:700 8px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.temporary-password-inner>input,.temporary-password-row input{width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid #DDCED3;border-radius:4px;background:#fff;color:var(--wine-950);font:13px var(--mono)}
+.temporary-password-row{display:flex;gap:7px;min-width:0}
+.temporary-password-row input{flex:1}
+.temporary-password-row button,.temporary-password-actions button{min-height:43px;padding:10px 13px;border:1px solid var(--wine-800);border-radius:4px;background:var(--wine-800);color:#fff;font:700 8px var(--mono);letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+.temporary-password-actions{display:flex;justify-content:flex-end;margin-top:17px}
+@media(max-width:540px){
+ .temporary-password-inner{padding:18px}
+ .temporary-password-inner h2{font-size:27px}
+ .temporary-password-row{flex-direction:column}
+ .temporary-password-row button{width:100%}
+ .temporary-password-actions button{width:100%}
+}
