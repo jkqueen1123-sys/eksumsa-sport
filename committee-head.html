@@ -47,6 +47,11 @@
           <div class="committee-field"><label for="headPassword">Password</label><input id="headPassword" type="password" autocomplete="current-password" required></div>
           <button class="committee-primary" id="headLoginButton" type="submit">Open committee approvals ↗</button>
         </form>
+        <form id="headPasswordForm" hidden>
+          <div class="committee-field"><label for="headNewPassword">Create your own password</label><input id="headNewPassword" type="password" minlength="10" autocomplete="new-password" required></div>
+          <div class="committee-field"><label for="headConfirmPassword">Confirm your password</label><input id="headConfirmPassword" type="password" minlength="10" autocomplete="new-password" required></div>
+          <button class="committee-primary" id="headSavePassword" type="submit">Save password and continue ↗</button>
+        </form>
         <div id="headLoginStatus" class="committee-status" role="status" aria-live="polite"></div>
         <p class="committee-login-foot"><a href="/match-center-admin.html">Back to staff login ↗</a></p>
       </div>
