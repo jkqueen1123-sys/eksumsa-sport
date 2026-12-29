@@ -129,7 +129,8 @@
       else if(tab==='lineups')html=renderLineups();
       else if(tab==='commentary')html=renderCommentary();
       else if(tab==='stats')html=renderStats();
-      else html=await renderTable();
+      else if(tab==='table')html=await renderTable();
+      else html=renderOverview();
       content.innerHTML='<div class="mc-tab-panel">'+html+'</div>';
     }catch(error){
       console.error('Match tab:',error);
