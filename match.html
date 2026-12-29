@@ -39,12 +39,12 @@
         <div class="mc-skeleton"></div><div class="mc-skeleton"></div><div class="mc-skeleton"></div>
       </div>
       <div class="mc-venue-line" id="detailMeta"></div>
-      <nav class="mc-match-nav" id="detailTabs" aria-label="Match sections">
-        <button type="button" class="active" data-tab="overview">Overview</button>
-        <button type="button" data-tab="lineups">Lineups</button>
-        <button type="button" data-tab="commentary">Commentary</button>
-        <button type="button" data-tab="stats">Statistics</button>
-        <button type="button" data-tab="table">Table</button>
+      <nav class="mc-match-nav" id="detailTabs" role="tablist" aria-label="Match sections">
+        <button type="button" class="active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="lineups">Lineups</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="commentary">Commentary</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="stats">Statistics</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="table">Table</button>
       </nav>
     </div>
   </section>
