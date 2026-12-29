@@ -174,3 +174,150 @@ button,a,input,select,textarea{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Final page-specific mobile corrections and typography lock.
+   This layer is intentionally last so page-inline legacy rules cannot restore
+   desktop-sized hero heights or fallback display fonts on phones. */
+@media(max-width:780px){
+  /* The shared .hero min-height from sports-design.css was surviving on pages
+     whose later inline styles changed only padding. Collapse it on inner pages. */
+  .section-nav + .hero,
+  .section-nav + .match-hero{
+    display:block!important;
+    position:relative!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    padding:29px 0 25px!important;
+    overflow:hidden!important;
+  }
+  .section-nav + .hero .wrap,
+  .section-nav + .match-hero .wrap{
+    min-height:0!important;
+    height:auto!important;
+  }
+  .section-nav + .hero h1,
+  .section-nav + .match-hero h1{
+    max-width:100%!important;
+    margin:13px 0 11px!important;
+    font-size:clamp(42px,10.8vw,58px)!important;
+    line-height:.91!important;
+    letter-spacing:-.025em!important;
+    overflow-wrap:normal!important;
+  }
+  .section-nav + .hero p,
+  .section-nav + .match-hero p{
+    max-width:100%!important;
+    margin:0!important;
+    font-size:13px!important;
+    line-height:1.62!important;
+  }
+  .section-nav + .hero:after,
+  .section-nav + .match-hero:after{
+    width:260px!important;height:260px!important;
+    top:-120px!important;right:-110px!important;
+    box-shadow:0 0 0 25px rgba(255,255,255,.02),0 0 0 50px rgba(255,255,255,.015)!important;
+    pointer-events:none!important;
+  }
+
+  /* Make the staff sign-in card the immediate next usable element. */
+  body:has(#authGate) .main{
+    width:calc(100% - 28px)!important;
+    padding:16px 0 44px!important;
+  }
+  #authGate{
+    display:block!important;
+    width:100%!important;max-width:520px!important;
+    min-height:0!important;height:auto!important;
+    margin:0 auto 15px!important;padding:17px!important;
+    scroll-margin-top:82px!important;
+  }
+  #authGate h2{
+    margin:6px 0 7px!important;
+    font-size:clamp(27px,7.5vw,34px)!important;
+    line-height:.98!important;
+  }
+  #authGate>p{
+    font-size:12px!important;line-height:1.6!important;
+  }
+  #authGate form{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;width:100%!important;max-width:100%!important;
+  }
+  #authGate .field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
+  #authGate .field label{font-size:9px!important;line-height:1.4!important}
+  #authGate .field input{
+    display:block!important;width:100%!important;min-width:0!important;
+    min-height:48px!important;padding:12px!important;font-size:16px!important;
+  }
+  #authGate form .btn{
+    display:flex!important;width:100%!important;min-height:48px!important;
+    justify-content:center!important;align-items:center!important;
+    margin:3px 0 0!important;padding:13px 12px!important;
+    font-size:10px!important;line-height:1.35!important;white-space:normal!important;
+  }
+  #authGate .status{
+    margin-top:13px!important;padding:12px!important;
+    font-size:11px!important;line-height:1.6!important;
+  }
+  #authGate>a,#authGate p a{overflow-wrap:anywhere}
+
+  /* Other editorial hero families: compact without removing their identity. */
+  .athletes-hero,.athlete-dash-hero,.site-head,.vc-hero,.player-hero,.staff-access-hero{
+    min-height:0!important;height:auto!important;max-height:none!important;
+  }
+  .athletes-hero{padding:40px 0 35px!important}
+  .athletes-hero h1{font-size:clamp(46px,12vw,68px)!important;line-height:.91!important}
+  .athletes-hero p{font-size:13px!important;line-height:1.65!important}
+  .athlete-dash-hero,.site-head{padding:33px 0 27px!important}
+  .athlete-dash-hero h1,.site-head h1{font-size:clamp(43px,11vw,62px)!important;line-height:.92!important}
+  .vc-hero,.player-hero{padding:38px 0 34px!important}
+  .vc-hero h1,.player-hero h1{font-size:clamp(43px,11.5vw,66px)!important;line-height:.93!important}
+  .vc-hero p,.player-hero p{font-size:13px!important;line-height:1.65!important}
+  .vc-hero-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+  .vc-hero-actions>*{width:100%!important;justify-content:center!important}
+  .site-head .head-row{align-items:flex-start!important;flex-direction:column!important;gap:10px!important}
+  .site-head .draft-pill{white-space:normal!important;max-width:100%!important}
+
+  /* Ensure all login and registration cards fit the available phone width. */
+  .auth,.auth-card,.auth-gate,.auth-wrap,.player-auth,.player-auth-card,
+  .athlete-auth-wrap,.athlete-auth-card,.staff-access-card{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  .auth-card,.player-auth-card,.athlete-auth-card{padding:17px!important}
+  .auth-card form,.player-auth form,.athlete-auth-form{width:100%!important;min-width:0!important}
+}
+
+/* The site's only approved type families: Instrument Sans, Barlow Condensed,
+   IBM Plex Mono and Instrument Serif. Replace residual Georgia/other fallbacks. */
+html body,
+html body button,
+html body input,
+html body select,
+html body textarea{
+  font-family:var(--sans,'Instrument Sans')!important;
+}
+html body h1,html body h2,html body h3,html body h4,
+html body .detail-title,html body .section-head h2,
+html body .feature-match-title,html body .team,
+html body .score strong,html body .stat strong,
+html body .vc-hero h1,html body .player-hero h1{
+  font-family:var(--display,'Barlow Condensed')!important;
+}
+html body h1 em,html body h2 em,html body h3 em,html body h4 em,
+html body .hero h1 em,html body .intro h2 span,html body .award h2 em,
+html body .vc-hero h1 em,html body .player-hero h1 em{
+  font-family:var(--serif,'Instrument Serif')!important;
+  font-style:italic!important;
+  font-weight:400!important;
+}
+html body .eyebrow,html body .section-title,
+html body .field label,html body .staff-field label,
+html body .athlete-field label,html body .athlete-auth-field label,
+html body .draft-pill,html body .updated,html body .tab,
+html body .filter,html body .pill,html body .tag,
+html body .programme-index,html body .match-meta,
+html body .topline{
+  font-family:var(--mono,'IBM Plex Mono')!important;
+}
