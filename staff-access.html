@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351020">
+  <meta name="description" content="Request committee staff access to EKSUMSA Sports.">
+  <title>Staff Registration | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/staff-access.css">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports Directorate · Staff access</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/match-center.html">Match centre</a><a href="/athletes.html">Athletes</a><a href="/athlete-dashboard.html">Athlete home</a><a href="/ballon-dor.html">Ballon d’Or</a>
+      </nav>
+      <a class="nav-cta" href="/match-center-admin.html">Staff login <span class="arrow">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Home</a><a href="/match-center.html">Match centre</a><a href="/athletes.html">Athletes</a><a class="active" href="/staff-access.html">Staff registration</a><a href="/match-center-admin.html">Staff login</a></div></nav>
+
+  <section class="staff-access-hero">
+    <div class="wrap">
+      <div class="staff-access-kicker"><span class="pulse"></span> EKSUMSA Sports · Committee access</div>
+      <h1>Part of the team?<br><em>Get on the inside.</em></h1>
+      <p>Register your details to request access to the EKSUMSA Sports staff workspace. Once your appointment is verified, the Directorate will activate your account and send your sign-in invitation.</p>
+      <div class="staff-access-pills"><span>Committee &amp; captains</span><span>Official staff access</span><span>Approval required</span></div>
+    </div>
+  </section>
+
+  <main class="staff-access-main">
+    <div class="wrap staff-access-grid">
+      <section class="staff-access-card">
+        <div class="eyebrow">01 / Staff registration</div>
+        <h2>Tell us about your role.</h2>
+        <p class="staff-access-intro">Use your own student details and an email address you can access. Please do not register on behalf of another committee member.</p>
+        <form id="staffRequestForm" novalidate>
+          <div class="staff-fields">
+            <div class="staff-field wide"><label for="staffName">Full name</label><input id="staffName" name="full_name" maxlength="100" autocomplete="name" placeholder="Your full name" required></div>
+            <div class="staff-field"><label for="staffMatric">Matric number</label><input id="staffMatric" name="matric_number" maxlength="40" placeholder="e.g. MED/2023/012" required><small>One staff request per matric number.</small></div>
+            <div class="staff-field"><label for="staffClass">Class / level</label><select id="staffClass" name="class_name" required><option value="">Select your class</option><option>100L</option><option>200L</option><option>300L</option><option>400L</option><option>500L</option><option>600L</option><option>700L</option><option>Other / postgraduate</option></select></div>
+            <div class="staff-field"><label for="staffWhatsapp">WhatsApp number</label><input id="staffWhatsapp" name="whatsapp_number" type="tel" maxlength="40" autocomplete="tel" placeholder="0803 000 0000" required></div>
+            <div class="staff-field"><label for="staffEmail">Email address</label><input id="staffEmail" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
+            <div class="staff-field wide"><label for="staffUnit">Committee / unit</label><select id="staffUnit" name="committee_unit" required><option value="">Select your committee or unit</option><option>Sports Committee</option><option>Sports Directorate</option><option>Team / Sport Unit</option><option>Event Operations</option><option>Media &amp; Communications</option><option>Technical &amp; Match Operations</option><option>Other</option></select></div>
+            <div class="staff-field wide"><label for="staffRole">Position / responsibility</label><input id="staffRole" name="committee_role" maxlength="100" placeholder="e.g. Basketball Captain, Assistant Secretary, Media Team" required></div>
+            <div class="staff-field wide"><label for="staffReason">Anything else we should know? <span>(optional)</span></label><textarea id="staffReason" name="reason" maxlength="600" rows="3" placeholder="Optional details about your appointment or responsibilities"></textarea></div>
+          </div>
+          <label class="staff-consent"><input id="staffConsent" type="checkbox" required><span>I confirm that these details are accurate and understand that staff access is granted only after the Sports Directorate verifies my appointment.</span></label>
+          <button class="staff-submit" id="staffSubmit" type="submit">Submit staff request <span>↗</span></button>
+          <div class="staff-form-status" id="staffFormStatus" role="status" aria-live="polite"></div>
+          <div class="staff-honeypot" aria-hidden="true"><label for="staffWebsite">Leave this blank</label><input id="staffWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+        </form>
+      </section>
+
+      <aside class="staff-access-aside">
+        <div class="staff-aside-dark"><div class="eyebrow">Staff workspace</div><h3>One team.<br>Clear roles.</h3><p>Access is tied to your official responsibility within EKSUMSA Sports. Different roles will see only the tools they are authorised to use.</p></div>
+        <div class="staff-aside-card"><h3>What happens next?</h3><div class="staff-step"><b>01</b><span><strong>Submit your details</strong><small>Complete this form once with your own matric number.</small></span></div><div class="staff-step"><b>02</b><span><strong>Directorate review</strong><small>Your committee role and appointment are checked by the super administrator.</small></span></div><div class="staff-step"><b>03</b><span><strong>Receive an invitation</strong><small>Approved staff receive an email to activate their account and create a password.</small></span></div></div>
+        <div class="staff-aside-card staff-login-prompt"><h3>Already have access?</h3><p>Go straight to the staff workspace.</p><a href="/match-center-admin.html">Staff login ↗</a></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© <span id="year"></span> EKSUMSA Sports</span><a href="/">Back to sports hub ↗</a></div></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var cfg=window.EKSUMSA_SUPABASE_CONFIG||{};
+    var $=function(id){return document.getElementById(id);};
+    var form=$('staffRequestForm'),button=$('staffSubmit'),status=$('staffFormStatus');
+    function show(message,type){status.textContent=message;status.className='staff-form-status show '+(type||'');}
+    form.addEventListener('submit',async function(event){
+      event.preventDefault();
+      if(!form.reportValidity())return;
+      button.disabled=true;button.textContent='Submitting request…';
+      status.className='staff-form-status';
+      try{
+        var response=await fetch(cfg.url+'/functions/v1/staff-access',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':cfg.publishableKey},
+          body:JSON.stringify({
+            action:'submit-request',full_name:$('staffName').value.trim(),
+            matric_number:$('staffMatric').value.trim(),class_name:$('staffClass').value,
+            whatsapp_number:$('staffWhatsapp').value.trim(),email:$('staffEmail').value.trim(),
+            committee_unit:$('staffUnit').value,committee_role:$('staffRole').value.trim(),
+            reason:$('staffReason').value.trim(),website:$('staffWebsite').value
+          })
+        });
+        var result=await response.json().catch(function(){return {};});
+        if(!response.ok)throw new Error(result.error||'Could not submit your request. Please try again.');
+        show(result.message||'Your request has been received.','success');
+        form.reset();
+      }catch(error){show(error.message||'Could not submit your request. Please try again.','error');}
+      finally{button.disabled=false;button.innerHTML='Submit staff request <span>↗</span>';}
+    });
+    $('year').textContent=String(new Date().getFullYear());
+  })();
+  </script>
+  <script src="/mobile-nav.js"></script>
+</body>
+</html>
