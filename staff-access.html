@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#351020">
-  <meta name="description" content="Request committee staff access to EKSUMSA Sports.">
-  <title>Staff Registration | EKSUMSA Sports</title>
+  <meta name="description" content="Register for the EKSUMSA Sports website committee.">
+  <title>Website Committee Registration | EKSUMSA Sports</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +17,14 @@
   <link rel="stylesheet" href="/staff-access.css">
 </head>
 <body>
-  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports Directorate · Staff access</span></div></div>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports Directorate · Website committee</span></div></div>
   <header class="header">
     <div class="wrap navrow">
       <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
         <a href="/">Home</a><a href="/match-center.html">Match centre</a><a href="/athletes.html">Athletes</a><a href="/athlete-dashboard.html">Athlete home</a><a href="/ballon-dor.html">Ballon d’Or</a>
       </nav>
-      <a class="nav-cta" href="/match-center-admin.html">Staff login <span class="arrow">↗</span></a>
+      <a class="nav-cta" href="/match-center-admin.html">Website committee login <span class="arrow">↗</span></a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     </div>
   </header>
@@ -32,19 +32,19 @@
 
   <section class="staff-access-hero">
     <div class="wrap">
-      <div class="staff-access-kicker"><span class="pulse"></span> EKSUMSA Sports · Committee access</div>
+      <div class="staff-access-kicker"><span class="pulse"></span> EKSUMSA Sports · Website committee</div>
       <h1>Part of the team?<br><em>Get on the inside.</em></h1>
-      <p>Register your details to request access to the EKSUMSA Sports staff workspace. Once your appointment is verified, the Directorate will activate your account and send your sign-in invitation.</p>
-      <div class="staff-access-pills"><span>Committee &amp; captains</span><span>Official staff access</span><span>Approval required</span></div>
+      <p>Register your details to join the EKSUMSA Sports website committee. Access is limited to appointed website committee members and will be granted after verification.</p>
+      <div class="staff-access-pills"><span>Website committee only</span><span>Website operations</span><span>Approval required</span></div>
     </div>
   </section>
 
   <main class="staff-access-main">
     <div class="wrap staff-access-grid">
       <section class="staff-access-card">
-        <div class="eyebrow">01 / Staff registration</div>
-        <h2>Tell us about your role.</h2>
-        <p class="staff-access-intro">Use your own student details and an email address you can access. Please do not register on behalf of another committee member.</p>
+        <div class="eyebrow">01 / Website committee registration</div>
+        <h2>Tell us about your website role.</h2>
+        <p class="staff-access-intro">Use your own student details and an email address you can access. Please do not register on behalf of another website committee member.</p>
         <form id="staffRequestForm" novalidate>
           <div class="staff-fields">
             <div class="staff-field wide"><label for="staffName">Full name</label><input id="staffName" name="full_name" maxlength="100" autocomplete="name" placeholder="Your full name" required></div>
@@ -52,8 +52,8 @@
             <div class="staff-field"><label for="staffClass">Class / level</label><select id="staffClass" name="class_name" required><option value="">Select your class</option><option>100L</option><option>200L</option><option>300L</option><option>400L</option><option>500L</option><option>600L</option><option>700L</option><option>Other / postgraduate</option></select></div>
             <div class="staff-field"><label for="staffWhatsapp">WhatsApp number</label><input id="staffWhatsapp" name="whatsapp_number" type="tel" maxlength="40" autocomplete="tel" placeholder="0803 000 0000" required></div>
             <div class="staff-field"><label for="staffEmail">Email address</label><input id="staffEmail" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
-            <div class="staff-field wide"><label for="staffUnit">Committee / unit</label><select id="staffUnit" name="committee_unit" required><option value="">Select your committee or unit</option><option>Sports Committee</option><option>Sports Directorate</option><option>Team / Sport Unit</option><option>Event Operations</option><option>Media &amp; Communications</option><option>Technical &amp; Match Operations</option><option>Other</option></select></div>
-            <div class="staff-field wide"><label for="staffRole">Position / responsibility</label><input id="staffRole" name="committee_role" maxlength="100" placeholder="e.g. Basketball Captain, Assistant Secretary, Media Team" required></div>
+            <div class="staff-field wide"><label>Committee</label><input type="text" value="EKSUMSA Sports Website Committee" disabled><input id="staffUnit" name="committee_unit" type="hidden" value="Website Committee"><small>Only appointed website committee members can register here.</small></div>
+            <div class="staff-field wide"><label for="staffRole">Position / responsibility</label><input id="staffRole" name="committee_role" maxlength="100" placeholder="e.g. Website Administrator, Front-end Developer, UI/UX Designer, Content Manager" required></div>
             <div class="staff-field wide"><label for="staffReason">Anything else we should know? <span>(optional)</span></label><textarea id="staffReason" name="reason" maxlength="600" rows="3" placeholder="Optional details about your appointment or responsibilities"></textarea></div>
           </div>
           <label class="staff-consent"><input id="staffConsent" type="checkbox" required><span>I confirm that these details are accurate and understand that staff access is granted only after the Sports Directorate verifies my appointment.</span></label>
@@ -64,9 +64,9 @@
       </section>
 
       <aside class="staff-access-aside">
-        <div class="staff-aside-dark"><div class="eyebrow">Staff workspace</div><h3>One team.<br>Clear roles.</h3><p>Access is tied to your official responsibility within EKSUMSA Sports. Different roles will see only the tools they are authorised to use.</p></div>
-        <div class="staff-aside-card"><h3>What happens next?</h3><div class="staff-step"><b>01</b><span><strong>Submit your details</strong><small>Complete this form once with your own matric number.</small></span></div><div class="staff-step"><b>02</b><span><strong>Directorate review</strong><small>Your committee role and appointment are checked by the super administrator.</small></span></div><div class="staff-step"><b>03</b><span><strong>Receive an invitation</strong><small>Approved staff receive an email to activate their account and create a password.</small></span></div></div>
-        <div class="staff-aside-card staff-login-prompt"><h3>Already have access?</h3><p>Go straight to the staff workspace.</p><a href="/match-center-admin.html">Staff login ↗</a></div>
+        <div class="staff-aside-dark"><div class="eyebrow">Website workspace</div><h3>One team.<br>Clear roles.</h3><p>Access is restricted to appointed members of the EKSUMSA Sports website committee.</p></div>
+        <div class="staff-aside-card"><h3>What happens next?</h3><div class="staff-step"><b>01</b><span><strong>Submit your details</strong><small>Complete this form once with your own matric number.</small></span></div><div class="staff-step"><b>02</b><span><strong>Directorate review</strong><small>Your website committee appointment is checked by the super administrator.</small></span></div><div class="staff-step"><b>03</b><span><strong>Receive an invitation</strong><small>Approved staff receive an email to activate their account and create a password.</small></span></div></div>
+        <div class="staff-aside-card staff-login-prompt"><h3>Already on the website committee?</h3><p>Go straight to the staff workspace.</p><a href="/match-center-admin.html">Staff login ↗</a></div>
       </aside>
     </div>
   </main>
