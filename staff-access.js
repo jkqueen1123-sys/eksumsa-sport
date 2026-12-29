@@ -75,7 +75,7 @@
       });
       var result=await response.json().catch(function(){return {};});
       if(!response.ok)throw Object.assign(new Error(explainError(response.status,result.error)),{status:response.status});
-      show(result.message||'Your website committee access request has been received.','success');
+      show(result.message||'Your website committee access request has been received. The committee head will provide login details if it is approved.','success');
       form.reset();
       var honeypot=document.getElementById('staffWebsite');
       if(honeypot)honeypot.value='';
