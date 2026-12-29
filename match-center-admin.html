@@ -102,7 +102,7 @@
       <div class="eyebrow">Secure sign-in</div><h2>Staff access</h2><p class="muted">Use the email address and temporary password issued by the EKSUMSA Sports super administrator.</p>
       <form id="signInForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" id="signInButton" type="submit">Sign in to match operations</button></form>
       <form id="passwordForm" class="hidden"><div class="field"><label for="newPassword">Create a private password (10+ characters)</label><input id="newPassword" type="password" minlength="10" required></div><div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="10" required></div><button class="btn" type="submit">Save password</button></form>
-      <div class="status" id="authStatus" role="status">Approved committee staff can sign in here. New staff members should request access first.</div><p class="muted" style="margin-top:12px;font-size:11px">New committee member? <a href="/staff-access.html" style="color:var(--wine-700);font-weight:700;text-decoration:underline;text-underline-offset:3px">Register for staff access ↗</a></p>
+      <div class="status" id="authStatus" role="status">Approved committee staff can sign in here. New staff members should request access first.</div><p class="muted" style="margin-top:12px;font-size:11px">New committee member? <a href="/staff-access.html" style="color:var(--wine-700);font-weight:700;text-decoration:underline;text-underline-offset:3px">Register for staff access ↗</a> · <a href="/super-admin.html" style="color:var(--wine-700);font-weight:700;text-decoration:underline;text-underline-offset:3px">Super administrator ↗</a></p>
     </section>
     <section id="workspace" class="hidden">
       <div class="workspace-head"><div><div class="eyebrow">Match operations</div><h2 id="welcome" style="font:600 26px var(--display);letter-spacing:-.06em;margin:6px 0">Staff desk</h2><p class="muted">Select a fixture to manage its live coverage.</p></div><div class="actions" style="margin:0"><a class="btn secondary" href="/match-center.html">Public live page ↗</a><button class="btn secondary" id="signOutButton" type="button">Sign out</button></div></div>
@@ -147,13 +147,7 @@
           <div class="full"><h3>Athlete suggestions</h3><div id="adminSuggestionList"></div></div>
         </div>
       </section>
-      <section class="card" id="staffAccessPanel" hidden>
-        <div class="section-title">Staff access requests</div>
-        <div class="workspace-head"><div><h2>Website committee access</h2><p class="muted">Verify website committee appointments before granting website administration access.</p></div><div class="mini-stats"><div><small>Pending requests</small><strong id="staffPendingCount">0</strong></div></div></div>
-        <div class="field" style="max-width:420px;margin:14px 0"><label for="staffAccessSearch">Find a request</label><input id="staffAccessSearch" type="search" placeholder="Search by name, matric number or website role"></div>
-        <div id="staffAccessStatus" class="status" role="status">Staff access requests will appear here.</div>
-        <div id="staffAccessList"><p class="muted">Loading staff access requests…</p></div>
-      </section>
+      
       <section class="card" id="staffAccessPanel" hidden>
         <div class="section-title">Staff access requests</div>
         <div class="workspace-head"><div><h2>Committee staff registration</h2><p class="muted">Verify committee appointments before issuing access to the staff workspace.</p></div><div class="mini-stats"><div><small>Pending requests</small><strong id="staffPendingCount">0</strong></div></div></div>
@@ -475,7 +469,6 @@
     })();
   </script>
   <script src="/athlete-registry-admin.js"></script>
-  <script src="/staff-access-admin.js"></script>
   <script src="/mobile-nav.js?v=20261229-2"></script>
 </body>
 </html>
