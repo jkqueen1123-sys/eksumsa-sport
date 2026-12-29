@@ -69,6 +69,18 @@
     </section>
   </main>
 
+  <dialog class="temporary-password-dialog" id="headTempPassword" aria-labelledby="headTempPasswordTitle">
+    <div class="temporary-password-inner">
+      <div class="eyebrow">Account created · No email sent</div>
+      <h2 id="headTempPasswordTitle">Temporary login details</h2>
+      <p class="temporary-password-warning">Share these login details directly with the staff member. This password is shown only once. They must change it after signing in.</p>
+      <label for="headTempPasswordEmail">Staff email</label>
+      <input id="headTempPasswordEmail" type="text" readonly>
+      <label for="headTempPasswordValue">Temporary password</label>
+      <div class="temporary-password-row"><input id="headTempPasswordValue" type="text" readonly autocomplete="off" spellcheck="false"><button type="button" id="headTempPasswordCopy">Copy</button></div>
+      <div class="temporary-password-actions"><button type="button" id="headTempPasswordClose">Done</button></div>
+    </div>
+  </dialog>
   <footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© <span id="headYear"></span> EKSUMSA Sports</span><a href="/match-center-admin.html">Return to staff desk ↗</a></div></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="/supabase-config.js"></script>
