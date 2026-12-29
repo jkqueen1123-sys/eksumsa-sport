@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351020">
+  <meta name="description" content="Full EKSUMSA Sports match centre: match details, commentary, statistics, lineups and competition table.">
+  <title>Match Centre | EKSUMSA Sports</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/sports-design.css">
+  <link rel="stylesheet" href="/site-theme.css">
+  <link rel="stylesheet" href="/mobile-responsive.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/mobile-polish.css?v=20261229-3">
+  <link rel="stylesheet" href="/match-centre.css">
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Official match coverage</span></div></div>
+  <header class="header">
+    <div class="wrap navrow">
+      <a class="brand" href="/" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+        <a href="/">Home</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup</a><a class="active" href="/match-center.html">Match centre</a><a href="/athletes.html">Athletes</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="/player-portal.html">Players</a>
+      </nav>
+      <a class="nav-cta" href="/match-center.html">All fixtures <span class="arrow">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a href="/">Overview</a><a href="/#programmes">Competitions</a><a href="/vc-cup.html">VC Cup campaign</a><a class="active" href="/match-center.html">Fixtures &amp; results</a><a href="/athletes.html">Athletes</a><a href="/ballon-dor.html">Awards</a><a href="/player-portal.html">Player portal</a></div></nav>
+
+  <section class="mc-match-hero">
+    <div class="wrap">
+      <div class="mc-breadcrumb"><a href="/match-center.html">Match centre</a><span>›</span><span id="detailBreadcrumb">Match detail</span></div>
+      <div class="mc-match-hero-head"><span class="mc-match-comp" id="detailCompetition">Loading match…</span><span class="mc-status upcoming" id="detailStatus">Loading</span></div>
+      <div class="mc-scoreboard" id="detailScoreboard">
+        <div class="mc-skeleton"></div><div class="mc-skeleton"></div><div class="mc-skeleton"></div>
+      </div>
+      <div class="mc-venue-line" id="detailMeta"></div>
+      <nav class="mc-match-nav" id="detailTabs" aria-label="Match sections">
+        <button type="button" class="active" data-tab="overview">Overview</button>
+        <button type="button" data-tab="lineups">Lineups</button>
+        <button type="button" data-tab="commentary">Commentary</button>
+        <button type="button" data-tab="stats">Statistics</button>
+        <button type="button" data-tab="table">Table</button>
+      </nav>
+    </div>
+  </section>
+
+  <main class="mc-detail-main wrap">
+    <div class="mc-detail-toolbar">
+      <a class="mc-back-link" href="/match-center.html">← All fixtures &amp; results</a>
+      <button class="mc-share-button" id="shareMatch" type="button">Share match ↗</button>
+    </div>
+    <div id="detailContent"><div class="mc-skeleton"></div></div>
+  </main>
+  <footer class="mc-footer"><div class="wrap"><span>© <span id="detailYear"></span> EKSUMSA Sports</span><span>Official match coverage</span><a href="/match-center.html">All fixtures ↗</a></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/match-detail.js?v=20261229-1"></script>
+  <script src="/mobile-nav.js?v=20261229-2"></script>
+</body>
+</html>
