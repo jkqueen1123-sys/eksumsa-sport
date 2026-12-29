@@ -18,7 +18,7 @@
     button.innerHTML=open
       ?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
       :'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-    document.body.classList.toggle('mobile-nav-open',open&&window.innerWidth<=760);
+    document.body.classList.toggle('mobile-nav-open',open&&window.innerWidth<=780);
     if(open){
       nav.scrollTop=0;
     }else if(restoreFocus){
@@ -39,7 +39,7 @@
     if(button.getAttribute('aria-expanded')==='true'&&!nav.contains(event.target)&&!button.contains(event.target))setOpen(false);
   });
   window.addEventListener('resize',function(){
-    if(window.innerWidth>760)setOpen(false);
+    if(window.innerWidth>780)setOpen(false);
     else if(button.getAttribute('aria-expanded')==='true')positionPanel();
   });
   window.addEventListener('orientationchange',function(){
