@@ -12,8 +12,11 @@
     var el=$('superAuthStatus');el.textContent=message;el.className='super-status show '+(type||'');
   }
   function setNotice(message,type){
-    setAuth(message,type);
-    authPanel.hidden=false;
+    if(!dashboard.hidden){
+      var box=$('superDashboardStatus');
+      box.textContent=message;
+      box.className='super-status show '+(type||'');
+    }else setAuth(message,type);
   }
   function dateLabel(value){
     var d=new Date(value);
