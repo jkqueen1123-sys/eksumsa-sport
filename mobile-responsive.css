@@ -196,3 +196,41 @@ input,select,textarea{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Full-height mobile navigation: shared across homepage and all inner pages. */
+@media(max-width:760px){
+  body.mobile-nav-open{overflow:hidden;overscroll-behavior:none}
+  .header{position:relative!important;z-index:500!important;overflow:visible!important}
+  .header .navrow{position:relative!important;overflow:visible!important}
+  .header .menu-toggle{position:relative;z-index:10001}
+  .header .navlinks{
+    display:none!important;
+    position:fixed!important;
+    top:var(--mobile-nav-top,96px)!important;
+    right:0!important;bottom:0!important;left:0!important;
+    z-index:10000!important;
+    width:100vw!important;max-width:none!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:13px 22px max(22px,env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:0!important;background:var(--white,#fff)!important;
+    border:0!important;border-top:1px solid var(--line,#eadde1)!important;
+    box-shadow:0 18px 38px rgba(30,8,18,.2)!important;
+  }
+  .header .navlinks.open{display:flex!important}
+  .header .navlinks a{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    flex:0 0 auto!important;width:100%!important;min-height:52px!important;height:auto!important;
+    padding:13px 3px!important;margin:0!important;
+    border-bottom:1px solid var(--line,#eadde1)!important;
+    color:var(--wine-950,#32101f)!important;background:transparent!important;
+    font:700 11px/1.35 var(--sans,Arial)!important;letter-spacing:.065em!important;
+    text-transform:uppercase!important;white-space:normal!important;
+  }
+  .header .navlinks a:last-child{border-bottom:0!important}
+  .header .navlinks a:after{display:none!important}
+  .header .navlinks a:focus-visible{outline:2px solid var(--wine-600,#8a2d4c);outline-offset:-2px}
+  .section-nav{position:relative;z-index:1}
+}
