@@ -63,6 +63,7 @@ Deno.serve(async(req:Request)=>{
       const className=clean(body.class_name,60);
       const unit=clean(body.committee_unit,100);
       const role=clean(body.committee_role,100);
+      if(unit!=="Website Committee")return json({error:"This registration is only for appointed EKSUMSA Sports website committee members."},403);
       const reason=clean(body.reason,600);
       if(fullName.length<2||normalized.length<3||className.length<2||unit.length<2||role.length<2||!/^\S+@\S+\.\S+$/.test(email)){
         return json({error:"Complete all required fields with valid details."},400);
