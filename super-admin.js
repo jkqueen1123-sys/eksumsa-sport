@@ -47,7 +47,7 @@
   }
   function requestCard(r){
     var actions=r.status==='pending'
-      ?'<div class="super-review-actions"><button type="button" data-review="approve" data-id="'+esc(r.id)+'">Approve &amp; send invitation</button><button type="button" class="reject" data-review="reject" data-id="'+esc(r.id)+'">Reject request</button></div>'
+      ?'<div class="super-review-actions"><button type="button" data-review="approve" data-id="'+esc(r.id)+'">Approve &amp; create account</button><button type="button" class="reject" data-review="reject" data-id="'+esc(r.id)+'">Reject request</button></div>'
       :'<div class="super-request-reason">Reviewed '+esc(r.reviewed_at?dateLabel(r.reviewed_at):'')+(r.review_note?'<br>Note: '+esc(r.review_note):'')+'</div>';
     return '<article class="super-request-card"><div class="super-request-head"><div class="super-person"><h4>'+esc(r.full_name)+'</h4><small>'+esc(r.matric_number)+' · '+esc(r.class_name)+' · Submitted '+esc(dateLabel(r.created_at))+'</small></div><span class="super-state '+esc(r.status)+'">'+esc(r.status)+'</span></div>'
       +'<div class="super-request-details"><div class="super-detail"><b>Email address</b><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></div><div class="super-detail"><b>WhatsApp</b>'+phoneLabel(r.whatsapp_number)+'</div><div class="super-detail"><b>Website committee role</b>'+esc(r.committee_role)+'</div><div class="super-detail"><b>Committee</b>'+esc(r.committee_unit||'Website Committee')+'</div></div>'
@@ -63,9 +63,33 @@
       var active=!!r.is_active;
       var name=r.full_name||'Website committee staff';
       var identity=[r.matric_number,r.class_name].filter(Boolean).join(' · ');
-      return '<article class="super-account-card"><div class="super-account-head"><div class="super-person"><h4>'+esc(name)+'</h4><small>'+esc(r.email)+'</small><small>'+esc(identity||'Existing committee account')+' · '+esc(r.committee_role||'Website committee')+' · Added '+esc(dateLabel(r.created_at))+'</small></div><span class="super-state '+(active?'active':'suspended')+'">'+(active?'Access active':'Suspended')+'</span></div><div class="super-account-actions"><button type="button" data-toggle-staff="'+esc(r.user_id)+'" data-enabled="'+(!active)+'" class="'+(active?'suspend':'')+'">'+(active?'Suspend website access':'Reactivate website access')+'</button></div></article>';
+      return '<article class="super-account-card"><div class="super-account-head"><div class="super-person"><h4>'+esc(name)+'</h4><small>'+esc(r.email)+'</small><small>'+esc(identity||'Existing committee account')+' · '+esc(r.committee_role||'Website committee')+' · Added '+esc(dateLabel(r.created_at))+'</small></div><span class="super-state '+(active?'active':'suspended')+'">'+(active?'Access active':'Suspended')+'</span></div><div class="super-account-actions">'+(active?'<button type="button" data-reset-temp="'+esc(r.user_id)+'">Issue temporary password</button>':'')+'<button type="button" data-toggle-staff="'+esc(r.user_id)+'" data-enabled="'+(!active)+'" class="'+(active?'suspend':'')+'">'+(active?'Suspend website access':'Reactivate website access')+'</button></div></article>';
     }).join(''):'<div class="super-empty"><b>No website staff accounts yet</b>Approved applications create staff accounts here.</div>';
   }
+  function showTemporaryPassword(result){
+    $('superTempPasswordEmail').value=result.account_email||'';
+    $('superTempPasswordValue').value=result.temporary_password||'';
+    var modal=$('superTempPassword');
+    if(typeof modal.showModal==='function')modal.showModal();else modal.setAttribute('open','');
+  }
+  function closeTemporaryPassword(){
+    var modal=$('superTempPassword');
+    if(typeof modal.close==='function')modal.close();else modal.removeAttribute('open');
+    $('superTempPasswordValue').value='';
+  }
+  $('superTempPasswordClose').addEventListener('click',closeTemporaryPassword);
+  $('superTempPasswordCopy').addEventListener('click',async function(){
+    var value=$('superTempPasswordValue').value;
+    try{
+      await navigator.clipboard.writeText(value);
+      this.textContent='Copied';
+      setTimeout(()=>{this.textContent='Copy';},1500);
+    }catch(error){
+      $('superTempPasswordValue').focus();$('superTempPasswordValue').select();
+      setNotice('Select and copy the temporary password manually.','');
+    }
+  });
+  $('superTempPassword').addEventListener('click',function(event){if(event.target===this)closeTemporaryPassword();});
   async function loadConsole(){
     if(!session||busy)return;
     busy=true;$('refreshSuperButton').disabled=true;$('refreshSuperButton').textContent='Refreshing…';
@@ -132,8 +156,27 @@
     try{
       var result=await call('review',{request_id:r.id,decision:action});
       await loadConsole();
-      setNotice(result.message||'Application reviewed.','success');
+      if(action==='approve'&&result.temporary_password){
+        showTemporaryPassword(result);
+        setNotice('Account created without sending an email. Copy the temporary password and share it directly with '+r.full_name+'.','success');
+      }else setNotice(result.message||'Application reviewed.','success');
     }catch(error){b.disabled=false;setNotice(error.message||'Could not review application.','error');}
+  });
+  $('superStaffAccounts').addEventListener('click',async function(event){
+    var reset=event.target.closest('[data-reset-temp]');
+    if(!reset)return;
+    var userId=reset.dataset.resetTemp;
+    var row=staff.find(function(x){return x.user_id===userId;});
+    if(!row)return;
+    if(!confirm('Generate a new temporary password for '+(row.full_name||row.email)+'? Their current password will stop working.'))return;
+    reset.disabled=true;
+    try{
+      var result=await call('reset-temp-password',{user_id:userId});
+      showTemporaryPassword(result);
+      setNotice('A new temporary password was generated. No email was sent. Share it directly with the staff member.','success');
+    }catch(error){
+      reset.disabled=false;setNotice(error.message||'Could not issue a temporary password.','error');
+    }
   });
   $('superStaffAccounts').addEventListener('click',async function(event){
     var b=event.target.closest('[data-toggle-staff]');if(!b)return;
