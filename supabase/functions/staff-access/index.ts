@@ -109,7 +109,7 @@ Deno.serve(async(req:Request)=>{
         }
         throw inserted.error;
       }
-      return json({success:true,message:"Your request has been received. The Sports Directorate will review it and email you if staff access is approved."},201);
+      return json({success:true,message:"Your request has been received. The Website Committee Head or Super Administrator will review it and provide login details directly if approved."},201);
     }
 
     const auth=await requireStaffApprover(req,admin,anon);
