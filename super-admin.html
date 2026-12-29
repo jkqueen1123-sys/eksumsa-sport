@@ -91,6 +91,18 @@
     </section>
   </main>
 
+  <dialog class="temporary-password-dialog" id="superTempPassword" aria-labelledby="superTempPasswordTitle">
+    <div class="temporary-password-inner">
+      <div class="eyebrow">Account created · No email sent</div>
+      <h2 id="superTempPasswordTitle">Temporary login details</h2>
+      <p class="temporary-password-warning">Share these login details directly with the staff member. This password is shown only once. They must change it after signing in.</p>
+      <label for="superTempPasswordEmail">Staff email</label>
+      <input id="superTempPasswordEmail" type="text" readonly>
+      <label for="superTempPasswordValue">Temporary password</label>
+      <div class="temporary-password-row"><input id="superTempPasswordValue" type="text" readonly autocomplete="off" spellcheck="false"><button type="button" id="superTempPasswordCopy">Copy</button></div>
+      <div class="temporary-password-actions"><button type="button" id="superTempPasswordClose">Done</button></div>
+    </div>
+  </dialog>
   <footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© <span id="superYear"></span> EKSUMSA Sports</span><a href="/">Back to public website ↗</a></div></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="/supabase-config.js"></script>
