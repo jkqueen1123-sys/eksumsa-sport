@@ -38,12 +38,14 @@
   <link rel="stylesheet" href="/brand-theme.css">
   <link rel="stylesheet" href="/entry-portal.css">
   <link rel="stylesheet" href="/mobile-polish.css?v=20261229-3">
+  <link rel="stylesheet" href="/readability.css">
+  <link rel="stylesheet" href="/homepage-refresh.css">
 </head>
 <body>
   <div class="topline"><div class="wrap"><span>Ekiti State University Medical Students’ Association</span><span>Sports season 2026 / 27</span></div></div>
   <header class="header">
     <div class="wrap navrow">
-      <a class="brand" href="#home" aria-label="EKSUMSA Sports home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
+      <a class="brand" href="#home" aria-label="EKSUMSA Sports home"><span class="brand-mark"><img src="https://eksumsa.live/wp-content/uploads/2025/09/cropped-1001392586.jpg" alt="EKSUMSA crest"></span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
         <a href="#home">Home</a><a href="#programmes">Competitions</a><a class="active" href="/vc-cup.html">VC Cup</a><a href="/match-center.html">Match centre</a><a href="/athletes.html">Athletes</a><a href="/ballon-dor.html">Ballon d’Or</a><a href="/player-portal.html">Players</a><a href="#newsroom">News</a>
       </nav>
@@ -54,12 +56,13 @@
   <nav class="section-nav" aria-label="Sports sections"><div class="wrap"><a class="active" href="#home">Overview</a><a href="#programmes">Competitions</a><a href="/vc-cup.html">VC Cup campaign</a><a href="/match-center.html">Fixtures &amp; results</a><a href="#ballon-dor">Awards</a><a href="/player-portal.html">Player portal</a><a href="#newsroom">News &amp; features</a></div></nav>
   <main id="home">
     <section class="hero">
+      <div class="hero-photo"><img src="https://eksumsa.live/wp-content/uploads/2025/10/1U3A0586-1024x683.jpg" alt="EKSUMSA students taking part in an organised sports activity" fetchpriority="high"></div>
       <div class="wrap hero-grid">
         <div class="hero-lead">
           <div class="hero-kicker"><span class="pulse"></span> The official EKSUMSA sports hub</div>
           <h1>All the action.<br><em>One home.</em></h1>
           <p class="hero-copy">Your front row seat to EKSUMSA sport. Follow the competitions, discover the teams, track the season and celebrate the people making every moment count.</p>
-          <div class="hero-actions"><a class="button light" href="/match-center.html">Explore match centre <span class="arrow">↗</span></a><a class="button outline" href="#programmes">View competitions <span class="arrow">→</span></a></div>
+          <div class="hero-actions"><a class="button light" href="/access.html">Sign in / Access the sports hub <span class="arrow">↗</span></a><a class="button outline" href="/match-center.html">Live matches &amp; fixtures <span class="arrow">→</span></a></div>
           <div class="hero-note">EKSUMSA SPORTS · 2026 / 27 SEASON</div>
         </div>
         <aside class="hero-sidebar" aria-label="Match centre preview">
@@ -69,51 +72,21 @@
               <div class="feature-match-kicker">Fixtures · Results · Official updates</div>
               <div class="feature-match-title">Every match.<br>One place.</div>
               <p class="feature-match-copy">The home of confirmed fixtures, final scorelines and match-day information across EKSUMSA competitions.</p>
-              <div class="feature-match-empty"><span class="feature-match-empty-icon" aria-hidden="true">◎</span><div><b>No fixtures published yet</b><small>Official dates, venues and kick-off times will appear here once confirmed.</small></div></div>
+              <div id="featureMatchDynamic"><div class="feature-match-empty"><span class="feature-match-empty-icon" aria-hidden="true">◷</span><div><b>Loading the next fixture…</b><small>Published matches and verified results will appear here.</small></div></div></div>
             </div>
             <div class="feature-match-actions"><a href="/match-center.html">Fixtures &amp; results ↗</a><a href="#programmes">Competitions ↗</a></div>
           </div>
         </aside>
       </div>
     </section>
-    <section class="entry-access" id="entry-access" aria-labelledby="entryAccessTitle">
-      <div class="wrap">
-        <div class="entry-access-head">
-          <div><div class="eyebrow">Your place in EKSUMSA sport</div><h2 id="entryAccessTitle">How are you joining us?</h2></div>
-          <p>One sports hub, with a clear entry point for every member of the community.</p>
-        </div>
-        <div class="entry-access-grid">
-          <article class="entry-access-card staff">
-            <div class="entry-access-top"><span class="entry-access-number">01 / WEBSITE COMMITTEE</span><span class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-5A4.5 4.5 0 0 0 2 18.5V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-5h5m-2.5-2.5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
-            <h3>Website committee</h3>
-            <p>For appointed EKSUMSA Sports website committee members. Approved members receive a temporary password directly from an authorised approver.</p>
-            <div class="entry-access-actions"><a class="entry-access-primary" href="/match-center-admin.html">Staff login ↗</a><a class="entry-access-secondary" href="/staff-access.html">Committee registration</a></div>
-            <div class="entry-access-footnote"><a href="/super-admin.html">Super administrator? Open the control console ↗</a></div>
-          </article>
-          <article class="entry-access-card athlete">
-            <div class="entry-access-top"><span class="entry-access-number">02 / ATHLETES &amp; PLAYERS</span><span class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m12 3 2.5 5.5L20 12l-5.5 3.5L12 21l-2.5-5.5L4 12l5.5-3.5L12 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span></div>
-            <h3>Athlete home</h3>
-            <p>For registered athletes across every sport. View your approved disciplines, training dates and upcoming competitions.</p>
-            <div class="entry-access-actions"><a class="entry-access-primary" href="/athlete-dashboard.html">Athlete login ↗</a><a class="entry-access-secondary" href="/athletes.html">Register as an athlete</a></div>
-            <div class="entry-access-footnote">Football players can also manage their official roster profile through the <a href="/player-portal.html">Football Player Portal</a>.</div>
-          </article>
-          <article class="entry-access-card guest">
-            <div class="entry-access-top"><span class="entry-access-number">03 / GUESTS &amp; SUPPORTERS</span><span class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.2 9a2.8 2.8 0 1 1 4.7 2c-1.2 1-1.9 1.4-1.9 2.7M12 17.2h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
-            <h3>Guest access</h3>
-            <p>Just visiting? Enter your name and explore public fixtures, results, competitions and stories. No account or password needed.</p>
-            <div class="entry-access-actions"><button class="entry-access-primary" id="guestAccessButton" type="button">Continue as guest ↗</button></div>
-          </article>
-        </div>
-        <div class="entry-guest-greeting" id="guestGreeting" role="status" aria-live="polite"></div>
-      </div>
-    </section>
-    <div class="ticker" aria-label="EKSUMSA sports values"><div class="wrap ticker-track"><span>Compete with purpose</span><i>✳</i><span>Build the culture</span><i>✳</i><span>Make room for everyone</span><i>✳</i><span>Earn the moment</span><i>✳</i><span>Compete with purpose</span></div></div>
+    <section class="homepage-access-cta" aria-label="Access options"><div class="wrap"><div><div class="eyebrow">Members and visitors</div><h2>One place to get started.</h2><p>Sign in to your staff or athlete space, register for a role, or continue as a guest.</p></div><a class="button light" href="/access.html">Sign in / View access options <span class="arrow">↗</span></a></div></section>
+    
     <section class="intro">
-      <div class="wrap intro-grid reveal"><div class="intro-label">01 / More than match day</div><div><h2>Sport is where<br>our community <span>comes alive.</span></h2><p class="intro-copy">From the roar of the Super Cup to the precision of badminton, the energy of volleyball and the strategy of e-Football, EKSUMSA sport should create space for every student to participate, compete and belong. This is the central place to follow that journey.</p></div></div>
+      <div class="wrap intro-grid reveal"><div class="intro-label">Beyond match day</div><div><h2>Sport is where<br>our community <span>comes alive.</span></h2><p class="intro-copy">From the roar of the Super Cup to the precision of badminton, the energy of volleyball and the strategy of e-Football, EKSUMSA sport should create space for every student to participate, compete and belong. This is the central place to follow that journey.</p></div></div>
     </section>
     <section class="programmes" id="programmes">
       <div class="wrap">
-        <div class="section-head reveal"><div><div class="eyebrow">02 / The sporting calendar</div><h2>Find your game.</h2></div><p>A growing programme of competitions and community events. Choose a lane and see what is being built across the association.</p></div>
+        <div class="section-head reveal"><div><div class="eyebrow">The sporting calendar</div><h2>Find your game.</h2></div><p>A growing programme of competitions and community events. Choose a lane and see what is being built across the association.</p></div>
         <div class="filters reveal" role="group" aria-label="Filter programmes">
           <button class="filter active" data-filter="all" aria-pressed="true">All programmes</button>
           <button class="filter" data-filter="football" aria-pressed="false">Football</button>
@@ -137,18 +110,19 @@
     </section>
     <section class="match-section" id="match-centre">
       <div class="wrap match-layout">
-        <div class="match-title reveal"><div class="eyebrow">03 / Follow the action</div><h2>The match<br>centre.</h2><p>Follow official EKSUMSA fixtures with live scores, match statistics and written commentary posted by authorised staff.</p></div>
+        <div class="match-title reveal"><div class="eyebrow">Follow the action</div><h2>The match<br>centre.</h2><p>Follow official EKSUMSA fixtures with live scores, match statistics and written commentary posted by authorised staff.</p></div>
         <div class="reveal">
           <p><a class="button" href="/match-center.html">Open the live match centre <span class="arrow">↗</span></a></p>
           <div class="tabs" role="tablist" aria-label="Match centre views"><button class="tab active" id="fixturesTab" role="tab" aria-selected="true" aria-controls="fixturesPanel">Upcoming fixtures</button><button class="tab" id="resultsTab" role="tab" aria-selected="false" aria-controls="resultsPanel">Recent results</button></div>
-          <div class="match-panel" id="fixturesPanel" role="tabpanel" aria-labelledby="fixturesTab"><div class="empty-icon">↗</div><h3>The live match centre is open.</h3><p>Open the dedicated match centre for published fixtures, current scorelines and match-day updates.</p><div class="match-meta">Fixture updates · Official notices only</div></div>
-          <div class="match-panel" id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden><div class="empty-icon">◎</div><h3>Follow every result.</h3><p>Live scoreboards, full-time results, match statistics and written commentary are available on the live match centre.</p><div class="match-meta">Results desk · Verified scorelines only</div></div>
+          <div class="match-panel" id="fixturesPanel" role="tabpanel" aria-labelledby="fixturesTab"><div class="home-fixture-empty"><b>Loading upcoming fixtures…</b><span>Published match information will appear here automatically.</span></div></div>
+          <div class="match-panel" id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden><div class="home-fixture-empty"><b>Loading recent results…</b><span>Verified full-time results will appear here automatically.</span></div></div>
+          <div class="home-fixture-foot"><span id="homeLiveBadge" hidden></span><span id="homeFixtureUpdated">Connecting to match centre…</span></div>
         </div>
       </div>
     </section>
     <section class="award" id="ballon-dor">
       <div class="wrap award-grid">
-        <div class="reveal"><div class="eyebrow">04 / Individual excellence</div><h2>The EKSUMSA<br><em>Ballon d’Or.</em></h2><p class="award-copy">Recognising the standout sporting performances of the year. A transparent award framework combines verified performance data with the judgement of the sporting community and the voice of the public.</p><a class="award-link" href="/ballon-dor.html">Open the Ballon d’Or scoring room <span class="arrow">↗</span></a></div>
+        <div class="reveal"><div class="eyebrow">Individual excellence</div><h2>The EKSUMSA<br><em>Ballon d’Or.</em></h2><p class="award-copy">Recognising the standout sporting performances of the year. A transparent award framework combines verified performance data with the judgement of the sporting community and the voice of the public.</p><a class="award-link" href="/ballon-dor.html">Open the Ballon d’Or scoring room <span class="arrow">↗</span></a></div>
         <div class="weights reveal" id="award-framework">
           <div class="weight"><div class="weight-head"><span>Verified sporting statistics</span><strong>50%</strong></div><div class="weight-track"><div class="weight-fill" style="width:50%"></div></div><div class="weight-note">Performance across the sporting year, assessed using verified statistics.</div></div>
           <div class="weight"><div class="weight-head"><span>Stakeholder voting</span><strong>35%</strong></div><div class="weight-track"><div class="weight-fill" style="width:35%"></div></div><div class="weight-note">Captains, coaches and sports directors, with equal weight assigned to each group.</div></div>
@@ -159,7 +133,7 @@
     </section>
     <section class="principles">
       <div class="wrap">
-        <div class="section-head reveal"><div><div class="eyebrow">05 / The foundation</div><h2>Built for the long game.</h2></div><p>A strong sporting culture needs more than events. It needs access, structure and the right support around every team.</p></div>
+        <div class="section-head reveal"><div><div class="eyebrow">The foundation</div><h2>Built for the long game.</h2></div><p>A strong sporting culture needs more than events. It needs access, structure and the right support around every team.</p></div>
         <div class="principle-grid reveal">
           <article class="principle"><span class="principle-num">01 — ACCESS</span><h3>More ways to take part.</h3><p>Encouraging participation across classes, disciplines and experience levels, with deliberate attention to female sports.</p></article>
           <article class="principle"><span class="principle-num">02 — DEVELOPMENT</span><h3>Teams with support.</h3><p>Sports captains, coaches, regular training and the gradual improvement of sporting equipment and facilities.</p></article>
@@ -167,9 +141,9 @@
         </div>
       </div>
     </section>
-    <section class="news" id="newsroom">
+    <section class="news" id="newsroom" hidden>
       <div class="wrap">
-        <div class="section-head reveal"><div><div class="eyebrow">06 / From the touchline</div><h2>The newsroom.</h2></div><p>Official announcements, match reports, athlete features and stories from across EKSUMSA sport.</p></div>
+        <div class="section-head reveal"><div><div class="eyebrow">From the touchline</div><h2>The newsroom.</h2></div><p>Official announcements, match reports, athlete features and stories from across EKSUMSA sport.</p></div>
         <div class="news-card reveal"><div class="news-art" aria-hidden="true"><strong>NEWS / 01</strong></div><div class="news-copy"><div class="eyebrow">Official sports updates</div><h3>The next chapter starts here.</h3><p>The newsroom is being prepared. Official announcements and verified stories will be published here as the sporting calendar takes shape.</p></div></div>
       </div>
     </section>
@@ -177,7 +151,7 @@
   <footer class="footer">
     <div class="wrap">
       <div class="footer-main">
-        <div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">E</span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a><p>One association. Every game. A central home for EKSUMSA competitions, teams and sporting culture.</p></div>
+        <div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark"><img src="https://eksumsa.live/wp-content/uploads/2025/09/cropped-1001392586.jpg" alt="EKSUMSA crest"></span><span class="brand-copy"><b>EKSUMSA SPORTS</b><small>THE OFFICIAL SPORTS HUB</small></span></a><p>One association. Every game. A central home for EKSUMSA competitions, teams and sporting culture.</p></div>
         <div class="footer-links">
           <div class="footer-col"><b>Explore</b><a href="#programmes">Programmes</a><a href="/match-center.html">Match centre</a><a href="#ballon-dor">Ballon d’Or</a></div>
           <div class="footer-col"><b>Community</b><a href="#newsroom">Newsroom</a><a href="#home">About the platform</a><a href="#programmes">Get involved</a></div>
@@ -215,6 +189,9 @@
       if('IntersectionObserver' in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});document.querySelectorAll('.reveal').forEach(function(el){observer.observe(el);});}else{document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('visible');});}
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/homepage-fixtures.js"></script>
   <script src="/mobile-nav.js?v=20261229-2"></script>
   <script src="/homepage-entry.js"></script>
 </body>
