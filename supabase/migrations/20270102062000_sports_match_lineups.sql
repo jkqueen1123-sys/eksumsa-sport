@@ -50,6 +50,7 @@ to authenticated
 using (private.can_manage_match_centre())
 with check (private.can_manage_match_centre());
 
+revoke all on public.sports_match_lineups from public, anon, authenticated;
 grant select on public.sports_match_lineups to anon, authenticated;
 grant insert,update,delete on public.sports_match_lineups to authenticated;
 
