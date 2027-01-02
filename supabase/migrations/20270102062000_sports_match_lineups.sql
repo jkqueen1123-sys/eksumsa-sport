@@ -20,6 +20,10 @@ create table if not exists public.sports_match_lineups (
 
 create index if not exists sports_match_lineups_match_side_order_idx
   on public.sports_match_lineups(match_id,team_side,lineup_role,sort_order,created_at);
+create index if not exists sports_match_lineups_player_id_idx
+  on public.sports_match_lineups(player_id) where player_id is not null;
+create index if not exists sports_match_lineups_athlete_id_idx
+  on public.sports_match_lineups(athlete_id) where athlete_id is not null;
 create unique index if not exists sports_match_lineups_player_id_unique
   on public.sports_match_lineups(match_id,team_side,player_id)
   where player_id is not null;
@@ -32,23 +36,44 @@ create unique index if not exists sports_match_lineups_name_unique
 alter table public.sports_match_lineups enable row level security;
 
 drop policy if exists "Public can read lineups for published matches" on public.sports_match_lineups;
+drop policy if exists "Match operators manage match lineups" on public.sports_match_lineups;
+drop policy if exists "Authenticated can read published or manage lineups" on public.sports_match_lineups;
+drop policy if exists "Match operators insert match lineups" on public.sports_match_lineups;
+drop policy if exists "Match operators update match lineups" on public.sports_match_lineups;
+drop policy if exists "Match operators delete match lineups" on public.sports_match_lineups;
+
 create policy "Public can read lineups for published matches"
 on public.sports_match_lineups for select
-to anon, authenticated
+to anon
 using (
-  exists (
-    select 1 from public.sports_matches m
-    where m.id=sports_match_lineups.match_id
-      and m.is_published=true
-  )
+  exists(select 1 from public.sports_matches m
+    where m.id=sports_match_lineups.match_id and m.is_published=true)
 );
 
-drop policy if exists "Match operators manage match lineups" on public.sports_match_lineups;
-create policy "Match operators manage match lineups"
-on public.sports_match_lineups for all
+create policy "Authenticated can read published or manage lineups"
+on public.sports_match_lineups for select
+to authenticated
+using (
+  exists(select 1 from public.sports_matches m
+    where m.id=sports_match_lineups.match_id and m.is_published=true)
+  or private.can_manage_match_centre()
+);
+
+create policy "Match operators insert match lineups"
+on public.sports_match_lineups for insert
+to authenticated
+with check (private.can_manage_match_centre());
+
+create policy "Match operators update match lineups"
+on public.sports_match_lineups for update
 to authenticated
 using (private.can_manage_match_centre())
 with check (private.can_manage_match_centre());
+
+create policy "Match operators delete match lineups"
+on public.sports_match_lineups for delete
+to authenticated
+using (private.can_manage_match_centre());
 
 revoke all on table public.sports_match_lineups from public;
 revoke all on table public.sports_match_lineups from anon;
