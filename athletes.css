@@ -132,3 +132,15 @@
 @media(max-width:390px){
   .athlete-sport-grid{grid-template-columns:1fr}
 }
+
+/* Public athlete discovery: team, class and position filters */
+.athlete-directory-filters{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px!important;align-items:center}
+.athlete-directory-filters input{grid-column:span 2}
+.athlete-directory-clear,.player-filter-clear{min-height:43px;padding:10px 12px;border:1px solid var(--wine-700,#8A2D4C);border-radius:4px;background:transparent;color:var(--wine-800,#53152E);font:600 11px var(--sans);cursor:pointer}
+.athlete-directory-person-name{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.athlete-directory-nickname{color:var(--wine-700,#8A2D4C);font-size:11px;font-style:italic}
+.athlete-directory-tags .directory-team{background:#F7F0E4;color:#806137}
+.athlete-directory-tags .directory-position{background:#F2E8EC;color:#713249}
+.optional-label{color:var(--muted);font-weight:500;font-size:10px;text-transform:none;letter-spacing:0}
+@media(max-width:760px){.athlete-directory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.athlete-directory-filters input{grid-column:1/-1}.athlete-directory-clear{grid-column:1/-1}}
+@media(min-width:761px) and (max-width:1040px){.athlete-directory-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.athlete-directory-filters input{grid-column:span 3}}
