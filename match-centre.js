@@ -21,11 +21,38 @@
   var isResult=function(m){return ['postponed','abandoned'].includes(m.status)||(m.status==='full_time'&&!isFutureFullTime(m));};
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function statusLabel(m){if(needsAttention(m))return 'Update needed';return ({scheduled:'Upcoming',live:'Live',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[m.status]||String(m.status||'').replace(/_/g,' ');}
+  function isSuperCup(m){
+    return !!m&&(
+      String(m.competition||'').toLowerCase().includes('super cup')||
+      (String(m.home_team||'').toLowerCase()==='supa strikas'&&String(m.away_team||'').toLowerCase()==='excelsiors fc')
+    );
+  }
   function formatDate(value,withTime){
     if(!value)return 'Date to be confirmed';
     var d=new Date(value);
     if(!Number.isFinite(d.getTime()))return 'Date to be confirmed';
-    return d.toLocaleString('en-GB',withTime?{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    var options=withTime
+      ?{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Lagos'}
+      :{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lagos'};
+    return d.toLocaleString('en-GB',options);
+  }
+  function renderFeaturedMatch(){
+    var host=$('mcFeaturedMatch');
+    if(!host)return;
+    var fixture=matches.find(function(m){return isSuperCup(m)&&(isUpcoming(m)||isLive(m));});
+    if(!fixture){host.hidden=true;return;}
+    $('mcFeaturedMatchLink').href='/match.html?id='+encodeURIComponent(fixture.id);
+    $('mcFeaturedCompetition').textContent=String(fixture.competition||'EKSUMSA Super Cup').toUpperCase()+' FINAL';
+    $('mcFeaturedHome').textContent=fixture.home_team;
+    $('mcFeaturedAway').textContent=fixture.away_team;
+    $('mcFeaturedHomeCrest').textContent=initials(fixture.home_team);
+    $('mcFeaturedAwayCrest').textContent=initials(fixture.away_team);
+    $('mcFeaturedDate').textContent=new Date(fixture.kickoff_at).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Lagos'});
+    $('mcFeaturedTime').textContent=new Date(fixture.kickoff_at).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Lagos'});
+    $('mcFeaturedVenue').textContent=fixture.venue||'Venue to be confirmed';
+    var kicker=host.querySelector('.mc-featured-kicker');
+    if(kicker)kicker.innerHTML=isLive(fixture)?'<i></i> Live now · Featured match':'<i></i> Featured fixture · Next up';
+    host.hidden=false;
   }
   function initials(team){
     return String(team||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x.slice(0,1);}).join('').toUpperCase()||'E';
@@ -65,7 +92,10 @@
       rows=rows.filter(function(m){return [m.home_team,m.away_team,m.competition,m.venue,sportLabels[m.sport]].join(' ').toLowerCase().includes(q);});
     }
     rows.sort(function(a,b){
-      if(group==='upcoming')return new Date(a.kickoff_at)-new Date(b.kickoff_at);
+      if(group==='upcoming'){
+        if(isSuperCup(a)!==isSuperCup(b))return isSuperCup(a)?-1:1;
+        return new Date(a.kickoff_at)-new Date(b.kickoff_at);
+      }
       if(group==='results')return new Date(b.kickoff_at)-new Date(a.kickoff_at);
       var av=isLive(a)?0:isUpcoming(a)?1:needsAttention(a)?2:3,bv=isLive(b)?0:isUpcoming(b)?1:needsAttention(b)?2:3;
       if(av!==bv)return av-bv;
@@ -78,6 +108,7 @@
     return '<section class="mc-section" id="section-'+group+'"><div class="mc-section-head"><div class="mc-section-title"><h2>'+esc(title)+'</h2><small>'+esc(meta)+'</small></div></div><div class="mc-match-grid">'+rows.map(matchCard).join('')+'</div></section>';
   }
   function render(){
+    renderFeaturedMatch();
     var all=matchesFor('all'),live=matchesFor('live'),upcoming=matchesFor('upcoming'),attention=matchesFor('attention'),results=matchesFor('results');
     $('hubLiveCount').textContent=String(matches.filter(isLive).length);
     $('hubUpcomingCount').textContent=String(matches.filter(isUpcoming).length);
