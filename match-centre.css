@@ -251,3 +251,24 @@
  .mc-featured-foot strong{font-size:11px}
  .mc-featured-open{grid-column:1/-1;justify-content:space-between;padding-top:10px!important;border-top:1px solid rgba(255,255,255,.13)!important}
 }
+
+/* Published match team sheets */
+.mc-lineup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.mc-lineup-team{min-width:0;padding:18px;border:1px solid var(--mc-line);border-radius:6px;background:#FFFCFA}
+.mc-lineup-team-head{display:flex;align-items:center;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--mc-line)}
+.mc-lineup-team-mark{display:grid;width:42px;height:42px;flex:none;place-items:center;border-radius:50%;background:#53152E;color:#fff;font:800 15px var(--display)}
+.mc-lineup-team:nth-child(2) .mc-lineup-team-mark{background:#806137}
+.mc-lineup-team-head h2{margin:0;color:var(--mc-ink);font:800 23px/1 var(--display);overflow-wrap:anywhere}
+.mc-lineup-team-head small{display:block;margin-top:5px;color:var(--mc-muted);font:700 8px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.mc-lineup-group{margin-top:16px}
+.mc-lineup-group h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;color:var(--mc-wine);font:800 10px var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.mc-lineup-group h3 small{display:grid;min-width:21px;height:21px;place-items:center;border-radius:50%;background:#F2E8EC;color:#6E1E3B;font:700 9px var(--sans)}
+.mc-lineup-group ol{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.mc-lineup-group li{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 0;border-bottom:1px solid #F0E8EA}
+.mc-lineup-group li:last-child{border-bottom:0}
+.mc-lineup-number{display:grid;width:28px;height:28px;flex:none;place-items:center;border-radius:4px;background:#F1E6EA;color:#53152E;font:800 12px var(--display)}
+.mc-lineup-player{display:grid;min-width:0;gap:3px}
+.mc-lineup-player b{color:var(--mc-ink);font:700 12px var(--sans);overflow-wrap:anywhere}
+.mc-lineup-player small{color:var(--mc-muted);font:10px var(--sans)}
+.mc-lineup-group-empty{padding:10px;border:1px dashed #E6DCE0;border-radius:4px;color:var(--mc-muted);font:11px var(--sans)}
+@media(max-width:700px){.mc-lineup-grid{grid-template-columns:minmax(0,1fr)}.mc-lineup-team{padding:15px}}
