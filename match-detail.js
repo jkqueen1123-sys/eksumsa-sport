@@ -17,7 +17,10 @@
     if(!match)return false;
     var kickoff=new Date(match.kickoff_at).getTime(),now=Date.now();
     if(!Number.isFinite(kickoff)||kickoff<=0)return false;
-    if(['live','half_time'].includes(match.status)&&!match.clock_running)return now-kickoff>6*60*60*1000;
+    if(['live','half_time'].includes(match.status)){
+      if(kickoff>now+10*60*1000)return true;
+      return !match.clock_running&&now-kickoff>6*60*60*1000;
+    }
     if(match.status==='scheduled')return now-kickoff>3*60*60*1000;
     if(match.status==='full_time')return kickoff>now+30*60*1000;
     return false;
