@@ -84,6 +84,28 @@
     .athlete-admin-sport-row button{min-height:36px;padding:8px 10px;border:1px solid var(--wine-800);border-radius:3px;background:var(--wine-800);color:#fff;font:700 9px var(--sans);cursor:pointer}
     .athlete-admin-sport-row button:disabled{opacity:.55;cursor:wait}
     @media(max-width:800px){.athlete-admin-sport-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.athlete-admin-sport-label{grid-column:1/-1}.athlete-admin-sport-row button{grid-column:1/-1;width:100%}}
+
+    .lineup-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+    .lineup-admin-heading h2{margin:5px 0;color:var(--wine-950);font:700 24px var(--display);text-transform:uppercase}
+    .lineup-admin-heading p{margin:4px 0;max-width:680px}
+    .lineup-admin-tag{padding:6px 8px;border:1px solid #DCC6CF;border-radius:3px;color:#6E1E3B;font:700 9px var(--sans);letter-spacing:.08em;white-space:nowrap}
+    .lineup-admin-form{padding:14px;margin:14px 0;background:#FBF7F8;border:1px solid #E8DDE0;border-radius:5px}
+    .lineup-admin-form .field small{display:block;margin-top:5px;font-size:11px;line-height:1.5}
+    .lineup-admin-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px}
+    .lineup-admin-columns>section{min-width:0;padding:13px;border:1px solid #E8DDE0;border-radius:5px;background:#FFFCFA}
+    .lineup-admin-team-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid #E8DDE0}
+    .lineup-admin-team-title h3{margin:0;color:#321323;font:700 18px var(--display);text-transform:uppercase}
+    .lineup-admin-team-title small{color:#806B75;font:700 9px var(--sans)}
+    .lineup-admin-group{margin-top:12px}
+    .lineup-admin-group>strong{display:block;margin-bottom:6px;color:#8A2D4C;font:800 9px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+    .lineup-admin-player{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0E8EA}
+    .lineup-admin-player:last-child{border-bottom:0}
+    .lineup-admin-number{display:grid;width:27px;height:27px;place-items:center;border-radius:50%;background:#F1E6EA;color:#53152E;font:800 11px var(--display)}
+    .lineup-admin-player b{display:block;color:#321323;font:700 13px var(--sans);overflow-wrap:anywhere}
+    .lineup-admin-player small{display:block;margin-top:2px;color:#806F77;font:10px var(--sans)}
+    .lineup-admin-player button{border:1px solid #E5D5DB;background:#fff;border-radius:3px;padding:6px 8px;color:#8A2D4C;font:700 9px var(--sans)}
+    .lineup-admin-empty{padding:12px;border:1px dashed #E1D3D8;border-radius:4px;color:#897A82;font:11px/1.5 var(--sans)}
+    @media(max-width:760px){.lineup-admin-heading{flex-direction:column}.lineup-admin-columns{grid-template-columns:1fr}.lineup-admin-form{padding:10px}}
 </style>
   <link rel="stylesheet" href="/sports-design.css">
   <link rel="stylesheet" href="/site-theme.css">
@@ -208,6 +230,26 @@
               <div class="actions"><button class="btn" id="saveStatusButton" type="button">Save status / minute</button><button class="btn secondary" id="startClockButton" type="button">Start / resume clock</button><button class="btn secondary" id="pauseClockButton" type="button">Pause clock</button></div>
               <div class="status" id="matchStatusMessage" role="status">The public page updates automatically whenever you save.</div>
             </section>
+            <section class="card" id="staffLineupsPanel">
+              <div class="lineup-admin-heading">
+                <div><div class="section-title">Team sheets</div><h2>Manage match lineups</h2><p class="muted">Add each team's starting players and substitutes. Saved lineups appear on the public match page under the Lineups tab.</p></div>
+                <span class="lineup-admin-tag">PUBLIC WHEN SAVED</span>
+              </div>
+              <form id="staffLineupForm" class="grid lineup-admin-form">
+                <div class="field"><label for="lineupTeamSide">Team</label><select id="lineupTeamSide" required><option value="home">Home team</option><option value="away">Away team</option></select></div>
+                <div class="field"><label for="lineupRole">Squad role</label><select id="lineupRole"><option value="starter">Starting lineup</option><option value="substitute">Substitute</option></select></div>
+                <div class="field full"><label for="lineupRegisteredPlayer">Select registered athlete (optional)</label><select id="lineupRegisteredPlayer"><option value="">Choose a registered athlete or enter a name below</option></select><small class="muted">The list uses approved EKSUMSA player records for the selected fixture's sport. Opponent players can be entered manually.</small></div>
+                <div class="field"><label for="lineupPlayerName">Player name</label><input id="lineupPlayerName" type="text" maxlength="100" required placeholder="Enter player's full name"></div>
+                <div class="field"><label for="lineupShirtNumber">Shirt number</label><input id="lineupShirtNumber" type="number" min="0" max="999" inputmode="numeric" placeholder="e.g. 10"></div>
+                <div class="field full"><label for="lineupPosition">Position / role</label><input id="lineupPosition" type="text" maxlength="60" placeholder="e.g. Goalkeeper, Centre-back, Point guard"></div>
+                <div class="field full"><button class="btn" id="addLineupPlayerButton" type="submit">Add player to team sheet</button></div>
+              </form>
+              <div class="status" id="lineupStatus" role="status">Lineups are saved separately for the home and away teams.</div>
+              <div class="lineup-admin-columns">
+                <section><div class="lineup-admin-team-title"><h3 id="homeLineupAdminTitle">Home team</h3><small id="homeLineupAdminCount">0 players</small></div><div id="homeLineupAdminList" class="lineup-admin-list"><p class="muted">No players added yet.</p></div></section>
+                <section><div class="lineup-admin-team-title"><h3 id="awayLineupAdminTitle">Away team</h3><small id="awayLineupAdminCount">0 players</small></div><div id="awayLineupAdminList" class="lineup-admin-list"><p class="muted">No players added yet.</p></div></section>
+              </div>
+            </section>
             <div class="card">
               <div class="section-title">Live event & written commentary</div><h2>Post a match update</h2><p class="muted">Select EKSUMSA players from the competition roster. Opponent players can be entered manually. Goal events automatically update the score.</p>
               <form id="eventForm" class="grid">
@@ -268,7 +310,7 @@
       'use strict';
       var cfg=window.EKSUMSA_SUPABASE_CONFIG||{},db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
       window.EKSUMSA_ADMIN_DB=db;
-      var $=function(id){return document.getElementById(id);},user=null,role=null,selected=null,matches=[],events=[],stats=[],registeredPlayers=[],claimCodes=[],channel=null,activating=false;
+      var $=function(id){return document.getElementById(id);},user=null,role=null,selected=null,matches=[],events=[],stats=[],lineups=[],registeredPlayers=[],claimCodes=[],channel=null,activating=false;
       function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
       function message(id,text,error){$(id).textContent=text;$(id).classList.toggle('error',!!error);}
       async function adminCall(action,payload){var sessionResult=await db.auth.getSession(),session=sessionResult.data&&sessionResult.data.session;if(!session)throw new Error('Your session has expired. Sign in again.');var response=await fetch(cfg.url+'/functions/v1/manage-sports-users',{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.publishableKey,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(Object.assign({action:action},payload||{}))});var result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error||'The administrator action failed.');return result;}
@@ -385,6 +427,80 @@
         };
         return {id:null,athleteId:null,name:manual||null};
       }
+
+      function updateLineupPlayerOptions(){
+        var select=$('lineupRegisteredPlayer');
+        if(!select)return;
+        select.innerHTML='<option value="">Choose a registered athlete or enter a name below</option>'+registeredPlayers.map(function(p){
+          var value=p.playerId?'player:'+p.playerId:(p.athleteId?'athlete:'+p.athleteId:'');
+          var label=p.name+(p.jersey_number!=null?' · #'+p.jersey_number:'')+(p.class_name?' · '+p.class_name:'');
+          return '<option value="'+esc(value)+'" data-name="'+esc(p.name)+'" data-number="'+esc(p.jersey_number==null?'':p.jersey_number)+'">'+esc(label)+'</option>';
+        }).join('');
+        if(!registeredPlayers.length)select.innerHTML='<option value="">No linked athletes found — enter names manually</option>';
+      }
+      function renderAdminLineups(){
+        var m=currentMatch();if(!m)return;
+        $('homeLineupAdminTitle').textContent=m.home_team;
+        $('awayLineupAdminTitle').textContent=m.away_team;
+        ['home','away'].forEach(function(side){
+          var rows=lineups.filter(function(row){return row.team_side===side;});
+          var starters=rows.filter(function(row){return row.lineup_role==='starter';});
+          var substitutes=rows.filter(function(row){return row.lineup_role==='substitute';});
+          $(''+side+'LineupAdminCount').textContent=rows.length+' player'+(rows.length===1?'':'s');
+          function group(title,items){
+            if(!items.length)return '';
+            return '<div class="lineup-admin-group"><strong>'+title+'</strong>'+items.map(function(p){
+              return '<div class="lineup-admin-player"><span class="lineup-admin-number">'+esc(p.shirt_number==null?'—':p.shirt_number)+'</span><div><b>'+esc(p.player_name)+'</b><small>'+esc(p.position||'Position not specified')+'</small></div><button type="button" data-delete-lineup="'+esc(p.id)+'">Remove</button></div>';
+            }).join('')+'</div>';
+          }
+          $(''+side+'LineupAdminList').innerHTML=rows.length
+            ?group('Starting lineup',starters)+group('Substitutes',substitutes)
+            :'<div class="lineup-admin-empty">No players added to this team yet.</div>';
+        });
+      }
+      async function loadMatchLineups(id){
+        var r=await db.from('sports_match_lineups').select('*').eq('match_id',id)
+          .order('team_side',{ascending:true}).order('lineup_role',{ascending:true})
+          .order('sort_order',{ascending:true}).order('created_at',{ascending:true});
+        if(r.error)throw r.error;
+        lineups=r.data||[];
+        renderAdminLineups();
+      }
+      async function saveLineupPlayer(event){
+        event.preventDefault();
+        var m=currentMatch();if(!m)return;
+        var button=$('addLineupPlayerButton');button.disabled=true;
+        try{
+          var select=$('lineupRegisteredPlayer'),option=select.options[select.selectedIndex];
+          var selectedValue=select.value||'',name=$('lineupPlayerName').value.trim();
+          if(!name&&selectedValue&&option)name=option.dataset.name||'';
+          if(!name)throw new Error('Enter or select the player’s name.');
+          var row={
+            match_id:m.id,
+            team_side:$('lineupTeamSide').value,
+            player_name:name,
+            player_id:selectedValue.indexOf('player:')===0?selectedValue.slice(7):null,
+            athlete_id:selectedValue.indexOf('athlete:')===0?selectedValue.slice(8):null,
+            shirt_number:$('lineupShirtNumber').value===''?null:Number($('lineupShirtNumber').value),
+            position:$('lineupPosition').value.trim()||null,
+            lineup_role:$('lineupRole').value,
+            created_by:user.id,
+            updated_by:user.id
+          };
+          if(row.shirt_number!==null&&(!Number.isInteger(row.shirt_number)||row.shirt_number<0||row.shirt_number>999))throw new Error('Enter a valid shirt number.');
+          if(row.position&&row.position.length>60)throw new Error('Position must be 60 characters or fewer.');
+          row.sort_order=lineups.filter(function(x){return x.team_side===row.team_side&&x.lineup_role===row.lineup_role;}).length;
+          var r=await db.from('sports_match_lineups').insert(row);
+          if(r.error){
+            if(r.error.code==='23505')throw new Error('That player is already listed for this team.');
+            throw r.error;
+          }
+          $('lineupPlayerName').value='';$('lineupShirtNumber').value='';$('lineupPosition').value='';select.value='';
+          await loadMatchLineups(m.id);
+          message('lineupStatus',name+' added to '+(row.team_side==='home'?m.home_team:m.away_team)+' '+(row.lineup_role==='starter'?'starting lineup':'substitutes')+'.');
+        }catch(error){message('lineupStatus',error.message||'Could not save lineup player.',true);}
+        finally{button.disabled=false;}
+      }
       async function selectMatch(id){
         selected=id;renderMatches();var m=currentMatch();if(!m)return;
         $('noSelection').classList.add('hidden');$('matchWorkspace').classList.remove('hidden');
@@ -400,7 +516,7 @@
         ]);
         if(result[0].error)throw result[0].error;if(result[1].error)throw result[1].error;
         events=result[0].data||[];stats=result[1].data||[];
-        await loadMatchPlayers(m);renderEvents();fillStats();
+        await loadMatchPlayers(m);updateLineupPlayerOptions();await loadMatchLineups(id);renderEvents();fillStats();
       }
       function renderEvents(){ $('eventList').innerHTML=events.length?events.map(function(e){return '<div class="event-row"><div><small>'+esc(e.minute_label||'Update')+' · '+esc(e.event_type.replace(/_/g,' '))+' · '+esc(e.team_side)+'</small><b>'+esc(e.player_name||'')+'</b> '+esc(e.body)+'</div><button type="button" data-delete-event="'+esc(e.id)+'">Delete</button></div>';}).join(''):'<p class="muted">No events yet. Publish the first live update above.</p>';}
       function fillStats(){['home','away'].forEach(function(side){var s=stats.find(function(x){return x.team_side===side;})||{};var map={Possession:'possession_pct',Shots:'shots',OnTarget:'shots_on_target',Corners:'corners',Fouls:'fouls',Offsides:'offsides',Saves:'saves',Yellow:'yellow_cards',Red:'red_cards'};Object.keys(map).forEach(function(k){var id=side+k;if($(id))$(id).value=s[map[k]]==null?0:s[map[k]];});});}
@@ -424,10 +540,16 @@
       $('passwordForm').addEventListener('submit',async function(e){e.preventDefault();var p=$('newPassword').value;if(p.length<10||p!==$('confirmPassword').value){message('authStatus','Use at least 10 characters and ensure both passwords match.',true);return;}try{var r=await db.auth.updateUser({password:p,data:Object.assign({},user.user_metadata||{},{must_change_password:false})});if(r.error)throw r.error;$('passwordForm').classList.add('hidden');$('signInForm').classList.remove('hidden');message('authStatus','Password saved. Opening match operations…');var s=await db.auth.getSession();await activate(s.data.session);}catch(err){message('authStatus',err.message||'Password update failed.',true);}});
       $('signOutButton').addEventListener('click',async function(){if(channel)await db.removeChannel(channel);await db.auth.signOut();user=null;role=null;selected=null;gate('Signed out.');});
       $('fixtureForm').addEventListener('submit',async function(e){e.preventDefault();var b=$('createFixtureButton');b.disabled=true;try{var home=$('homeTeam').value.trim(),away=$('awayTeam').value.trim();if(home.toLowerCase()===away.toLowerCase())throw new Error('Home and away teams must be different.');var r=await db.from('sports_matches').insert({competition:$('competition').value.trim(),sport:$('fixtureSport').value,home_team:home,away_team:away,kickoff_at:new Date($('kickoff').value).toISOString(),venue:$('venue').value.trim()||null,status:'scheduled',created_by:user.id,updated_by:user.id,is_published:true}).select().single();if(r.error)throw r.error;$('fixtureForm').reset();message('fixtureStatus','Fixture published. It is now visible on the public match centre.');await refreshMatches(r.data.id);}catch(err){message('fixtureStatus',err.message||'Could not publish fixture.',true);}finally{b.disabled=false;}});
-      document.addEventListener('click',async function(e){var item=e.target.closest('[data-match]');if(item){try{await selectMatch(item.dataset.match);}catch(err){message('matchStatusMessage',err.message,true);}return;}var del=e.target.closest('[data-delete-event]');if(del){if(!confirm('Delete this match update? If it is a goal, the score will be recalculated.'))return;del.disabled=true;try{var r=await db.from('sports_match_events').delete().eq('id',del.dataset.deleteEvent);if(r.error)throw r.error;await selectMatch(selected);}catch(err){message('eventStatus',err.message,true);}finally{del.disabled=false;}}});
+      document.addEventListener('click',async function(e){var item=e.target.closest('[data-match]');if(item){try{await selectMatch(item.dataset.match);}catch(err){message('matchStatusMessage',err.message,true);}return;}var lineupDelete=e.target.closest('[data-delete-lineup]');if(lineupDelete){if(!confirm('Remove this player from the published lineup?'))return;lineupDelete.disabled=true;try{var removed=await db.from('sports_match_lineups').delete().eq('id',lineupDelete.dataset.deleteLineup);if(removed.error)throw removed.error;await loadMatchLineups(selected);message('lineupStatus','Player removed from the lineup.');}catch(error){message('lineupStatus',error.message||'Could not remove player.',true);}finally{lineupDelete.disabled=false;}return;}var del=e.target.closest('[data-delete-event]');if(del){if(!confirm('Delete this match update? If it is a goal, the score will be recalculated.'))return;del.disabled=true;try{var r=await db.from('sports_match_events').delete().eq('id',del.dataset.deleteEvent);if(r.error)throw r.error;await selectMatch(selected);}catch(err){message('eventStatus',err.message,true);}finally{del.disabled=false;}}});
       $('saveStatusButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var r=await db.from('sports_matches').update({status:$('matchStatus').value,clock_minute:Number($('clockMinute').value||0),clock_added_time:Number($('addedTime').value||0),clock_running:false,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;message('matchStatusMessage','Match status and minute saved. Public viewers will see the update immediately.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('startClockButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var r=await db.from('sports_matches').update({status:'live',clock_running:true,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;message('matchStatusMessage','Live clock started.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
       $('pauseClockButton').addEventListener('click',async function(){var m=currentMatch();if(!m)return;try{var min=Number(m.clock_minute||0),added=Number(m.clock_added_time||0);if(m.clock_running&&m.clock_updated_at){var elapsed=Math.max(0,Math.floor((Date.now()-new Date(m.clock_updated_at).getTime())/60000));if(added>0)added+=elapsed;else min+=elapsed;}var r=await db.from('sports_matches').update({clock_minute:min,clock_added_time:added,clock_running:false,clock_updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',m.id);if(r.error)throw r.error;$('clockMinute').value=min;$('addedTime').value=added;message('matchStatusMessage','Clock paused at '+min+(added?'+'+added:'')+' minutes.');await refreshMatches(m.id);}catch(e){message('matchStatusMessage',e.message,true);}});
+      $('staffLineupForm').addEventListener('submit',saveLineupPlayer);
+      $('lineupRegisteredPlayer').addEventListener('change',function(){
+        var option=this.options[this.selectedIndex];if(!this.value||!option)return;
+        $('lineupPlayerName').value=option.dataset.name||'';
+        if(option.dataset.number)$('lineupShirtNumber').value=option.dataset.number;
+      });
       $('eventTeam').addEventListener('change',function(){updatePlayerInputs();});
       $('eventType').addEventListener('change',function(){updatePlayerInputs();});
       $('eventForm').addEventListener('submit',async function(e){
