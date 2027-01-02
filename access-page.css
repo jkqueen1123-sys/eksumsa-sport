@@ -1,0 +1,24 @@
+.access-hero{padding:45px 0 38px;background:linear-gradient(120deg,#260B18,#53152E 62%,#713049);color:#fff}
+.access-hero .eyebrow{color:#E6C98F}
+.access-hero h1{margin:14px 0 10px;font:800 clamp(48px,7vw,78px)/.9 var(--display);text-transform:uppercase}
+.access-hero h1 em{color:#E6C98F;font:italic 400 .9em var(--serif);text-transform:none}
+.access-hero p{max-width:620px;color:#F0DFE3;font-size:14px;line-height:1.7}
+.access-main{padding:27px 0 60px}
+.access-main .entry-access{padding:12px 0 20px;background:transparent;border:0}
+.access-main .entry-access-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.access-main .entry-access-card{min-height:220px}
+.access-main .entry-access-icon{width:42px;height:42px}
+.access-main .entry-access-icon svg{width:22px;height:22px}
+.access-main .entry-access-card h3{font-size:26px}
+.access-main .entry-access-card p{font-size:13px;line-height:1.7}
+.access-main .entry-access-primary,.access-main .entry-access-secondary{font-size:11px}
+.entry-access-card .entry-access-number{display:none}
+.entry-access-card .entry-access-footnote{font-size:11px;line-height:1.55}
+.brand-mark img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff;padding:3px}
+@media(max-width:760px){
+ .access-hero{padding:30px 0 25px}
+ .access-main{padding:15px 0 45px}
+ .access-main .entry-access-grid{grid-template-columns:1fr}
+ .access-main .entry-access-card{min-height:0}
+ .access-main .entry-access-card h3{font-size:23px}
+}
