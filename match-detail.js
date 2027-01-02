@@ -3,7 +3,7 @@
   var cfg=window.EKSUMSA_SUPABASE_CONFIG||{};
   var db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
   var params=new URLSearchParams(location.search),matchId=params.get('id');
-  var match=null,events=[],stats=[],tab='overview',channel=null,busy=false;
+  var match=null,events=[],stats=[],lineups=[],tab='overview',channel=null,busy=false;
   var $=function(id){return document.getElementById(id);};
   var sportNames={football:'Football',basketball:'Basketball',volleyball:'Volleyball',badminton:'Badminton',lawn_tennis:'Lawn Tennis',table_tennis:'Table Tennis',swimming:'Swimming',chess:'Chess',scrabble:'Scrabble',ludo:'Ludo',console_games:'Console Games',handball:'Handball',athletics:'Athletics',other:'Sport'};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -84,7 +84,22 @@
       +'</div></aside></div>';
   }
   function renderLineups(){
-    return '<div class="mc-lineup-empty"><div class="mc-lineup-empty-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h2a4.5 4.5 0 0 1 4.5 4.5V20m-1.5 0v-1.5A4.5 4.5 0 0 1 16.5 14h.5a4.5 4.5 0 0 1 4.5 4.5V20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><h3>Lineups not available yet</h3><p>Official starting lineups and substitutes have not been added for this fixture. They will appear here once lineup reporting is introduced to the match operations workflow.</p></div>';
+    if(!lineups.length){
+      return '<div class="mc-lineup-empty"><div class="mc-lineup-empty-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h2a4.5 4.5 0 0 1 4.5 4.5V20m-1.5 0v-1.5A4.5 4.5 0 0 1 16.5 14h.5a4.5 4.5 0 0 1 4.5 4.5V20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><h3>Lineups not published yet</h3><p>The official team sheets will appear here once match staff publish the starting players and substitutes.</p></div>';
+    }
+    function teamPanel(side,name){
+      var rows=lineups.filter(function(p){return p.team_side===side;});
+      var starters=rows.filter(function(p){return p.lineup_role==='starter';});
+      var subs=rows.filter(function(p){return p.lineup_role==='substitute';});
+      function group(title,items){
+        if(!items.length)return '<div class="mc-lineup-group-empty">'+(title==='Starting lineup'?'Starting lineup not published yet':'No substitutes published yet')+'</div>';
+        return '<section class="mc-lineup-group"><h3>'+esc(title)+' <small>'+items.length+'</small></h3><ol>'+items.map(function(p){
+          return '<li><span class="mc-lineup-number">'+(p.shirt_number==null?'—':esc(p.shirt_number))+'</span><span class="mc-lineup-player"><b>'+esc(p.player_name)+'</b><small>'+esc(p.position||'')+'</small></span></li>';
+        }).join('')+'</ol></section>';
+      }
+      return '<section class="mc-lineup-team"><header class="mc-lineup-team-head"><span class="mc-lineup-team-mark">'+esc(initials(name))+'</span><div><h2>'+esc(name)+'</h2><small>'+rows.length+' players named</small></div></header>'+group('Starting lineup',starters)+group('Substitutes',subs)+'</section>';
+    }
+    return '<div class="mc-lineup-grid">'+teamPanel('home',match.home_team)+teamPanel('away',match.away_team)+'</div><p class="mc-table-note">Official team sheets published by EKSUMSA match staff. Lineups may be updated before kick-off.</p>';
   }
   function renderCommentary(){return '<section class="mc-panel"><h2 class="mc-panel-title">Match commentary <span class="mc-panel-kicker">Oldest to newest</span></h2>'+eventRows(events.slice().sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at);} ))+'</section>';}
   function renderStats(){
@@ -169,10 +184,11 @@
       match=matchResult.data;
       var results=await Promise.all([
         db.from('sports_match_events').select('id,match_id,event_type,team_side,minute_label,player_name,secondary_player_name,body,created_at').eq('match_id',matchId).order('created_at',{ascending:true}).limit(500),
-        db.from('sports_match_team_stats').select('match_id,team_side,possession_pct,shots,shots_on_target,corners,fouls,offsides,saves,yellow_cards,red_cards').eq('match_id',matchId)
+        db.from('sports_match_team_stats').select('match_id,team_side,possession_pct,shots,shots_on_target,corners,fouls,offsides,saves,yellow_cards,red_cards').eq('match_id',matchId),
+        db.from('sports_match_lineups').select('id,match_id,team_side,player_name,shirt_number,position,lineup_role,sort_order,created_at').eq('match_id',matchId).order('team_side',{ascending:true}).order('lineup_role',{ascending:true}).order('sort_order',{ascending:true}).order('created_at',{ascending:true})
       ]);
       var failed=results.find(function(r){return r.error;});if(failed)throw failed.error;
-      events=results[0].data||[];stats=results[1].data||[];
+      events=results[0].data||[];stats=results[1].data||[];lineups=results[2].data||[];
       renderHeader();await renderTab();
     }catch(error){
       console.error('Match detail load:',error);
@@ -209,6 +225,7 @@
       .on('postgres_changes',{event:'*',schema:'public',table:'sports_matches',filter:'id=eq.'+matchId},loadMatch)
       .on('postgres_changes',{event:'*',schema:'public',table:'sports_match_events',filter:'match_id=eq.'+matchId},loadMatch)
       .on('postgres_changes',{event:'*',schema:'public',table:'sports_match_team_stats',filter:'match_id=eq.'+matchId},loadMatch)
+      .on('postgres_changes',{event:'*',schema:'public',table:'sports_match_lineups',filter:'match_id=eq.'+matchId},loadMatch)
       .subscribe();
   }
   loadMatch();
