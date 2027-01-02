@@ -120,3 +120,5 @@
  .home-feature-teams b{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.home-feature-fixture,.programme.flagship{transition:none!important}}
+
+.hero-sidebar[hidden]{display:none!important}
