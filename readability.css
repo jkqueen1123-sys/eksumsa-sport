@@ -1,0 +1,65 @@
+/* EKSUMSA Sports — consistent public and workspace typography/readability layer */
+:root{
+  --type-body:'Instrument Sans',Arial,sans-serif;
+  --type-display:'Barlow Condensed','Instrument Sans',sans-serif;
+  --type-editorial:'Instrument Serif',Georgia,serif;
+  --type-data:'IBM Plex Mono',monospace;
+}
+html body{font-family:var(--type-body)!important;font-size:15px!important;line-height:1.65!important;-webkit-font-smoothing:antialiased}
+html body p,html body li,html body .muted,html body .description,html body .copy,
+html body .hero-copy,html body .intro-copy,html body .news-copy p{
+  font-family:var(--type-body)!important;font-size:14px!important;line-height:1.7!important;
+}
+html body h1,html body h2,html body h3,html body h4,html body .section-head h2,
+html body .detail-title,html body .programme h3,html body .principle h3{
+  font-family:var(--type-display)!important;
+}
+html body h1{font-size:clamp(42px,6.5vw,82px)!important;line-height:.94!important;letter-spacing:-.025em!important}
+html body h2{font-size:clamp(30px,4.3vw,52px)!important;line-height:1!important;letter-spacing:-.015em!important}
+html body h3{font-size:clamp(20px,2.2vw,27px)!important;line-height:1.08!important}
+html body h4{font-size:18px!important;line-height:1.15!important}
+html body h1 em,html body h2 em,html body h3 em,
+html body .editorial-italic{font-family:var(--type-editorial)!important;font-style:italic!important;font-weight:400!important}
+html body .eyebrow,html body .section-title,html body .programme-index,
+html body .principle-num,html body .intro-label,html body .match-meta,
+html body .updated,html body .competition,html body .match-status,
+html body .state,html body .tag,html body .pill,html body .draft-pill{
+  font-family:var(--type-body)!important;font-size:10px!important;font-weight:700!important;
+  letter-spacing:.075em!important;line-height:1.35!important;
+}
+html body .navlinks a,html body .nav-cta,html body .button,html body .tab,
+html body .filter,html body .entry-access-primary,html body .entry-access-secondary{
+  font-family:var(--type-body)!important;font-size:12px!important;font-weight:700!important;
+}
+html body label,html body .player-label,html body .field label,
+html body .staff-field label,html body .athlete-field label,
+html body .athlete-label,html body .super-field label{
+  font-family:var(--type-body)!important;font-size:11px!important;font-weight:700!important;
+  letter-spacing:.035em!important;line-height:1.4!important;
+}
+html body input,html body select,html body textarea{
+  font-family:var(--type-body)!important;font-size:15px!important;line-height:1.4!important;
+}
+html body button{font-family:var(--type-body)!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important}
+html body small{font-family:var(--type-body)!important;font-size:11px!important;line-height:1.5!important}
+html body .clock,html body .score small,html body .mc-score-center small,
+html body .mc-match-comp,html body .mc-venue-line,html body .stat-row,
+html body .mc-stat-label,html body .updatedAt,html body .match-minute,
+html body .match-clock,html body .programme-foot small{
+  font-family:var(--type-data)!important;font-size:10px!important;letter-spacing:.015em!important;
+}
+html body .brand-copy small{font-family:var(--type-body)!important;font-size:9px!important}
+html body .brand-copy b{font-family:var(--type-body)!important;font-weight:800!important}
+html body .footer,html body .footer-bottom,html body .footer-main,
+html body .directorate-credit,html body .mc-footer{
+  font-family:var(--type-body)!important;font-size:11px!important;line-height:1.55!important;
+}
+@media(max-width:780px){
+  html body{font-size:15px!important}
+  html body p,html body li,html body .muted,html body .description,html body .copy,
+  html body .hero-copy,html body .intro-copy,html body .news-copy p{font-size:14px!important;line-height:1.7!important}
+  html body .navlinks a{font-size:13px!important}
+  html body label,html body .player-label,html body .field label,
+  html body .staff-field label,html body .athlete-field label{font-size:11px!important}
+  html body small{font-size:11px!important}
+}
