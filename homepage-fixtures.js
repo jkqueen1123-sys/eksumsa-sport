@@ -108,9 +108,18 @@
   if(fixtures)fixtures.addEventListener('click',function(){setTab('fixtures');});
   if(results)results.addEventListener('click',function(){setTab('results');});
   var newsroom=$('newsroom');
-  if(newsroom){
+  function refreshNewsroom(){
+    if(!newsroom)return;
     var hasPublishedNews=Array.from(newsroom.querySelectorAll('[data-published="true"]')).some(function(card){return card.textContent.trim().length>30;});
     newsroom.hidden=!hasPublishedNews;
+    newsroom.dataset.contentReady=String(hasPublishedNews);
+  }
+  if(newsroom){
+    refreshNewsroom();
+    if('MutationObserver' in window){
+      var newsroomObserver=new MutationObserver(refreshNewsroom);
+      newsroomObserver.observe(newsroom,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-published']});
+    }
   }
   if(!db){var section=$('match-centre');if(section)section.hidden=true;return;}
   channel=db.channel('eksumsa-homepage-fixtures')
