@@ -201,6 +201,7 @@
             student_number:$('athleteStudentNumber').value.trim(),
             whatsapp_number:$('athleteWhatsapp').value.trim(),
             email:$('athleteEmail').value.trim(),
+            nickname:$('athleteNickname').value.trim(),
             class_name:$('athleteClass').value,
             sports:sports,
             other_sport_detail:$('otherSportDetail').value.trim(),
@@ -219,29 +220,64 @@
         }catch(error){showStatus(error.message||'Could not submit your registration. Please try again.','error');}
         finally{button.disabled=false;button.innerHTML='Submit athlete registration <span>↗</span>';}
       });
+      function normalizeSearch(value){
+        return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+      }
+      function matchesName(person,query){
+        if(!query)return true;
+        var corpus=normalizeSearch([person.full_name,person.nickname].filter(Boolean).join(' '));
+        return query.split(/\\s+/).every(function(token){return corpus.includes(token);});
+      }
+      function populateOptions(id,values,placeholder){
+        var select=$(id),current=select.value;
+        var unique=Array.from(new Set(values.filter(Boolean))).sort(function(a,b){return a.localeCompare(b);});
+        select.innerHTML='<option value="all">'+esc(placeholder)+'</option>'+unique.map(function(value){
+          return '<option value="'+esc(value)+'">'+esc(value)+'</option>';
+        }).join('');
+        if(unique.includes(current))select.value=current;
+      }
       function renderDirectory(){
-        var query=$('athleteDirectorySearch').value.trim().toLowerCase();
+        var query=normalizeSearch($('athleteDirectorySearch').value);
         var sport=$('athleteDirectorySport').value;
+        var team=$('athleteDirectoryTeam').value;
+        var className=$('athleteDirectoryClass').value;
+        var position=$('athleteDirectoryPosition').value;
         var rows=directory.filter(function(person){
-          var matchSport=sport==='all'||person.sport_keys.includes(sport);
-          var matchText=!query||(person.full_name+' '+person.class_name).toLowerCase().includes(query);
-          return matchSport&&matchText;
+          var sports=person.sport_keys||[],teams=person.team_names||[],positions=person.positions||[];
+          return (sport==='all'||sports.includes(sport))
+            &&(team==='all'||teams.includes(team))
+            &&(className==='all'||person.class_name===className)
+            &&(position==='all'||positions.includes(position))
+            &&matchesName(person,query);
         });
-        $('athleteDirectoryCount').textContent=directory.length
-          +' approved athlete '+(directory.length===1?'profile':'profiles')+' shown. Contact details are never displayed here.';
+        $('athleteDirectoryCount').textContent='Showing '+rows.length+' of '+directory.length+' approved athlete '+(directory.length===1?'profile':'profiles')+'. Contact details are never displayed here.';
         $('athleteDirectoryGrid').innerHTML=rows.length?rows.map(function(person){
-          var tags=person.sport_keys.map(function(key){return '<span>'+esc(sportLabels[key]||key)+'</span>';}).join('');
-          return '<article class="athlete-directory-person"><b>'+esc(person.full_name)+'</b><small>'+esc(person.class_name||'Class not listed')+'</small><div class="athlete-directory-tags">'+tags+'</div></article>';
-        }).join(''):'<div class="athlete-directory-empty"><b>No athletes found.</b>Try another sport or search term.</div>';
+          var tags=(person.sport_keys||[]).map(function(key){return '<span>'+esc(sportLabels[key]||key)+'</span>';}).join('');
+          var teams=(person.team_names||[]).map(function(value){return '<span class="directory-team">'+esc(value)+'</span>';}).join('');
+          var positions=(person.positions||[]).map(function(value){return '<span class="directory-position">'+esc(value)+'</span>';}).join('');
+          var alias=person.nickname&&normalizeSearch(person.nickname)!==normalizeSearch(person.full_name)
+            ?'<small class="athlete-directory-nickname">P.K.A. '+esc(person.nickname)+'</small>':'';
+          return '<article class="athlete-directory-person"><div class="athlete-directory-person-name"><b>'+esc(person.full_name)+'</b>'+alias+'</div><small>'+esc(person.class_name||'Class not listed')+'</small><div class="athlete-directory-tags">'+tags+teams+positions+'</div></article>';
+        }).join(''):'<div class="athlete-directory-empty"><b>No athletes found.</b>Try a shorter name or clear one of the filters.</div>';
+      }
+      function resetDirectoryFilters(){
+        $('athleteDirectorySearch').value='';
+        ['athleteDirectorySport','athleteDirectoryTeam','athleteDirectoryClass','athleteDirectoryPosition'].forEach(function(id){$(id).value='all';});
+        renderDirectory();
       }
       async function loadDirectory(){
         if(!db)return;
-        var result=await db.from('sports_athlete_directory').select('athlete_id,full_name,class_name,sport_keys').order('full_name',{ascending:true});
+        var result=await db.from('sports_athlete_directory').select('athlete_id,full_name,class_name,sport_keys,nickname,team_names,positions').order('full_name',{ascending:true});
         if(result.error){$('athleteDirectoryGrid').innerHTML='<div class="athlete-directory-empty"><b>Roster unavailable.</b>Approved athlete profiles will appear here when the directory is available.</div>';return;}
-        directory=result.data||[];renderDirectory();
+        directory=result.data||[];
+        populateOptions('athleteDirectoryTeam',directory.flatMap(function(person){return person.team_names||[];}),'All teams');
+        populateOptions('athleteDirectoryClass',directory.map(function(person){return person.class_name;}),'All classes');
+        populateOptions('athleteDirectoryPosition',directory.flatMap(function(person){return person.positions||[];}),'All positions');
+        renderDirectory();
       }
       $('athleteDirectorySearch').addEventListener('input',renderDirectory);
-      $('athleteDirectorySport').addEventListener('change',renderDirectory);
+      ['athleteDirectorySport','athleteDirectoryTeam','athleteDirectoryClass','athleteDirectoryPosition'].forEach(function(id){$(id).addEventListener('change',renderDirectory);});
+      $('athleteDirectoryClear').addEventListener('click',resetDirectoryFilters);
       $('year').textContent=String(new Date().getFullYear());
       updateSportSelection();
       loadDirectory();
