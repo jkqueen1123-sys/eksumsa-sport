@@ -50,9 +50,14 @@ to authenticated
 using (private.can_manage_match_centre())
 with check (private.can_manage_match_centre());
 
-revoke all on public.sports_match_lineups from public, anon, authenticated;
-grant select on public.sports_match_lineups to anon, authenticated;
-grant insert,update,delete on public.sports_match_lineups to authenticated;
+revoke all on table public.sports_match_lineups from public;
+revoke all on table public.sports_match_lineups from anon;
+revoke all on table public.sports_match_lineups from authenticated;
+grant select (id,match_id,team_side,player_name,shirt_number,position,lineup_role,sort_order,created_at)
+  on table public.sports_match_lineups to anon,authenticated;
+grant insert (match_id,team_side,player_name,player_id,athlete_id,shirt_number,position,lineup_role,sort_order,created_by,updated_by)
+  on table public.sports_match_lineups to authenticated;
+grant delete on table public.sports_match_lineups to authenticated;
 
 do $$
 begin
