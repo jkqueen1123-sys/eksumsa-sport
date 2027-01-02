@@ -475,6 +475,7 @@
           var selectedValue=select.value||'',name=$('lineupPlayerName').value.trim();
           if(!name&&selectedValue&&option)name=option.dataset.name||'';
           if(!name)throw new Error('Enter or select the player’s name.');
+          if(!option||option.dataset.name!==name)selectedValue='';
           var row={
             match_id:m.id,
             team_side:$('lineupTeamSide').value,
