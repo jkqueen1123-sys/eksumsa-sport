@@ -164,18 +164,7 @@
       </div>
     </div>
   </footer>
-  <dialog class="guest-dialog" id="guestDialog" aria-labelledby="guestDialogTitle">
-    <div class="guest-dialog-inner">
-      <div class="guest-dialog-kicker">EKSUMSA Sports · Guest access</div>
-      <h2 id="guestDialogTitle">Welcome to the community.</h2>
-      <p>Enter your name to personalise your visit. Guest access opens public sports information only; private staff and athlete areas still require an approved account.</p>
-      <form id="guestForm">
-        <label for="guestName">What should we call you?</label>
-        <input id="guestName" name="guest_name" type="text" maxlength="80" autocomplete="name" placeholder="Your name" required>
-        <div class="guest-dialog-actions"><button class="guest-dialog-cancel" id="guestCancel" type="button">Cancel</button><button class="guest-dialog-submit" type="submit">Continue as guest ↗</button></div>
-      </form>
-    </div>
-  </dialog>
+  
   <script>
     (function(){
       var filters=Array.from(document.querySelectorAll('.filter'));
@@ -193,6 +182,5 @@
   <script src="/supabase-config.js"></script>
   <script src="/homepage-fixtures.js"></script>
   <script src="/mobile-nav.js?v=20261229-2"></script>
-  <script src="/homepage-entry.js"></script>
 </body>
 </html>
