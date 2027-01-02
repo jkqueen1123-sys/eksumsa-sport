@@ -55,7 +55,10 @@
 .programme.flagship p{font-size:14px;line-height:1.65;color:#786B71}
 .programme.flagship .programme-foot small{font:600 11px var(--sans);color:#755F69}
 .programme-index{display:none!important}
-.programme-icon{display:none!important}
+.programme-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#F0E6EA;color:#53152E}
+.programme-icon svg{width:23px;height:23px}
+.programme.flagship:nth-child(2) .programme-icon{background:#F3EBD9;color:#98703B}
+.programme.flagship:nth-child(3) .programme-icon{background:#EEE6F0;color:#725579}
 .programme-top{min-height:10px}
 .principle-num{display:none!important}
 .intro-label{font:700 11px var(--sans)!important;letter-spacing:.08em!important}
