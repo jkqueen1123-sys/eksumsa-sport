@@ -117,6 +117,9 @@
     var hasPublishedNews=Array.from(newsroom.querySelectorAll('[data-published="true"]')).some(function(card){return card.textContent.trim().length>30;});
     newsroom.hidden=!hasPublishedNews;
     newsroom.dataset.contentReady=String(hasPublishedNews);
+    document.querySelectorAll('a[href="#newsroom"]').forEach(function(link){
+      link.hidden=!hasPublishedNews;
+    });
   }
   if(newsroom){
     refreshNewsroom();
