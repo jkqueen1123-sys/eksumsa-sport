@@ -59,7 +59,11 @@
     $('athleteApprovedCount').textContent=String(approved);
     $('athleteRegistryList').innerHTML=visible.length?visible.map(function(a){
       var sports=(a.sports_athlete_sports||[]).map(function(s){
-        return '<span class="'+(s.status==='pending'?'pending':'')+'">'+esc(sportLabels(s.sport_key))+' · '+esc(s.status)+'</span>';
+        return '<div class="athlete-admin-sport-row" data-athlete-sport-row data-athlete-id="'+esc(a.id)+'" data-sport-key="'+esc(s.sport_key)+'">'
+          +'<span class="athlete-admin-sport-label">'+esc(sportLabels(s.sport_key))+' · '+esc(s.status)+'</span>'
+          +'<input data-team-name maxlength="80" value="'+esc(s.team_name||'')+'" placeholder="Team / class team">'
+          +'<input data-playing-position maxlength="80" value="'+esc(s.playing_position||'')+'" placeholder="Playing position (if applicable)">'
+          +'<button type="button" data-save-sport-details>Save</button></div>';
       }).join('');
       var phone=String(a.whatsapp_number||'').replace(/[^0-9]/g,'');
       var isPending=a.registration_status==='pending'||(a.sports_athlete_sports||[]).some(function(s){return s.status==='pending';});
@@ -73,7 +77,7 @@
             ?'<div class="athlete-admin-actions"><button class="approve" type="button" data-athlete-review="grant" data-athlete-id="'+esc(a.id)+'">Issue dashboard access</button></div>'
             :'<div class="athlete-admin-meta">Registration: '+esc(a.registration_status)+'</div>';
       return '<article class="athlete-admin-card" data-search="'+esc([a.full_name,a.student_number,a.class_name,a.email,a.whatsapp_number].join(' ').toLowerCase())+'">'
-        +'<div class="athlete-admin-head"><div><h3>'+esc(a.full_name)+'</h3><div class="athlete-admin-meta">'+esc(a.class_name)+' · '+esc(a.student_number||'Football roster')+' · '+(a.source==='football_roster'?'Football roster':'Self-registration')+'</div></div>'
+        +'<div class="athlete-admin-head"><div><h3>'+esc(a.full_name)+'</h3>'+(a.nickname?'<div class="athlete-admin-meta">P.K.A. '+esc(a.nickname)+'</div>':'')+'<div class="athlete-admin-meta">'+esc(a.class_name)+' · '+esc(a.student_number||'Football roster')+' · '+(a.source==='football_roster'?'Football roster':'Self-registration')+'</div></div>'
         +'<span class="tag '+(isPending?'pending':'good')+'">'+esc(a.registration_status)+'</span></div>'
         +'<div class="athlete-admin-contact">'+(a.email?'<a href="mailto:'+esc(a.email)+'">'+esc(a.email)+'</a>':'')
         +(phone?'<a href="https://wa.me/'+esc(phone)+'" target="_blank" rel="noopener">WhatsApp '+esc(a.whatsapp_number)+'</a>':'')+'</div>'
@@ -184,6 +188,27 @@
   }
   $('athleteRegistrySearch').addEventListener('input',render);
   $('athleteRegistryList').addEventListener('click',async function(event){
+    var saveSport=event.target.closest('[data-save-sport-details]');
+    if(saveSport){
+      var row=saveSport.closest('[data-athlete-sport-row]');
+      saveSport.disabled=true;
+      setStatus('Saving team and position details…');
+      try{
+        var result=await call('update-sport-details',{
+          athlete_id:row.dataset.athleteId,
+          sport_key:row.dataset.sportKey,
+          team_name:row.querySelector('[data-team-name]').value.trim(),
+          playing_position:row.querySelector('[data-playing-position]').value.trim()
+        });
+        setStatus(result.message||'Athlete team and position saved.');
+        await load();
+      }catch(error){
+        setStatus(error.message||'Could not save athlete details.',true);
+        saveSport.disabled=false;
+      }
+      return;
+    }
+
     var button=event.target.closest('[data-athlete-review]');
     if(!button)return;
     var decision=button.dataset.athleteReview;
