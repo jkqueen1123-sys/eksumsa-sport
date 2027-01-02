@@ -459,7 +459,7 @@
         });
       }
       async function loadMatchLineups(id){
-        var r=await db.from('sports_match_lineups').select('*').eq('match_id',id)
+        var r=await db.from('sports_match_lineups').select('id,match_id,team_side,player_name,shirt_number,position,lineup_role,sort_order,created_at').eq('match_id',id)
           .order('team_side',{ascending:true}).order('lineup_role',{ascending:true})
           .order('sort_order',{ascending:true}).order('created_at',{ascending:true});
         if(r.error)throw r.error;
