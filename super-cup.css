@@ -124,3 +124,7 @@
  .sc-poster-heading>span{text-align:left}
  .sc-official-poster{width:100%;max-height:none}
 }
+
+.sc-match-open{grid-column:1/-1;display:flex;justify-content:center;margin-top:4px;padding-top:13px;border-top:1px solid rgba(255,255,255,.13);color:#E6C98F;font:700 10px var(--sans)}
+.sc-match-open:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.sc-bottom-links{flex-direction:column}}
