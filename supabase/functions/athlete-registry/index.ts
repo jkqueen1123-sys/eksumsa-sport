@@ -218,6 +218,7 @@ Deno.serve(async (req: Request) => {
       if (clean(body.website, 200)) return json({ success: true, message: "Registration received." }, 201);
 
       const fullName = clean(body.full_name, 100);
+      const nickname = clean(body.nickname, 60);
       const studentNumber = clean(body.student_number, 40).toUpperCase();
       const whatsapp = normalizeWhatsapp(body.whatsapp_number);
       const email = clean(body.email, 254).toLowerCase();
@@ -274,6 +275,12 @@ Deno.serve(async (req: Request) => {
       }
       if (saved.data?.status === "already_registered") {
         return json({ error: "This student number is already registered for the selected sport or sports." }, 409);
+      }
+      if (saved.data?.athlete_id) {
+        const identityUpdate = await admin.from("sports_athletes")
+          .update({ nickname: nickname || null, updated_at: new Date().toISOString() })
+          .eq("id", saved.data.athlete_id);
+        if (identityUpdate.error) throw identityUpdate.error;
       }
       return json({
         success: true,
@@ -341,7 +348,7 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, suggestion: saved.data });
     }
 
-    if (action === "admin-list" || action === "review" || action === "admin-programming-list" || action === "save-training" || action === "save-competition" || action === "update-suggestion") {
+    if (action === "admin-list" || action === "review" || action === "admin-programming-list" || action === "save-training" || action === "save-competition" || action === "update-suggestion" || action === "update-sport-details") {
       const auth = await requireSportsAdmin(req, admin, anon);
       if (auth.error) return auth.error;
 
@@ -399,9 +406,28 @@ Deno.serve(async (req: Request) => {
         return json({success:true,suggestion:saved.data});
       }
 
+      if (action === "update-sport-details") {
+        const athleteId = clean(body.athlete_id, 50);
+        const sportKey = clean(body.sport_key, 40);
+        const teamName = clean(body.team_name, 80);
+        const playingPosition = clean(body.playing_position, 80);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(athleteId)
+            || !allowedSports.has(sportKey)) {
+          return json({error:"Choose a valid athlete and sport."},400);
+        }
+        const saved = await admin.from("sports_athlete_sports").update({
+          team_name: teamName || null,
+          playing_position: playingPosition || null,
+        }).eq("athlete_id",athleteId).eq("sport_key",sportKey)
+          .select("athlete_id,sport_key,team_name,playing_position").maybeSingle();
+        if(saved.error)throw saved.error;
+        if(!saved.data)return json({error:"That athlete is not registered for the selected sport."},404);
+        return json({success:true,record:saved.data,message:"Athlete team and position details saved."});
+      }
+
       if (action === "admin-list") {
         const result = await admin.from("sports_athletes")
-          .select("id,full_name,student_number,whatsapp_number,email,class_name,registration_status,source,football_player_id,created_at,sports_athlete_sports(sport_key,status,other_sport_detail),sports_athlete_accounts(status,invited_at,activated_at)")
+          .select("id,full_name,nickname,student_number,whatsapp_number,email,class_name,registration_status,source,football_player_id,created_at,sports_athlete_sports(sport_key,status,other_sport_detail,team_name,playing_position),sports_athlete_accounts(status,invited_at,activated_at)")
           .order("created_at", { ascending: false })
           .limit(500);
         if (result.error) throw result.error;
