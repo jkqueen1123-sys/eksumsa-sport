@@ -39,7 +39,7 @@
     <div class="wrap sc-hero-content">
       <div class="sc-kicker"><span></span> EKSUMSA Football · Finalists confirmed</div>
       <h1>The EKSUMSA<br><em>Super Cup.</em></h1>
-      <p>Two competition champions. One place in the Super Cup final. The Cup winners and League champions are set to meet for the title.</p>
+      <p>Two competition champions. One place in the Super Cup final. The Cup winners and League champions meet for the title on Saturday 9 January 2027 at EKSU Field.</p>
       <div class="sc-hero-actions">
         <a class="sc-btn primary" href="#finalists">Meet the finalists <span aria-hidden="true">↓</span></a>
         <a class="sc-btn secondary" href="/match-center.html">Open match centre ↗</a>
@@ -55,7 +55,7 @@
       <div class="sc-overview-item"><span>Finalists</span><strong>02</strong><small>Both places confirmed</small></div>
       <div class="sc-overview-item"><span>Qualification route 01</span><strong>Cup winners</strong><small>Supa Strikas</small></div>
       <div class="sc-overview-item"><span>Qualification route 02</span><strong>League champions</strong><small>Excelsiors</small></div>
-      <div class="sc-overview-item"><span>Match information</span><strong>To be announced</strong><small>Date · Venue · Kick-off</small></div>
+      <div class="sc-overview-item"><span>Final date</span><strong>9 January 2027</strong><small>Saturday · 2:00 p.m.</small></div>
     </section>
 
     <section class="sc-section" id="finalists">
@@ -79,22 +79,31 @@
       </div>
     </section>
 
+    <section class="sc-poster-section" aria-labelledby="scPosterTitle">
+      <div class="sc-poster-heading"><div><div class="sc-eyebrow">The official match announcement</div><h2 id="scPosterTitle">The final poster.</h2></div><span>SUPA STRIKAS vs EXCELSIORS FC</span></div>
+      <figure class="sc-poster-figure">
+        <div class="sc-poster-loading" id="scPosterLoading">Loading official Super Cup poster…</div>
+        <img id="scOfficialPoster" class="sc-official-poster" alt="Official EKSUMSA Super Cup Final poster: Supa Strikas versus Excelsiors FC, Saturday 9 January, 2:00 p.m., EKSU Field." hidden>
+        <figcaption>Official EKSUMSA Super Cup Final artwork.</figcaption>
+      </figure>
+    </section>
+
     <section class="sc-final-panel" aria-labelledby="scFinalTitle">
       <div class="sc-final-copy">
         <div class="sc-eyebrow">The showpiece match</div>
         <h2 id="scFinalTitle">The Super Cup Final.</h2>
-        <p>The finalists are confirmed. The official match date, kick-off time and venue will be published here once announced.</p>
+        <p>The finalists are confirmed. The Super Cup Final takes place on Saturday 9 January 2027 at EKSU Field.</p>
         <div class="sc-final-details">
-          <div><span>DATE</span><strong>To be announced</strong></div>
-          <div><span>KICK-OFF</span><strong>To be announced</strong></div>
-          <div><span>VENUE</span><strong>To be announced</strong></div>
+          <div><span>DATE</span><strong>Saturday, 9 January 2027</strong></div>
+          <div><span>KICK-OFF</span><strong>2:00 p.m.</strong></div>
+          <div><span>VENUE</span><strong>EKSU Field</strong></div>
         </div>
       </div>
       <div class="sc-matchup" aria-label="Supa Strikas versus Excelsiors">
         <div class="sc-matchup-team"><span class="sc-matchup-mark">SS</span><b>Supa Strikas</b><small>CUP WINNERS</small></div>
         <div class="sc-versus">VS</div>
         <div class="sc-matchup-team"><span class="sc-matchup-mark">EX</span><b>Excelsiors</b><small>LEAGUE CHAMPIONS</small></div>
-        <span class="sc-match-status">FINALISTS CONFIRMED · MATCH DETAILS PENDING</span>
+        <span class="sc-match-status">SATURDAY · 9 JANUARY 2027 · 2:00 P.M. · EKSU FIELD</span>
       </div>
     </section>
 
@@ -111,7 +120,7 @@
 
     <section class="sc-note">
       <div class="sc-note-icon" aria-hidden="true">i</div>
-      <div><strong>Official updates will be added here.</strong><p>Team photographs, event posters, match announcements and further Super Cup information will be published on this page as they are released.</p></div>
+      <div><strong>The official match poster is now available.</strong><p>Team photographs, pre-match updates and further event information will be added here as they are released.</p></div>
     </section>
 
     <div class="sc-bottom-links"><a href="/#programmes">← Back to competitions</a><a href="/match-center.html">Visit the Match Centre ↗</a></div>
@@ -122,6 +131,21 @@
     (function(){
       var year=document.getElementById('scYear');
       if(year)year.textContent=String(new Date().getFullYear());
+      var poster=document.getElementById('scOfficialPoster');
+      var loading=document.getElementById('scPosterLoading');
+      fetch('/super-cup-poster.b64',{cache:'force-cache'})
+        .then(function(response){if(!response.ok)throw new Error('Poster asset unavailable');return response.text();})
+        .then(function(encoded){
+          var clean=encoded.replace(/\\s+/g,'');
+          if(!clean.startsWith('/9j/'))throw new Error('Invalid poster image data');
+          poster.src='data:image/jpeg;base64,'+clean;
+          poster.hidden=false;
+          loading.hidden=true;
+        })
+        .catch(function(error){
+          console.error('Super Cup poster:',error);
+          loading.textContent='The official poster could not be loaded. Match details are shown above.';
+        });
     })();
   </script>
   <script src="/mobile-nav.js?v=20261229-2"></script>
