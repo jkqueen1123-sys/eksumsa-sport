@@ -133,12 +133,20 @@
       if(year)year.textContent=String(new Date().getFullYear());
       var poster=document.getElementById('scOfficialPoster');
       var loading=document.getElementById('scPosterLoading');
-      fetch('/super-cup-poster.b64',{cache:'force-cache'})
-        .then(function(response){if(!response.ok)throw new Error('Poster asset unavailable');return response.text();})
-        .then(function(encoded){
+      var posterParts=Array.from({length:15},function(_,index){
+        var part=String(index+1).padStart(2,'0');
+        return fetch('/super-cup-poster-part'+part+'.b64',{cache:'force-cache'})
+          .then(function(response){
+            if(!response.ok)throw new Error('Poster segment '+part+' unavailable');
+            return response.text();
+          });
+      });
+      Promise.all(posterParts)
+        .then(function(parts){
+          var encoded=parts.join('');
           var clean=encoded.replace(/\\s+/g,'');
-          if(!clean.startsWith('/9j/'))throw new Error('Invalid poster image data');
-          poster.src='data:image/jpeg;base64,'+clean;
+          if(!clean.startsWith('UklGR')||clean.length!==14552)throw new Error('Official poster image failed integrity checks');
+          poster.src='data:image/webp;base64,'+clean;
           poster.hidden=false;
           loading.hidden=true;
         })
