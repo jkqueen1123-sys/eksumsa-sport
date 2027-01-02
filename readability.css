@@ -63,3 +63,6 @@ html body .directorate-credit,html body .mc-footer{
   html body .staff-field label,html body .athlete-field label{font-size:11px!important}
   html body small{font-size:11px!important}
 }
+
+html body .brand-mark img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;background:#fff;padding:2px;border-radius:inherit}
+html body .brand-mark{overflow:hidden;background:#fff;box-shadow:0 4px 13px rgba(38,11,24,.12);transform:none}
