@@ -5,14 +5,18 @@
   var matches=[],view='all',sport='all',search='',channel=null,loading=false;
   var $=function(id){return document.getElementById(id);};
   var sportLabels={football:'Football',basketball:'Basketball',volleyball:'Volleyball',badminton:'Badminton',lawn_tennis:'Lawn Tennis',table_tennis:'Table Tennis',swimming:'Swimming',chess:'Chess',scrabble:'Scrabble',ludo:'Ludo',console_games:'Console Games',handball:'Handball',athletics:'Athletics',other:'Sport'};
+  var kickoffTime=function(m){var value=new Date(m.kickoff_at).getTime();return Number.isFinite(value)?value:0;};
   var isStaleLive=function(m){
     if(!['live','half_time'].includes(m.status)||m.clock_running)return false;
-    var kickoff=new Date(m.kickoff_at).getTime();
-    return Number.isFinite(kickoff)&&Date.now()-kickoff>6*60*60*1000;
+    var kickoff=kickoffTime(m);
+    return kickoff>0&&Date.now()-kickoff>6*60*60*1000;
   };
+  var isPastScheduled=function(m){return m.status==='scheduled'&&kickoffTime(m)>0&&Date.now()-kickoffTime(m)>3*60*60*1000;};
+  var isFutureFullTime=function(m){return m.status==='full_time'&&kickoffTime(m)>Date.now()+30*60*1000;};
   var isLive=function(m){return ['live','half_time'].includes(m.status)&&!isStaleLive(m);};
-  var needsAttention=function(m){return isStaleLive(m);};
-  var isResult=function(m){return ['full_time','postponed','abandoned'].includes(m.status);};
+  var isUpcoming=function(m){return m.status==='scheduled'&&!isPastScheduled(m);};
+  var needsAttention=function(m){return isStaleLive(m)||isPastScheduled(m)||isFutureFullTime(m);};
+  var isResult=function(m){return ['postponed','abandoned'].includes(m.status)||(m.status==='full_time'&&!isFutureFullTime(m));};
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function statusLabel(m){if(needsAttention(m))return 'Update needed';return ({scheduled:'Upcoming',live:'Live',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[m.status]||String(m.status||'').replace(/_/g,' ');}
   function formatDate(value,withTime){
@@ -33,7 +37,7 @@
     return minute+(added?'+'+added:'')+"'";
   }
   function matchCard(m,index){
-    var live=isLive(m),attention=needsAttention(m),scheduled=m.status==='scheduled',statusClass=attention?'attention':live?'live':scheduled?'upcoming':m.status;
+    var live=isLive(m),attention=needsAttention(m),scheduled=isUpcoming(m),statusClass=attention?'attention':live?'live':scheduled?'upcoming':m.status;
     var center=scheduled?'<strong class="vs">VS</strong><small>'+esc(formatDate(m.kickoff_at,true))+'</small>'
       :'<strong>'+Number(m.home_score||0)+' – '+Number(m.away_score||0)+'</strong><small>'+(live?esc(clockText(m)):esc(attention?'Awaiting staff update':statusLabel(m)))+'</small>';
     return '<a class="mc-match-card '+(live?'is-live':'')+(attention?' needs-attention':'')+'" href="/match.html?id='+encodeURIComponent(m.id)+'" style="animation-delay:'+Math.min(index*35,210)+'ms">'
@@ -49,7 +53,7 @@
     var rows=matches.filter(function(m){
       if(group==='live')return isLive(m);
       if(group==='attention')return needsAttention(m);
-      if(group==='upcoming')return m.status==='scheduled';
+      if(group==='upcoming')return isUpcoming(m);
       if(group==='results')return isResult(m);
       return true;
     });
@@ -61,7 +65,7 @@
     rows.sort(function(a,b){
       if(group==='upcoming')return new Date(a.kickoff_at)-new Date(b.kickoff_at);
       if(group==='results')return new Date(b.kickoff_at)-new Date(a.kickoff_at);
-      var av=isLive(a)?0:a.status==='scheduled'?1:needsAttention(a)?2:3,bv=isLive(b)?0:b.status==='scheduled'?1:needsAttention(b)?2:3;
+      var av=isLive(a)?0:isUpcoming(a)?1:needsAttention(a)?2:3,bv=isLive(b)?0:isUpcoming(b)?1:needsAttention(b)?2:3;
       if(av!==bv)return av-bv;
       return av===1?new Date(a.kickoff_at)-new Date(b.kickoff_at):new Date(b.kickoff_at)-new Date(a.kickoff_at);
     });
@@ -74,11 +78,11 @@
   function render(){
     var all=matchesFor('all'),live=matchesFor('live'),upcoming=matchesFor('upcoming'),attention=matchesFor('attention'),results=matchesFor('results');
     $('hubLiveCount').textContent=String(matches.filter(isLive).length);
-    $('hubUpcomingCount').textContent=String(matches.filter(function(m){return m.status==='scheduled';}).length);
+    $('hubUpcomingCount').textContent=String(matches.filter(isUpcoming).length);
     $('hubResultsCount').textContent=String(matches.filter(isResult).length);
     $('allCount').textContent=String(matches.length);
     $('liveTabCount').textContent=String(matches.filter(isLive).length);
-    $('upcomingTabCount').textContent=String(matches.filter(function(m){return m.status==='scheduled';}).length);
+    $('upcomingTabCount').textContent=String(matches.filter(isUpcoming).length);
     $('resultsTabCount').textContent=String(matches.filter(isResult).length);
     document.querySelectorAll('[data-view]').forEach(function(button){
       button.classList.toggle('active',button.dataset.view===view);
