@@ -206,3 +206,48 @@
 
 .mc-status.attention{background:#F5EEE6;color:#86613A}
 .mc-match-card.needs-attention{border-top:3px solid #B98955}
+
+/* Featured Super Cup fixture — primary visual anchor in the public Match Centre */
+.mc-featured-match{margin-top:27px;position:relative;z-index:2}
+.mc-featured-match[hidden]{display:none!important}
+.mc-featured-match-link{display:block;padding:20px 24px 0;overflow:hidden;border:1px solid rgba(230,201,143,.57);border-left:5px solid #E6C98F;border-radius:7px;background:linear-gradient(115deg,#FFFCFA 0%,#F4E8ED 58%,#EFE0E5 100%);color:#321323;box-shadow:0 18px 42px rgba(13,3,8,.23);transition:transform .2s,box-shadow .2s}
+.mc-featured-match-link:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(13,3,8,.3)}
+.mc-featured-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid #E4D4DA}
+.mc-featured-kicker{display:inline-flex;align-items:center;gap:8px;color:#8A2D4C;font:800 9px var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.mc-featured-kicker i{width:7px;height:7px;border-radius:50%;background:#B64D61;box-shadow:0 0 0 4px rgba(182,77,97,.12)}
+.mc-featured-competition{color:#957044;font:800 9px var(--sans);letter-spacing:.12em;text-align:right}
+.mc-featured-teams{display:grid;grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr);align-items:center;gap:17px;padding:24px 0 20px}
+.mc-featured-team{display:flex;align-items:center;gap:15px;min-width:0}
+.mc-featured-team.away{justify-content:flex-end;text-align:right}
+.mc-featured-crest{display:grid;width:62px;height:62px;flex:none;place-items:center;border:1px solid #D8C0CA;border-radius:50%;background:#53152E;color:#FFF9F6;font:800 23px var(--display);box-shadow:0 6px 15px rgba(83,21,46,.13)}
+.mc-featured-team.away .mc-featured-crest{order:2;background:#806137;border-color:#D6C5A2}
+.mc-featured-team b{display:block;color:#321323;font:800 clamp(27px,3.4vw,42px)/.9 var(--display);letter-spacing:-.02em}
+.mc-featured-team small{display:block;margin-top:7px;color:#8A2D4C;font:800 8px var(--sans);letter-spacing:.12em}
+.mc-featured-team.away small{color:#806137}
+.mc-featured-vs{color:#A27A42;text-align:center;font:800 22px var(--display)}
+.mc-featured-foot{display:flex;align-items:center;gap:0;margin:0 -24px;padding:14px 24px;background:#321323;color:#fff}
+.mc-featured-foot>span{display:grid;gap:4px;min-width:0;padding:0 18px;border-right:1px solid rgba(255,255,255,.13)}
+.mc-featured-foot>span:first-child{padding-left:0}
+.mc-featured-foot>span:nth-child(3){border:0}
+.mc-featured-foot small{color:#C9AAB5;font:700 8px var(--sans);letter-spacing:.12em}
+.mc-featured-foot strong{color:#fff;font:700 12px var(--sans)}
+.mc-featured-open{display:flex!important;align-items:center;gap:9px;margin-left:auto;padding-right:0!important;border:0!important;color:#E6C98F;font:800 10px var(--sans);white-space:nowrap}
+.mc-featured-open b{font-size:17px}
+@media(max-width:760px){
+ .mc-featured-match{margin-top:20px}
+ .mc-featured-match-link{padding:15px 14px 0;border-left-width:4px}
+ .mc-featured-head{align-items:flex-start;flex-direction:column;gap:6px}
+ .mc-featured-competition{text-align:left}
+ .mc-featured-teams{grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);gap:7px;padding:19px 0 16px}
+ .mc-featured-team{flex-direction:column;align-items:center;gap:8px;text-align:center}
+ .mc-featured-team.away{flex-direction:column-reverse;text-align:center}
+ .mc-featured-crest{width:44px;height:44px;font-size:18px}
+ .mc-featured-team b{font-size:clamp(20px,5.8vw,27px);line-height:.95;text-align:center}
+ .mc-featured-team small{margin-top:5px;font-size:7px}
+ .mc-featured-vs{font-size:18px}
+ .mc-featured-foot{display:grid;grid-template-columns:1fr 1fr;gap:13px 8px;margin:0 -14px;padding:14px}
+ .mc-featured-foot>span{padding:0;border:0}
+ .mc-featured-foot>span:first-child{padding-left:0}
+ .mc-featured-foot strong{font-size:11px}
+ .mc-featured-open{grid-column:1/-1;justify-content:space-between;padding-top:10px!important;border-top:1px solid rgba(255,255,255,.13)!important}
+}
