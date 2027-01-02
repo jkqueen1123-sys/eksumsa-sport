@@ -39,10 +39,13 @@
   function setHero(match,now){
     var host=$('featureMatchDynamic');
     if(!host)return;
+    var sidebar=host.closest('.hero-sidebar');
     if(!match){
+      if(sidebar)sidebar.hidden=true;
       host.innerHTML='<div class="feature-match-empty"><span class="feature-match-empty-icon" aria-hidden="true">◷</span><div><b>Fixture information is being prepared</b><small>Published fixtures and verified results will appear here automatically.</small></div></div>';
       return;
     }
+    if(sidebar)sidebar.hidden=false;
     var live=isLive(match,now),next=upcoming(match,now),done=completed(match,now);
     var status=state(match,now),scoreText=next?'VS':score(match);
     host.innerHTML='<a class="home-feature-fixture '+(live?'live':'')+'" href="'+href(match)+'">'
@@ -102,6 +105,7 @@
     }catch(error){
       console.error('Homepage fixture feed:',error);
       var section=$('match-centre');if(section)section.hidden=true;
+      setHero(null,Date.now());
     }finally{busy=false;}
   }
   var fixtures=$('fixturesTab'),results=$('resultsTab');
@@ -121,7 +125,7 @@
       newsroomObserver.observe(newsroom,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-published']});
     }
   }
-  if(!db){var section=$('match-centre');if(section)section.hidden=true;return;}
+  if(!db){var section=$('match-centre');if(section)section.hidden=true;setHero(null,Date.now());return;}
   channel=db.channel('eksumsa-homepage-fixtures')
     .on('postgres_changes',{event:'*',schema:'public',table:'sports_matches'},load)
     .subscribe();
