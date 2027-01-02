@@ -13,12 +13,16 @@
     return d.toLocaleString('en-GB',options||{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   }
   function initials(v){return String(v||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x.slice(0,1);}).join('').toUpperCase()||'E';}
-  function isStaleLive(){
-    if(!match||!['live','half_time'].includes(match.status)||match.clock_running)return false;
-    var kickoff=new Date(match.kickoff_at).getTime();
-    return Number.isFinite(kickoff)&&Date.now()-kickoff>6*60*60*1000;
+  function needsStatusUpdate(){
+    if(!match)return false;
+    var kickoff=new Date(match.kickoff_at).getTime(),now=Date.now();
+    if(!Number.isFinite(kickoff)||kickoff<=0)return false;
+    if(['live','half_time'].includes(match.status)&&!match.clock_running)return now-kickoff>6*60*60*1000;
+    if(match.status==='scheduled')return now-kickoff>3*60*60*1000;
+    if(match.status==='full_time')return kickoff>now+30*60*1000;
+    return false;
   }
-  function statusLabel(status){return isStaleLive()?'Awaiting status update':({scheduled:'Upcoming fixture',live:'Live now',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[status]||String(status||'').replace(/_/g,' ');}
+  function statusLabel(status){return needsStatusUpdate()?'Awaiting status update':({scheduled:'Upcoming fixture',live:'Live now',half_time:'Half-time',full_time:'Full-time',postponed:'Postponed',abandoned:'Abandoned'})[status]||String(status||'').replace(/_/g,' ');}
   function liveClock(){
     if(!match)return '';
     if(match.status==='half_time')return 'Half-time';
@@ -30,10 +34,10 @@
     }
     return minute+(added?'+'+added:'')+"'";
   }
-  function statusClass(){return isStaleLive()?'attention':match.status==='live'||match.status==='half_time'?'live':match.status==='scheduled'?'upcoming':match.status;}
+  function statusClass(){return needsStatusUpdate()?'attention':match.status==='live'||match.status==='half_time'?'live':match.status==='scheduled'?'upcoming':match.status;}
   function scoreContent(){
-    if(match.status==='scheduled')return '<strong class="vs">VS</strong><small>'+esc(formatDate(match.kickoff_at,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</small>';
-    return '<strong>'+Number(match.home_score||0)+' – '+Number(match.away_score||0)+'</strong><small>'+esc(isStaleLive()?'Awaiting staff update':match.status==='live'?liveClock():statusLabel(match.status))+'</small>';
+    if(match.status==='scheduled'&&!needsStatusUpdate())return '<strong class="vs">VS</strong><small>'+esc(formatDate(match.kickoff_at,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</small>';
+    return '<strong>'+Number(match.home_score||0)+' – '+Number(match.away_score||0)+'</strong><small>'+esc(needsStatusUpdate()?'Awaiting staff update':match.status==='live'?liveClock():statusLabel(match.status))+'</small>';
   }
   function renderHeader(){
     var sport=sportNames[match.sport]||'Sport';
