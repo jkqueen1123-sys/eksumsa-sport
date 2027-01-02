@@ -45,7 +45,7 @@ html body small{font-family:var(--type-body)!important;font-size:11px!important;
 html body .clock,html body .score small,html body .mc-score-center small,
 html body .mc-match-comp,html body .mc-venue-line,html body .stat-row,
 html body .mc-stat-label,html body .updatedAt,html body .match-minute,
-html body .match-clock,html body .programme-foot small{
+html body .match-clock{
   font-family:var(--type-data)!important;font-size:10px!important;letter-spacing:.015em!important;
 }
 html body .brand-copy small{font-family:var(--type-body)!important;font-size:9px!important}
@@ -66,3 +66,9 @@ html body .directorate-credit,html body .mc-footer{
 
 html body .brand-mark img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;background:#fff;padding:2px;border-radius:inherit}
 html body .brand-mark{overflow:hidden;background:#fff;box-shadow:0 4px 13px rgba(38,11,24,.12);transform:none}
+
+html body .section-nav a,html body .footer-nav a,html body .programme-foot small,
+html body .player-row small,html body .athlete-directory-foot,
+html body .athlete-directory-person small,html body .athlete-directory-nickname{
+  font-family:var(--type-body)!important;font-size:11px!important;line-height:1.5!important;letter-spacing:0!important;
+}
