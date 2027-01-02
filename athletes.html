@@ -270,7 +270,7 @@
         if(!db)return;
         var result=await db.rpc('get_public_sports_athlete_directory');
         if(result.error){$('athleteDirectoryGrid').innerHTML='<div class="athlete-directory-empty"><b>Roster unavailable.</b>Approved athlete profiles will appear here when the directory is available.</div>';return;}
-        directory=result.data||[];
+        directory=(result.data||[]).slice().sort(function(left,right){return String(left.full_name||'').localeCompare(String(right.full_name||''));});
         populateOptions('athleteDirectoryTeam',directory.flatMap(function(person){return person.team_names||[];}),'All teams');
         populateOptions('athleteDirectoryClass',directory.map(function(person){return person.class_name;}),'All classes');
         populateOptions('athleteDirectoryPosition',directory.flatMap(function(person){return person.positions||[];}),'All positions');
