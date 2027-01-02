@@ -72,7 +72,13 @@
     <div class="player-layout">
       <section class="player-panel" id="directoryPanel">
         <div class="eyebrow">01 / Official roster</div><h2>Find your player record.</h2><p>Your name must appear on the official squad list before you can claim a player profile.</p>
-        <div class="player-roster-tools"><input class="player-input" id="rosterSearch" type="search" placeholder="Search player name or class"><select class="player-select" id="positionFilter" style="max-width:160px"><option value="">All positions</option><option value="goalkeeper">Goalkeeper</option><option value="defender">Defender</option><option value="midfielder">Midfielder</option><option value="forward">Forward</option><option value="unknown">Unassigned</option></select></div>
+        <div class="player-roster-tools player-directory-filters">
+          <input class="player-input" id="rosterSearch" type="search" placeholder="Search official name, first name, surname or nickname" aria-label="Search football players">
+          <select class="player-select" id="positionFilter" aria-label="Filter by playing position"><option value="all">All positions</option><option value="goalkeeper">Goalkeeper</option><option value="defender">Defender</option><option value="midfielder">Midfielder</option><option value="forward">Forward</option><option value="unknown">Unassigned</option></select>
+          <select class="player-select" id="teamFilter" aria-label="Filter by team"><option value="all">All teams</option></select>
+          <select class="player-select" id="classFilter" aria-label="Filter by class"><option value="all">All classes</option></select>
+          <button class="player-filter-clear" id="clearRosterFilters" type="button">Clear filters</button>
+        </div>
         <div class="player-roster" id="playerRoster"><div class="player-empty">Loading the official player directory…</div></div>
         <p class="player-status" id="directoryStatus" role="status"></p>
       </section>
