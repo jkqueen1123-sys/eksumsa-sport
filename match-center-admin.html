@@ -390,7 +390,7 @@
             if(ids.length){
               var results=await Promise.all([
                 db.from('ballon_dor_players').select('id,name,display_name,nickname,jersey_number').in('id',ids),
-                db.from('sports_athlete_directory').select('athlete_id,football_player_id').in('football_player_id',ids)
+                db.rpc('get_public_sports_athlete_directory')
               ]);
               if(results[0].error)throw results[0].error;
               if(results[1].error)throw results[1].error;
@@ -407,13 +407,13 @@
               });
             }
           }else{
-            var directory=await db.from('sports_athlete_directory')
-              .select('athlete_id,full_name,class_name,sport_keys')
-              .contains('sport_keys',[sport]).order('full_name',{ascending:true});
+            var directory=await db.rpc('get_public_sports_athlete_directory');
             if(directory.error)throw directory.error;
-            registeredPlayers=(directory.data||[]).map(function(p){
-              return {playerId:null,athleteId:p.athlete_id,name:p.full_name,class_name:p.class_name,jersey_number:null};
-            });
+            registeredPlayers=(directory.data||[]).filter(function(p){return Array.isArray(p.sport_keys)&&p.sport_keys.includes(sport);})
+              .sort(function(a,b){return String(a.full_name).localeCompare(String(b.full_name));})
+              .map(function(p){
+                return {playerId:null,athleteId:p.athlete_id,name:p.full_name,class_name:p.class_name,jersey_number:null};
+              });
           }
         }
         updatePlayerInputs();
