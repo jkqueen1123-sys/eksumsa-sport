@@ -48,7 +48,17 @@
     .player-divider{height:1px;background:#e7e9e0;margin:20px 0}
     .player-foot{background:#10251c;color:#aeb9ad;padding:24px 0;font:9px "IBM Plex Mono",monospace}.player-foot .wrap{display:flex;justify-content:space-between;gap:15px}.player-foot a{color:#d9f36a}
     @media(max-width:760px){.player-main{padding:24px 0 55px}.player-layout{grid-template-columns:1fr}.player-panel{padding:19px}.player-form-grid{grid-template-columns:1fr}.player-foot .wrap{flex-direction:column}}
-  </style>
+  
+    .player-directory-filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px}
+    .player-directory-filters input{grid-column:auto;min-width:0!important}
+    .player-filter-clear{min-height:42px;padding:9px 11px;border:1px solid #8A2D4C;border-radius:4px;background:transparent;color:#53152E;font:600 11px "Instrument Sans",sans-serif;cursor:pointer}
+    .player-nickname{display:block!important;margin-top:3px!important;color:#8A2D4C!important;font:italic 12px "Instrument Serif",serif!important;text-transform:none!important;letter-spacing:0!important}
+    .player-display-name{display:block!important;margin-top:2px!important;color:#796B72!important;font:11px "Instrument Sans",sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+    .player-team-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+    .player-team-tag{padding:4px 6px;border-radius:3px;background:#F7F0E4;color:#806137;font:10px "Instrument Sans",sans-serif}
+    .player-roster-tools select{max-width:none!important;min-width:0}
+    @media(max-width:760px){.player-directory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.player-directory-filters input{grid-column:1/-1}.player-filter-clear{grid-column:1/-1}.player-row{align-items:flex-start;flex-wrap:wrap}.player-row-main{flex:1 1 calc(100% - 30px)}}
+</style>
   <link rel="stylesheet" href="/brand-theme.css">
   <link rel="stylesheet" href="/mobile-polish.css?v=20261229-3">
 </head>
@@ -143,32 +153,62 @@
     (function(){
       'use strict';
       var cfg=window.EKSUMSA_SUPABASE_CONFIG||{},db=window.supabase&&cfg.url&&cfg.publishableKey?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
-      var players=[],user=null,currentPlayer=null,filtered=[];
+      var players=[],registrations=[],user=null,currentPlayer=null,filtered=[];
       var $=function(id){return document.getElementById(id);};
       function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
       function status(id,text,error){$(id).textContent=text;$(id).classList.toggle('error',!!error);}
       function positionLabel(v){return ({goalkeeper:'Goalkeeper',defender:'Defender',midfielder:'Midfielder',forward:'Forward',unknown:'Position pending'})[v]||'Position pending';}
-      function playerName(p){return p.display_name||p.nickname||p.name;}
-      function showAccount(which){['pendingPanel','profilePanel'].forEach(function(id){$(id).hidden=id!==which;});}
+      function normalizeSearch(value){
+        return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+      }
+      function populateRosterFilter(id,values,label){
+        var select=$(id),current=select.value;
+        var unique=Array.from(new Set(values.filter(Boolean))).sort(function(a,b){return a.localeCompare(b);});
+        select.innerHTML='<option value="all">'+label+'</option>'+unique.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join('');
+        if(unique.includes(current))select.value=current;
+      }
       function renderRoster(){
-        var term=$('rosterSearch').value.trim().toLowerCase(),pos=$('positionFilter').value;
-        filtered=players.filter(function(p){return (!pos||p.position===pos)&&(!term||[p.name,p.display_name,p.class_name,p.nickname].join(' ').toLowerCase().includes(term));});
+        var term=normalizeSearch($('rosterSearch').value);
+        var pos=$('positionFilter').value,team=$('teamFilter').value,className=$('classFilter').value;
+        filtered=players.filter(function(p){
+          var corpus=normalizeSearch([p.name,p.display_name,p.nickname,p.class_name,(p.team_names||[]).join(' '),positionLabel(p.position)].join(' '));
+          var textMatch=!term||term.split(/\\s+/).every(function(token){return corpus.includes(token);});
+          return (pos==='all'||p.position===pos)
+            &&(team==='all'||(p.team_names||[]).includes(team))
+            &&(className==='all'||p.class_name===className)
+            &&textMatch;
+        });
         $('playerRoster').innerHTML=filtered.length?filtered.map(function(p){
           var label=p.identity_status==='verified'?'Verified':(p.identity_status==='claim_pending'?'Claim pending':'Available to claim');
           var cls=p.identity_status==='verified'?'':(p.identity_status==='claim_pending'?'pending':'claimed');
           var action=p.identity_status==='listed'?'<button type="button" data-claim-player="'+esc(p.id)+'">Select ↗</button>':'<span class="player-badge '+(p.identity_status==='claim_pending'?'pending':'')+'">'+(p.identity_status==='claim_pending'?'Awaiting review':'Sign in to manage')+'</span>';
-          return '<div class="player-row"><div class="player-row-main"><b>'+esc(p.display_name||p.name)+'</b><small>'+esc(p.class_name||'Class pending')+' · '+esc(positionLabel(p.position))+(p.jersey_number!=null?' · #'+esc(p.jersey_number):'')+'</small></div><span class="player-badge '+cls+'">'+esc(label)+'</span>'+action+'</div>';
-        }).join(''):'<div class="player-empty">No published player record matches this search.</div>';
+          var nickname=p.nickname&&normalizeSearch(p.nickname)!==normalizeSearch(p.name)
+            ?'<small class="player-nickname">P.K.A. '+esc(p.nickname)+'</small>':'';
+          var display=p.display_name&&normalizeSearch(p.display_name)!==normalizeSearch(p.name)&&normalizeSearch(p.display_name)!==normalizeSearch(p.nickname)
+            ?'<small class="player-display-name">Profile name: '+esc(p.display_name)+'</small>':'';
+          var teams=(p.team_names||[]).map(function(t){return '<span class="player-team-tag">'+esc(t)+'</span>';}).join('');
+          return '<div class="player-row"><div class="player-row-main"><b>'+esc(p.name)+'</b>'+nickname+display+'<small>'+esc(p.class_name||'Class pending')+' · '+esc(positionLabel(p.position))+(p.jersey_number!=null?' · #'+esc(p.jersey_number):'')+'</small>'+(teams?'<div class="player-team-tags">'+teams+'</div>':'')+'</div><span class="player-badge '+cls+'">'+esc(label)+'</span>'+action+'</div>';
+        }).join(''):'<div class="player-empty">No published player record matches these filters. Clear a filter or try a different search.</div>';
         var select=$('claimPlayer'),selected=select.value;
         select.innerHTML='<option value="">Choose your official roster name</option>'+players.filter(function(p){return p.identity_status==='listed';}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.class_name||'')+'</option>';}).join('');
         if(selected&&players.some(function(p){return p.id===selected;}))select.value=selected;
       }
       async function loadRoster(){
         if(!db){$('playerRoster').innerHTML='<div class="player-empty">Player directory is unavailable.</div>';return;}
-        var r=await db.from('ballon_dor_players').select('id,name,class_name,position,display_name,nickname,jersey_number,identity_status').eq('roster_visible',true).neq('identity_status','suspended').order('name',{ascending:true});
-        if(r.error){$('playerRoster').innerHTML='<div class="player-empty">The player directory is temporarily unavailable. Please refresh the page.</div>';status('directoryStatus','',true);return;}
-        players=r.data||[];renderRoster();
-        $('directoryStatus').textContent=players.length+' official roster record'+(players.length===1?'':'s')+' published.';
+        var results=await Promise.all([
+          db.from('ballon_dor_players').select('id,name,class_name,position,display_name,nickname,jersey_number,identity_status').eq('roster_visible',true).neq('identity_status','suspended').order('name',{ascending:true}),
+          db.from('football_competition_registrations').select('player_id,team_name,status').eq('status','registered')
+        ]);
+        if(results[0].error){$('playerRoster').innerHTML='<div class="player-empty">The player directory is temporarily unavailable. Please refresh the page.</div>';status('directoryStatus','',true);return;}
+        players=results[0].data||[];
+        registrations=results[1].error?[]:(results[1].data||[]);
+        players.forEach(function(p){
+          p.team_names=Array.from(new Set(registrations.filter(function(r){return r.player_id===p.id;}).map(function(r){return r.team_name;}).filter(Boolean)));
+        });
+        populateRosterFilter('teamFilter',players.flatMap(function(p){return p.team_names;}),'All teams');
+        populateRosterFilter('classFilter',players.map(function(p){return p.class_name;}),'All classes');
+        renderRoster();
+        $('directoryStatus').textContent=players.length+' official roster record'+(players.length===1?'':'s')+' published. Names remain official; nicknames appear alongside them.';
       }
       async function invokePlayer(action,payload,session){
         var headers={'Content-Type':'application/json','apikey':cfg.publishableKey};
@@ -203,7 +243,12 @@
         $('playerAvatar').innerHTML=currentPlayer.profile_photo_url?'<img src="'+esc(currentPlayer.profile_photo_url)+'" alt="">':esc((currentPlayer.display_name||currentPlayer.name||'E').slice(0,1).toUpperCase());
       }
       $('rosterSearch').addEventListener('input',renderRoster);
-      $('positionFilter').addEventListener('change',renderRoster);
+      ['positionFilter','teamFilter','classFilter'].forEach(function(id){$(id).addEventListener('change',renderRoster);});
+      $('clearRosterFilters').addEventListener('click',function(){
+        $('rosterSearch').value='';
+        ['positionFilter','teamFilter','classFilter'].forEach(function(id){$(id).value='all';});
+        renderRoster();
+      });
       document.addEventListener('click',function(e){var b=e.target.closest('[data-claim-player]');if(b){$('claimPlayer').value=b.dataset.claimPlayer;$('claimPlayer').scrollIntoView({behavior:'smooth',block:'center'});$('claimCode').focus();}});
       $('claimForm').addEventListener('submit',async function(e){
         e.preventDefault();if(!db){status('claimStatus','Account service is unavailable.',true);return;}
