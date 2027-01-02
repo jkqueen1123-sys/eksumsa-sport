@@ -49,7 +49,7 @@
     var query=$('athleteRegistrySearch').value.trim().toLowerCase();
     var visible=records.filter(function(a){
       var sports=(a.sports_athlete_sports||[]).map(function(s){return sportLabels(s.sport_key);}).join(' ');
-      return [a.full_name,a.student_number,a.class_name,a.email,a.whatsapp_number,sports].join(' ').toLowerCase().includes(query);
+      return [a.full_name,a.nickname,a.student_number,a.class_name,a.email,a.whatsapp_number,sports].join(' ').toLowerCase().includes(query);
     });
     var pending=records.filter(function(a){
       return a.registration_status==='pending'||(a.sports_athlete_sports||[]).some(function(s){return s.status==='pending';});
@@ -76,7 +76,7 @@
           :a.registration_status==='approved'
             ?'<div class="athlete-admin-actions"><button class="approve" type="button" data-athlete-review="grant" data-athlete-id="'+esc(a.id)+'">Issue dashboard access</button></div>'
             :'<div class="athlete-admin-meta">Registration: '+esc(a.registration_status)+'</div>';
-      return '<article class="athlete-admin-card" data-search="'+esc([a.full_name,a.student_number,a.class_name,a.email,a.whatsapp_number].join(' ').toLowerCase())+'">'
+      return '<article class="athlete-admin-card" data-search="'+esc([a.full_name,a.nickname,a.student_number,a.class_name,a.email,a.whatsapp_number].join(' ').toLowerCase())+'">'
         +'<div class="athlete-admin-head"><div><h3>'+esc(a.full_name)+'</h3>'+(a.nickname?'<div class="athlete-admin-meta">P.K.A. '+esc(a.nickname)+'</div>':'')+'<div class="athlete-admin-meta">'+esc(a.class_name)+' · '+esc(a.student_number||'Football roster')+' · '+(a.source==='football_roster'?'Football roster':'Self-registration')+'</div></div>'
         +'<span class="tag '+(isPending?'pending':'good')+'">'+esc(a.registration_status)+'</span></div>'
         +'<div class="athlete-admin-contact">'+(a.email?'<a href="mailto:'+esc(a.email)+'">'+esc(a.email)+'</a>':'')
