@@ -7,9 +7,11 @@
   var sportLabels={football:'Football',basketball:'Basketball',volleyball:'Volleyball',badminton:'Badminton',lawn_tennis:'Lawn Tennis',table_tennis:'Table Tennis',swimming:'Swimming',chess:'Chess',scrabble:'Scrabble',ludo:'Ludo',console_games:'Console Games',handball:'Handball',athletics:'Athletics',other:'Sport'};
   var kickoffTime=function(m){var value=new Date(m.kickoff_at).getTime();return Number.isFinite(value)?value:0;};
   var isStaleLive=function(m){
-    if(!['live','half_time'].includes(m.status)||m.clock_running)return false;
-    var kickoff=kickoffTime(m);
-    return kickoff>0&&Date.now()-kickoff>6*60*60*1000;
+    if(!['live','half_time'].includes(m.status))return false;
+    var kickoff=kickoffTime(m),now=Date.now();
+    if(!kickoff)return false;
+    if(kickoff>now+10*60*1000)return true;
+    return !m.clock_running&&now-kickoff>6*60*60*1000;
   };
   var isPastScheduled=function(m){return m.status==='scheduled'&&kickoffTime(m)>0&&Date.now()-kickoffTime(m)>3*60*60*1000;};
   var isFutureFullTime=function(m){return m.status==='full_time'&&kickoffTime(m)>Date.now()+30*60*1000;};
