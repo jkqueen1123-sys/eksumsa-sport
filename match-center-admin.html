@@ -508,7 +508,7 @@
         $('selectedMeta').textContent=(m.sport||'football').replace(/_/g,' ')+' · '+m.competition+' · '+(m.venue||'Venue TBC')+' · '+new Date(m.kickoff_at).toLocaleString();
         $('selectedScore').textContent=m.home_score+' : '+m.away_score+(m.status==='live'?' · '+clockText(m):'');
         $('matchStatus').value=m.status;$('clockMinute').value=m.clock_minute;$('addedTime').value=m.clock_added_time;
-        $('homeStatsTitle').textContent=m.home_team;$('awayStatsTitle').textContent=m.away_team;
+        $('homeStatsTitle').textContent=m.home_team;$('awayStatsTitle').textContent=m.away_team;$('lineupTeamSide').innerHTML='<option value="home">'+esc(m.home_team)+'</option><option value="away">'+esc(m.away_team)+'</option>';
         $('eventTeam').value=/EKSUMSA/i.test(m.home_team)?'home':(/EKSUMSA/i.test(m.away_team)?'away':'neutral');
         var result=await Promise.all([
           db.from('sports_match_events').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100),
