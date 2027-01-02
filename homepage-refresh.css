@@ -122,3 +122,5 @@
 @media(prefers-reduced-motion:reduce){.home-feature-fixture,.programme.flagship{transition:none!important}}
 
 .hero-sidebar[hidden]{display:none!important}
+
+.navlinks a[hidden],.section-nav a[hidden],.footer a[hidden]{display:none!important}
